@@ -1027,6 +1027,14 @@ def stability_132_guards(src):
           and "asleep.Remove(chosen);" in reader
           and reader.find("asleep.Remove(chosen);") < reader.find("if (chosen != null && asleep.Contains(chosen))\n"),
           "an Intel UHD driving the screen labelled asleep 926 times in four hours")
+    # The sensor library's memory group is never opened: it scans the SMBus for the RAM sticks,
+    # and on many laptops the touchpad sits on that bus and can freeze until a restart. RAM
+    # Used comes from Windows instead.
+    check("the sensor library's memory group is never opened, so the SMBus is never scanned",
+          "computer.IsMemoryEnabled      = false;" in reader
+          and "IsMemoryEnabled      = s." not in reader
+          and "GlobalMemoryStatusEx(ref status)" in reader,
+          "a laptop's touchpad frozen until a restart by the RAM-stick scan")
     # A card that dips into sleep for a second must not flicker the tiles. GPU Usage and GPU
     # Temp would switch between "asleep" and readings every few seconds.
     grace = re.search(r"SleepShownAfterMs = ([\d_]+);", reader)
