@@ -556,7 +556,7 @@ def wiring_guards(src):
     # The window overlay takes its edge shape at once, as in games.
     check("a dragged overlay is pulled onto a near edge and shaped there",
           "var (x, y) = SnapToEdges(r.Left, r.Top, w, h, work, reach);" in overlay_cs
-          and "ReshapeWhileDragging();" in overlay_cs,
+          and "        SavePosition(writeToDisk: false);\n        Reshape();" in overlay_cs.replace("\r\n", "\n"),
           "the overlay rounded against an edge until dropped exactly on its last pixel")
 
     # Background 100 is solid, and 0 is see-through but can still be dragged. With no
@@ -567,6 +567,9 @@ def wiring_guards(src):
           and "public double NormalPanelOpacity  => Math.Max(_backgroundOpacity, GrabFloor);" in overlay_vm,
           "Free Drag missing the overlay's empty space at Background 0; compact never solid")
     # The position sliders go in percent of the room, 50 the middle.
+    check("the position sliders reshape the overlay as they move it",
+          "if (Reshape()) SavePosition(writeToDisk: persist);" in overlay_cs,
+          "a slider leaving the overlay rounded in a corner, or flat in the middle of the screen")
     check("the position sliders move in percent of the room",
           'Value="{Binding OverlayXPercent, Mode=TwoWay}"' in mainx and 'Value="{Binding OverlayYPercent, Mode=TwoWay}"' in mainx
           and mainx.count('Minimum="0" Maximum="100"') >= 2,
