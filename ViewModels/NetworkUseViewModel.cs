@@ -165,9 +165,23 @@ public sealed class NetworkUseViewModel : BaseViewModel
         if (Period == NetworkPeriod.Now) { When = _whole.When; return; }
         var at = _from + _step * bar;
         When = _step >= TimeSpan.FromDays(1)
-            ? at.ToString("ddd d MMM", CultureInfo.CurrentCulture)
-            : at.ToString(Period == NetworkPeriod.Today ? "t" : "ddd d MMM, t", CultureInfo.CurrentCulture) + " – " + (at + _step).ToString("t", CultureInfo.CurrentCulture);
+            ? Day(at, "ddd d MMM")
+            : (Period == NetworkPeriod.Today ? "" : Day(at, "ddd d MMM") + ", ") + Clock(at) + " – " + Clock(at + _step);
     }
+
+    /// Days and months are words, so they are in Pulse's language; the clock is as Windows shows it.
+    private static string Day(DateTime at, string format)
+    {
+        var culture = CultureInfo.CurrentCulture;
+        if (culture.TwoLetterISOLanguageName != Lang.Current.Split('-')[0])
+        {
+            try { culture = CultureInfo.GetCultureInfo(Lang.Current); }
+            catch (CultureNotFoundException) { }        // a language Windows has no calendar words for
+        }
+        return at.ToString(format, culture);
+    }
+
+    private static string Clock(DateTime at) => at.ToString("t", CultureInfo.CurrentCulture);
 
     private string Text(long amount) => Period == NetworkPeriod.Now
         ? NetworkText.Speed(amount, SettingsService.Instance.Settings.NetworkUnitBits)
@@ -262,11 +276,11 @@ public sealed class NetworkUseViewModel : BaseViewModel
         (Start, Middle, End) = period switch
         {
             NetworkPeriod.Now   => (Lang.T("A minute ago"), "", Lang.T("Now")),
-            NetworkPeriod.Today => (At(0, "t"), At(24, "t"), At(48, "t")),
+            NetworkPeriod.Today => (Clock(_from), Clock(_from + _step * 24), Clock(_from + _step * 48)),
             NetworkPeriod.Week  => (At(0, "ddd d"), At(12, "ddd d"), At(24, "ddd d")),
             _                   => (At(0, "d MMM"), At(15, "d MMM"), At(29, "d MMM")),
         };
-        string At(int bar, string format) => (_from + _step * bar).ToString(format, CultureInfo.CurrentCulture);
+        string At(int bar, string format) => Day(_from + _step * bar, format);
 
         Apps = found.Apps.Take(_allApps ? Long : Short).ToList();
         Places = found.Places.Take(_allPlaces ? Long : Short).ToList();
@@ -279,6 +293,9 @@ public sealed class NetworkUseViewModel : BaseViewModel
                 : NetworkUseService.Instance.IsRefused ? Lang.T("Windows didn't let Pulse count network use. Pulse tries again every minute, and the reason is in its log.")
                 : NetworkUseService.Instance.Latest is null ? Lang.T("Waiting for the first numbers. They come with the sensor readings.")
                 : Lang.T("Nothing has used the network yet.");
+
+        // Zero is a figure too, and there is none to give.
+        if (HasMessage) { _whole = ("--", "--", _whole.When); (Down, Up, When) = _whole; }
     }
 
     private static string More(int count, bool all) =>
