@@ -575,6 +575,22 @@
             </Setter>
         </Style>
 
+        <!-- ═══ SECTION TITLES ═══ larger than the text around them and in the accent colour, so
+             the parts of this long page can be told apart while scrolling past. -->
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#B9A3FF"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="SectionIcon" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#8B5CF6"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+        </Style>
+
         <!-- ═══ LOCAL ACTION BUTTON ═══ for things that happen on this machine rather than
              opening a browser. Violet-tinted so it is visibly a different kind of control
              from the link buttons it sits near, without shouting for attention. -->
@@ -1092,10 +1108,8 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="&#xE8A9;" FontFamily="Segoe MDL2 Assets" FontSize="11"
-                                       Foreground="#A9A4CE" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                            <TextBlock Text="{v:T 'ACTIVE TILES'}" FontSize="10" FontWeight="Bold"
-                                       Foreground="#A9A4CE" VerticalAlignment="Center"/>
+                            <TextBlock Text="&#xE8A9;" Style="{StaticResource SectionIcon}"/>
+                            <TextBlock Text="{v:T 'ACTIVE TILES'}" Style="{StaticResource SectionTitle}"/>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <Button Content="{v:T 'Reset order'}" Style="{StaticResource LinkBtn}"
@@ -1280,10 +1294,8 @@
                     <!-- ══ GPU SOURCE ══ (hidden when only one GPU is present) -->
                     <StackPanel x:Name="GpuSourceSection" Visibility="Collapsed">
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                            <TextBlock Text="&#xF211;" FontFamily="Segoe MDL2 Assets" FontSize="11"
-                                       Foreground="#A9A4CE" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                            <TextBlock Text="{v:T 'GPU SOURCE'}" FontSize="10" FontWeight="Bold"
-                                       Foreground="#A9A4CE" VerticalAlignment="Center"/>
+                            <TextBlock Text="&#xF211;" Style="{StaticResource SectionIcon}"/>
+                            <TextBlock Text="{v:T 'GPU SOURCE'}" Style="{StaticResource SectionTitle}"/>
                         </StackPanel>
                         <Border Background="#111020" CornerRadius="13" Padding="18,16"
                                 BorderBrush="#1C1A30" BorderThickness="1" Margin="0,0,0,8">
@@ -1341,10 +1353,8 @@
 
                     <!-- ══ APPEARANCE ══ -->
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                        <TextBlock Text="&#xEA3A;" FontFamily="Segoe MDL2 Assets" FontSize="11"
-                                   Foreground="#A9A4CE" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                        <TextBlock Text="{v:T 'APPEARANCE'}" FontSize="10" FontWeight="Bold"
-                                   Foreground="#A9A4CE" VerticalAlignment="Center"/>
+                        <TextBlock Text="&#xEA3A;" Style="{StaticResource SectionIcon}"/>
+                        <TextBlock Text="{v:T 'APPEARANCE'}" Style="{StaticResource SectionTitle}"/>
                     </StackPanel>
                     <Border Background="#111020" CornerRadius="13" BorderBrush="#1C1A30"
                             BorderThickness="1" Margin="0,0,0,22">
@@ -1557,10 +1567,8 @@
 
                     <!-- ══ POSITION ══ -->
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                        <TextBlock Text="&#xE759;" FontFamily="Segoe MDL2 Assets" FontSize="11"
-                                   Foreground="#A9A4CE" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                        <TextBlock Text="{v:T 'POSITION'}" FontSize="10" FontWeight="Bold"
-                                   Foreground="#A9A4CE" VerticalAlignment="Center"/>
+                        <TextBlock Text="&#xE759;" Style="{StaticResource SectionIcon}"/>
+                        <TextBlock Text="{v:T 'POSITION'}" Style="{StaticResource SectionTitle}"/>
                     </StackPanel>
                     <Border Background="#111020" CornerRadius="13" BorderBrush="#1C1A30"
                             BorderThickness="1" Margin="0,0,0,22">
@@ -1686,10 +1694,8 @@
                          games where the window overlay cannot. Everything below the first switch
                          appears only once it is on. -->
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                        <TextBlock Text="&#xE7FC;" FontFamily="Segoe MDL2 Assets" FontSize="11"
-                                   Foreground="#A9A4CE" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                        <TextBlock Text="{v:T 'IN-GAME OVERLAY'}" FontSize="10" FontWeight="Bold"
-                                   Foreground="#A9A4CE" VerticalAlignment="Center"/>
+                        <TextBlock Text="&#xE7FC;" Style="{StaticResource SectionIcon}"/>
+                        <TextBlock Text="{v:T 'IN-GAME OVERLAY'}" Style="{StaticResource SectionTitle}"/>
                     </StackPanel>
                     <Border Background="#111020" CornerRadius="13" BorderBrush="#1C1A30"
                             BorderThickness="1" Margin="0,0,0,22">
@@ -2039,10 +2045,8 @@
 
                     <!-- ══ SYSTEM ══ -->
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                        <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="11"
-                                   Foreground="#A9A4CE" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                        <TextBlock Text="{v:T 'SYSTEM'}" FontSize="10" FontWeight="Bold"
-                                   Foreground="#A9A4CE" VerticalAlignment="Center"/>
+                        <TextBlock Text="&#xE713;" Style="{StaticResource SectionIcon}"/>
+                        <TextBlock Text="{v:T 'SYSTEM'}" Style="{StaticResource SectionTitle}"/>
                     </StackPanel>
                     <Border Background="#111020" CornerRadius="13" BorderBrush="#1C1A30"
                             BorderThickness="1" Margin="0,0,0,22">
@@ -2086,10 +2090,8 @@
 
                     <!-- ══ SHORTCUTS ══ -->
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                        <TextBlock Text="&#xE765;" FontFamily="Segoe MDL2 Assets" FontSize="11"
-                                   Foreground="#A9A4CE" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                        <TextBlock Text="{v:T 'SHORTCUTS'}" FontSize="10" FontWeight="Bold"
-                                   Foreground="#A9A4CE" VerticalAlignment="Center"/>
+                        <TextBlock Text="&#xE765;" Style="{StaticResource SectionIcon}"/>
+                        <TextBlock Text="{v:T 'SHORTCUTS'}" Style="{StaticResource SectionTitle}"/>
                     </StackPanel>
                     <Border Background="#111020" CornerRadius="13" BorderBrush="#1C1A30"
                             BorderThickness="1" Margin="0,0,0,22">
@@ -2159,10 +2161,8 @@
 
                     <!-- ══ ABOUT ══ -->
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                        <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets" FontSize="11"
-                                   Foreground="#A9A4CE" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                        <TextBlock Text="{v:T 'ABOUT'}" FontSize="10" FontWeight="Bold"
-                                   Foreground="#A9A4CE" VerticalAlignment="Center"/>
+                        <TextBlock Text="&#xE946;" Style="{StaticResource SectionIcon}"/>
+                        <TextBlock Text="{v:T 'ABOUT'}" Style="{StaticResource SectionTitle}"/>
                     </StackPanel>
                     <Border Background="#111020" CornerRadius="13" Padding="18,16"
                             BorderBrush="#1C1A30" BorderThickness="1" Margin="0,0,0,8">
