@@ -20,6 +20,9 @@ public class SensorData
     public float? RamUsed { get; set; }
     public float? SysPower { get; set; }
     public float? NetUpload { get; set; }
+
+    /// Gigabytes received and sent today. Filled in by Pulse, which keeps the count, not the host.
+    public float? NetToday { get; set; }
     public float? NetDownload { get; set; }
     public float? DiskActivity { get; set; }
 
@@ -97,6 +100,7 @@ public class SensorData
         "ram_used"     => RamUsed,
         "sys_power"    => SysPower,
         "net_upload"   => NetUpload,
+        "net_today"    => NetToday,
         "net_download" => NetDownload,
         "disk_activity"=> DiskActivity,
         "battery"      => BatteryLevel,
@@ -1172,6 +1176,8 @@ public class HardwareService : IDisposable
             // Runs per snapshot, so reported once per kind.
             LogOnce("copying the frame rate into a reading", ex);
         }
+
+        data.NetToday = NetworkUseService.Instance.TodayBytes is { } today ? today / 1_073_741_824f : null;
 
         // The battery as Windows reports it, the same figure as the taskbar's (PowerStatus).
         // The sensor library's own can freeze or go wrong after the battery runs flat, so it

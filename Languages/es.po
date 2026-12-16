@@ -170,6 +170,15 @@ msgstr "Datos recibidos por tu conexión de red cada segundo."
 
 #. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
 #: Models/SensorTileDefinition.cs
+msgid "Data Today"
+msgstr "Datos de hoy"
+
+#: Models/SensorTileDefinition.cs
+msgid "Everything this PC has received and sent since midnight, while Pulse was running. The Sensors window shows which apps it was."
+msgstr "Todo lo que este equipo ha recibido y enviado desde la medianoche, mientras Pulse estaba abierto. La ventana Sensores muestra qué aplicaciones fueron."
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#: Models/SensorTileDefinition.cs
 msgid "Disk Activity"
 msgstr "Actividad disco"
 

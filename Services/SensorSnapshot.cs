@@ -171,6 +171,7 @@ public static class SensorProtocol
         d.RamUsed      = Clean(d.RamUsed);
         d.SysPower     = Clean(d.SysPower);
         d.NetUpload    = Clean(d.NetUpload);
+        d.NetToday     = Clean(d.NetToday);
         d.NetDownload  = Clean(d.NetDownload);
         d.DiskActivity = Clean(d.DiskActivity);
         d.Fps          = Clean(d.Fps);

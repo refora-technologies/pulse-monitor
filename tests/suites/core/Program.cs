@@ -219,6 +219,7 @@ class Program
         // 1 MB/s is 1,048,576 bytes, 8,388,608 bits, 8.4 decimal megabits.
         Check("network in megabits when asked: 1 MB/s is 8.4 Mbps",
               TileReading.FormatValue(Tile("net_download"), 1f, true, false, 0) == "8.4");
+        Check("a day's data with two decimals, other gigabytes with one", TileReading.FormatValue(Tile("net_today"), 0.054f, true, false, 0) == "0.05" && TileReading.FormatValue(Tile("ram_used"), 7.26f, false, false, 0) == "7.3");
         Check("millivolts whole", TileReading.FormatValue(Tile("gpu_voltage"), 631.25f, false, false, 0) == "631");
     }
 

@@ -147,6 +147,9 @@ public class SensorTileDefinition
                 Description = "Data sent over your network connection each second." },
         new() { Id = "net_download", Label = "Net Download",  Unit = "MB/s", Category = SensorCategory.Network, HasBar = false, WarnThreshold = 0,   DangerThreshold = 0,
                 Description = "Data received over your network connection each second." },
+        new() { Id = "net_today",    Label = "Data Today",    Unit = "GB",   Category = SensorCategory.Network, HasBar = false, WarnThreshold = 0,   DangerThreshold = 0,
+                Description = "Everything this PC has received and sent since midnight, while Pulse was running. "
+                            + "The Sensors window shows which apps it was." },
 
         new() { Id = "disk_activity",Label = "Disk Activity", Unit = "%",    Category = SensorCategory.Storage, HasBar = true,  BarMax = 100, WarnThreshold = 70,   DangerThreshold = 90,
                 Description = "How much of the time your drive is busy reading or writing." },

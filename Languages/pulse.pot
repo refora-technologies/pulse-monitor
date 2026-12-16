@@ -170,6 +170,15 @@ msgstr ""
 
 #. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
 #: Models/SensorTileDefinition.cs
+msgid "Data Today"
+msgstr ""
+
+#: Models/SensorTileDefinition.cs
+msgid "Everything this PC has received and sent since midnight, while Pulse was running. The Sensors window shows which apps it was."
+msgstr ""
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#: Models/SensorTileDefinition.cs
 msgid "Disk Activity"
 msgstr ""
 

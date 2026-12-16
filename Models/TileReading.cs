@@ -93,6 +93,8 @@ public static class TileReading
         var formatted = definition.Unit switch
         {
             "GHz"  => $"{value:F2}",
+            // Two decimals for a day's data, which is a small part of a gigabyte most mornings.
+            "GB" when definition.Id == "net_today" => $"{value:F2}",
             "GB"   => $"{value:F1}",
             "%"    => $"{value:F0}",
             "MB/s" => $"{value:F2}",

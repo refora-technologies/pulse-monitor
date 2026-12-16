@@ -325,7 +325,7 @@ public sealed class NetworkUseViewModel : BaseViewModel
         _unsure?.Stop();
         if (_sure)
         {
-            try { NetworkUseService.Instance.History.Clear(); }
+            try { NetworkUseService.Instance.Clear(); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 LogService.Warn(nameof(NetworkUseViewModel), $"The network history could not be cleared: {ex.GetType().Name}");

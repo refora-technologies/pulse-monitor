@@ -19,12 +19,16 @@ public sealed class NetworkUseService : IDisposable
 
     private readonly object _gate = new();
     private bool _on, _started;
-    private DateOnly _tidied;
+    private DateOnly _tidied, _day;
+    private long _today;
 
     public NetworkHistory History { get; } = new(Path.Combine(DataFolder.Root, "network"));
 
     /// The last traffic received, and when. Null until the first, and again once turned off.
     public NetworkReading? Latest { get; private set; }
+
+    /// Received and sent since midnight, or null while it is not being counted.
+    public long? TodayBytes { get { lock (_gate) return _on && Latest is not null ? _today : null; } }
 
     /// Windows would not let the sensor host count it. The host keeps trying.
     public bool IsRefused { get; private set; }
@@ -69,12 +73,20 @@ public sealed class NetworkUseService : IDisposable
 
             var now = DateTime.Now;
             History.Add(reading, now);
+            var today = DateOnly.FromDateTime(now);
+            if (_day != today) { _day = today; _today = History.Read(today).Sum(u => u.Down + u.Up); }      // this reading included
+            else _today += reading.Uses.Sum(u => u.Total);
             Latest = reading;
 
-            var today = DateOnly.FromDateTime(now);
             if (_tidied != today) { _tidied = today; History.Tidy(today); }
         }
         Updated?.Invoke(reading);
+    }
+
+    /// Deletes everything recorded.
+    public void Clear()
+    {
+        lock (_gate) { History.Clear(); _day = default; }
     }
 
     /// Writes the last minute. Windows ending the session does not wait for an orderly close.
