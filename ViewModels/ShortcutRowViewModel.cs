@@ -39,8 +39,8 @@ public class ShortcutRowViewModel : BaseViewModel
     /// "Not set" rather than an empty chip: a blank control looks like something failed to
     /// load, and this is a deliberate state the user can choose.
     public string DisplayText => IsCapturing
-        ? "Press a combination…  Esc to cancel"
-        : _shortcut.IsSet ? _shortcut.ToString() : "Not set";
+        ? Lang.T("Press a combination…  Esc to cancel")
+        : _shortcut.IsSet ? _shortcut.ToString() : Lang.T("Not set");
 
     public bool IsSet => _shortcut.IsSet;
 

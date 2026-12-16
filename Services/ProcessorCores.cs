@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Numerics;
 using System.Runtime.InteropServices;
+using Pulse.Models;
 
 namespace Pulse.Services;
 
@@ -77,6 +78,6 @@ internal static class ProcessorCores
     /// what they are, threads.
     /// </summary>
     internal static (string Value, string Unit) Describe(int cores, int threads, int bars) =>
-        cores <= 0 ? (bars == 1 ? "1 thread" : $"{bars} threads", "")
-                   : (cores == 1 ? "1 core" : $"{cores} cores", threads > cores ? $"{threads} threads" : "");
+        cores <= 0 ? (bars == 1 ? Lang.T("1 thread") : Lang.T("{0} threads", bars), "")
+                   : (cores == 1 ? Lang.T("1 core") : Lang.T("{0} cores", cores), threads > cores ? Lang.T("{0} threads", threads) : "");
 }

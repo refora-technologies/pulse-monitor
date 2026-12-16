@@ -1,7 +1,8 @@
 <Window x:Class="Pulse.Views.InGameNoteWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Show Pulse inside games"
+        xmlns:v="clr-namespace:Pulse.Views"
+        Title="{v:T 'Show Pulse inside games'}"
         Width="460" SizeToContent="Height"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -94,35 +95,35 @@
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                     <TextBlock Text="&#xE7FC;" FontFamily="Segoe MDL2 Assets" FontSize="13"
                                Foreground="#A78BFA" VerticalAlignment="Center" Margin="0,0,9,0"/>
-                    <TextBlock Text="IN-GAME OVERLAY" FontSize="10" FontWeight="Bold"
+                    <TextBlock Text="{v:T 'IN-GAME OVERLAY'}" FontSize="10" FontWeight="Bold"
                                Foreground="#A9A4CE" VerticalAlignment="Center"/>
                 </StackPanel>
-                <TextBlock Text="Show Pulse inside games" FontSize="19" FontWeight="ExtraBold"
+                <TextBlock Text="{v:T 'Show Pulse inside games'}" FontSize="19" FontWeight="ExtraBold"
                            Foreground="#F0EEF8"/>
                 <Border Height="1" Background="#1A1830" Margin="0,14,0,14"/>
 
                 <TextBlock FontSize="11.5" FontWeight="Medium" Foreground="#A6A2C6" TextWrapping="Wrap"
                            LineHeight="17" Margin="0,0,0,10"
-                           Text="Pulse will draw its overlay inside your games, so it stays visible in full-screen games too. To do that, a small part of Pulse runs inside the game. It only draws your readings: it never reads or changes the game."/>
+                           Text="{v:T 'Pulse will draw its overlay inside your games, so it stays visible in full-screen games too. To do that, a small part of Pulse runs inside the game. It only draws your readings: it never reads or changes the game.'}"/>
 
                 <Border Background="#2A2210" CornerRadius="9" Padding="12,9" Margin="0,0,0,10">
                     <TextBlock FontSize="11.5" FontWeight="Medium" Foreground="#F5C46B" TextWrapping="Wrap"
                                LineHeight="17"
-                               Text="It does not work in games with anti-cheat, for example Valorant, Fortnite, Apex Legends or Counter-Strike 2. In those games Pulse keeps showing the window overlay, so your account stays safe."/>
+                               Text="{v:T 'It does not work in games with anti-cheat, for example Valorant, Fortnite, Apex Legends or Counter-Strike 2. In those games Pulse keeps showing the window overlay, so your account stays safe.'}"/>
                 </Border>
 
                 <TextBlock FontSize="11.5" FontWeight="Medium" Foreground="#A6A2C6" TextWrapping="Wrap"
                            LineHeight="17" Margin="0,0,0,14"
-                           Text="Pulse is not signed, so some antivirus programs may question it. You can turn this off at any time."/>
+                           Text="{v:T 'Pulse is not signed, so some antivirus programs may question it. You can turn this off at any time.'}"/>
             </StackPanel>
 
             <Border CornerRadius="0,0,17,17" Padding="24,16"
                     BorderBrush="#1A1830" BorderThickness="0,1,0,0">
                 <Border.Background><SolidColorBrush Color="#0B0A14" Opacity="0.85"/></Border.Background>
                 <Grid>
-                    <Button Content="Cancel" HorizontalAlignment="Left" IsCancel="True"
+                    <Button Content="{v:T 'Cancel'}" HorizontalAlignment="Left" IsCancel="True"
                             Style="{StaticResource DialogGhostBtn}" Click="BtnCancel_Click"/>
-                    <Button x:Name="BtnTurnOn" Content="Turn on" HorizontalAlignment="Right"
+                    <Button x:Name="BtnTurnOn" Content="{v:T 'Turn on'}" HorizontalAlignment="Right"
                             Style="{StaticResource DialogAccentBtn}" Click="BtnTurnOn_Click"/>
                 </Grid>
             </Border>

@@ -67,6 +67,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Pulse's languages (Models\Lang.cs), one gettext file each. -->
+    <EmbeddedResource Include="Languages\*.po" LogicalName="Pulse.Languages.%(Filename).po" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Resource Include="Resources\Icons\**" />
     <Resource Include="Resources\Fonts\**" />
   </ItemGroup>

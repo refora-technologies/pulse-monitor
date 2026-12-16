@@ -1,0 +1,1701 @@
+# Everything in Pulse that can be translated, written by tests/checks/languages.py --update.
+# Do not translate this file: see docs/TRANSLATING.md.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: App.xaml.cs
+msgid "Pulse update available"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: App.xaml.cs
+msgid "{0} is ready to download. Open the control panel to update."
+msgstr ""
+
+#: App.xaml.cs
+#: Views/MainWindow.xaml.cs
+#: Views/OverlayWindow.xaml.cs
+msgid "Hide Overlay"
+msgstr ""
+
+#: App.xaml.cs
+#: Views/MainWindow.xaml
+#: Views/MainWindow.xaml.cs
+msgid "Show Overlay"
+msgstr ""
+
+#: App.xaml.cs
+#: Views/OverlayWindow.xaml.cs
+msgid "Open Control Panel"
+msgstr ""
+
+#: App.xaml.cs
+msgid "Exit Pulse"
+msgstr ""
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "CPU Usage"
+msgstr ""
+
+#: Models/SensorTileDefinition.cs
+msgid "How much of the processor is being used, across every core."
+msgstr ""
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "CPU Temp"
+msgstr ""
+
+#: Models/SensorTileDefinition.cs
+msgid "The processor's temperature, from its own sensor."
+msgstr ""
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "CPU Clock"
+msgstr ""
+
+#: Models/SensorTileDefinition.cs
+msgid "The average speed the processor's cores are running at."
+msgstr ""
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "CPU Power"
+msgstr ""
+
+#: Models/SensorTileDefinition.cs
+msgid "How much power the processor is drawing right now."
+msgstr ""
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "GPU Usage"
+msgstr ""
+
+#: Models/SensorTileDefinition.cs
+msgid "How busy the graphics chip is, as the graphics driver reports it."
+msgstr ""
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "GPU Temp"
+msgstr ""
+
+#: Models/SensorTileDefinition.cs
+msgid "The graphics chip's temperature. Where the graphics are built into the processor the two share one piece of silicon, and the tile is renamed to say so."
+msgstr ""
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "GPU Clock"
+msgstr ""
+
+#: Models/SensorTileDefinition.cs
+msgid "The speed the graphics chip is running at."
+msgstr ""
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "GPU Power"
+msgstr ""
+
+#: Models/SensorTileDefinition.cs
+msgid "How much power the graphics card is drawing right now."
+msgstr ""
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "VRAM Used"
+msgstr ""
+
+#: Models/SensorTileDefinition.cs
+msgid "Video memory in use, out of what the card has. Graphics built into the processor also borrow system memory, so there the tile shows the two together, renamed GPU Memory."
+msgstr ""
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "RAM Used"
+msgstr ""
+
+#: Models/SensorTileDefinition.cs
+msgid "System memory in use, out of what is installed."
+msgstr ""
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "FPS"
+msgstr ""
+
+#: Models/SensorTileDefinition.cs
+msgid "Frames presented in the last second by the app in focus."
+msgstr ""
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "1% Low"
+msgstr ""
+
+#: Models/SensorTileDefinition.cs
+msgid "How fast your slowest frames are, measured over the last 2,000 frames. A number well below your FPS means stutter, even when the average looks fine."
+msgstr ""
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "Net Upload"
+msgstr ""
+
+#: Models/SensorTileDefinition.cs
+msgid "Data sent over your network connection each second."
+msgstr ""
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "Net Download"
+msgstr ""
+
+#: Models/SensorTileDefinition.cs
+msgid "Data received over your network connection each second."
+msgstr ""
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "Disk Activity"
+msgstr ""
+
+#: Models/SensorTileDefinition.cs
+msgid "How much of the time your drive is busy reading or writing."
+msgstr ""
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#: Models/SensorTileDefinition.cs
+#: ViewModels/SensorsViewModel.cs
+msgid "Battery"
+msgstr ""
+
+#: Models/SensorTileDefinition.cs
+msgid "Charge left in the battery. Amber below 20 percent and red below 10. A machine with no battery leaves the tile empty."
+msgstr ""
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "CPU+GPU Power"
+msgstr ""
+
+#: Models/SensorTileDefinition.cs
+msgid "The processor and graphics power together. With a separate graphics card that is two readings added up. Where the graphics are built into the processor they are one chip drawing one amount, so this matches CPU Power."
+msgstr ""
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "Busiest Core"
+msgstr ""
+
+#: Models/SensorTileDefinition.cs
+msgid "How busy the processor's busiest core is. Near full while CPU Usage is low means a game is held back by one core."
+msgstr ""
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "CPU Cores"
+msgstr ""
+
+#: Models/SensorTileDefinition.cs
+msgid "How busy each of the processor's threads is, one bar each, in the order Windows numbers them. Most cores run two threads."
+msgstr ""
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "GPU Hot Spot"
+msgstr ""
+
+#: Models/SensorTileDefinition.cs
+msgid "The hottest point on the graphics chip, which runs warmer than GPU Temp. Not every card reports one."
+msgstr ""
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "GPU Memory Clock"
+msgstr ""
+
+#: Models/SensorTileDefinition.cs
+msgid "The speed the graphics card's own memory is running at."
+msgstr ""
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "GPU Voltage"
+msgstr ""
+
+#: Models/SensorTileDefinition.cs
+msgid "The voltage the graphics chip is running at right now."
+msgstr ""
+
+#: Models/Shortcut.cs
+msgid "Add Alt, Ctrl, Shift or the Windows key — a plain key would stop working everywhere else."
+msgstr ""
+
+#: Models/Shortcut.cs
+msgid "Ctrl+Alt is AltGr on many keyboards, and this would stop it typing that character."
+msgstr ""
+
+#: Models/Shortcut.cs
+msgid "Hold the modifiers and press another key as well."
+msgstr ""
+
+#: Models/Shortcut.cs
+msgid "Windows keeps this combination for itself and will not pass it to Pulse."
+msgstr ""
+
+#: Models/Shortcut.cs
+#: Views/MainWindow.xaml
+msgid "Show or hide the overlay"
+msgstr ""
+
+#: Models/Shortcut.cs
+msgid "Open or close the control panel"
+msgstr ""
+
+#: Models/Shortcut.cs
+msgid "Switch compact mode"
+msgstr ""
+
+#: Services/HotkeyService.cs
+msgid "Shortcuts could not be set up on this system."
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/HotkeyService.cs
+msgid "{0} is already used by another program."
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/HotkeyService.cs
+msgid "Windows would not accept {0} (error {1})."
+msgstr ""
+
+#: Services/InGame/GameCheck.cs
+msgid "Windows does not let Pulse look at it"
+msgstr ""
+
+#: Services/InGame/GameCheck.cs
+msgid "it is protected"
+msgstr ""
+
+#: Services/InGame/GameCheck.cs
+msgid "Vulkan games are not supported yet"
+msgstr ""
+
+#: Services/InGame/GameCheck.cs
+msgid "it does not use DirectX 11 or 12"
+msgstr ""
+
+#: Services/InGame/GameCheck.cs
+msgid "Microsoft Store and Xbox app games are not supported yet"
+msgstr ""
+
+#: Services/InGame/GameCheck.cs
+msgid "32-bit games are not supported yet"
+msgstr ""
+
+#: Services/InGame/GameCheck.cs
+msgid "it uses anti-cheat"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/GameCheck.cs
+msgid "anti-cheat is loaded in it ({0})"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/GameCheck.cs
+msgid "anti-cheat files are in its folder ({0})"
+msgstr ""
+
+#: Services/InGame/InGameOverlayService.cs
+msgid "the game did not let Pulse in, which often means anti-cheat"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Not in {0}: Pulse could not add it to this game"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Getting ready in {0}"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Waiting for {0} to start"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Turned off for {0}"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Ready for {0}: it shows again when the game is back on screen"
+msgstr ""
+
+#: Services/InGame/InGameOverlayService.cs
+#: Views/MainWindow.xaml
+msgid "Waiting for a game"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Starting in {0}"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Showing in {0}"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Ready in {0}"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Not in {0}: it does not use DirectX 11 or 12"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Stopped in {0} after an error; the window overlay is shown"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Not in {0}: {1}. The game's exclusive full screen can hide the window overlay too; choose borderless or windowed full screen in the game to see it"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Not in {0}: {1}, so the window overlay is shown"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Not in {0}: it does not look like a game. If it is one, Pulse can show in it"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Getting ready in {0}: it shows when you go back to the game"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Not in {0}: {1}"
+msgstr ""
+
+#: Services/InGame/InGameOverlayService.cs
+msgid "it closed just after Pulse went in. If you closed it yourself, you can turn it back on"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Turned off for {0}: {1}"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "{0}, which started after Pulse's overlay went in"
+msgstr ""
+
+#: Services/ProcessorCores.cs
+msgid "1 thread"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/ProcessorCores.cs
+msgid "{0} threads"
+msgstr ""
+
+#: Services/ProcessorCores.cs
+msgid "1 core"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/ProcessorCores.cs
+msgid "{0} cores"
+msgstr ""
+
+#: Services/SensorDriver.cs
+msgid "The driver installer is not in Pulse's folder. Reinstalling Pulse puts it back."
+msgstr ""
+
+#: Services/SensorDriver.cs
+msgid "Windows would not start the driver installer."
+msgstr ""
+
+#: Services/SensorDriver.cs
+msgid "The driver installer is taking far longer than it should. It may still finish on its own."
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/SensorDriver.cs
+msgid "Windows would not start the driver installer: {0}"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/SensorDriver.cs
+msgid "Its installer stopped with code {0}. The details are in Pulse's log."
+msgstr ""
+
+#: ViewModels/OverlayViewModel.cs
+msgid "GPU Memory"
+msgstr ""
+
+#: ViewModels/OverlayViewModel.cs
+msgid "GPU Die Temp"
+msgstr ""
+
+#: ViewModels/OverlayViewModel.cs
+#: ViewModels/SensorsViewModel.cs
+msgid "asleep"
+msgstr ""
+
+#: ViewModels/OverlayViewModel.cs
+msgid "Initializing..."
+msgstr ""
+
+#: ViewModels/OverlayViewModel.cs
+msgid "Sensors unavailable — see About for details"
+msgstr ""
+
+#: ViewModels/OverlayViewModel.cs
+msgid "All systems nominal"
+msgstr ""
+
+#: ViewModels/OverlayViewModel.cs
+msgid "Reading sensors..."
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/OverlayViewModel.cs
+msgid "Running hot — {0:F0}°C peak"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/OverlayViewModel.cs
+msgid "Warming up — {0:F0}°C peak"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgid "CPU"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgid "Memory"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgid "Drives"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgid "Network"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgid "Games"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgid "Graphics"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SensorsViewModel.cs
+msgid "{0:0.#} GB installed"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgid "Frame rate of the game you are playing"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgid "asleep, so Pulse leaves it alone"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgid "your overlay reads this one"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgid "not the one your overlay shows"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SensorsViewModel.cs
+msgid "{0} sensors"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Temperatures"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Load"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Clocks"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Power"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Voltages"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Current"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Fans"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Fan control"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Throughput"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Memory"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Data"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Levels"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Energy"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Frequency"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Factors"
+msgstr ""
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Time"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SensorsViewModel.cs
+msgid "Pulse: {0}"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "PAUSED"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Needs the sensor driver. Click to see how to turn it on."
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "The sensor driver is installed but not running. Click for details."
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Not available on this PC. Click for details."
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "{0}, needs the sensor driver"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "{0}, sensor driver not running"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "{0}, not available on this PC"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+#: Views/MainWindow.xaml
+msgid "{0} is available"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Show Pulse in this game"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Turn back on for this game"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Turn off for this game"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Pulse shows only in programs that look like games. Say this one is, and Pulse remembers it. It still stays out of games with anti-cheat."
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "For a game that does not get on with overlays. Pulse remembers it, and shows the window overlay there instead."
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "{0} is already set to “{1}”."
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "Across the room the overlay has on {0}: 50 % is the middle, 0 and 100 % put it against the edges"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Across the room the overlay has: 50 % is the middle, 0 and 100 % put it against the edges"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Automatic"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Picks the discrete GPU"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Discrete"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Integrated"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Auto picks the GPU with dedicated video memory, which is the discrete one on a laptop."
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "Currently reading {0}, because {1} is asleep. Auto goes back to it as soon as it wakes."
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "Currently reading {0}. The GPU you selected is not available right now, so Pulse is using what is left. Your choice is kept and it goes back as soon as that GPU returns."
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "Currently reading {0}. It is the only graphics adapter available right now; if another comes back, Pulse picks it up on its own."
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "Currently reading {0}. Auto picks the GPU with dedicated video memory, which is the discrete one on a laptop."
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Checking for updates…"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "You're on the latest version"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Couldn't check for updates — try again later"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Pulse couldn't read your saved preferences when it started, so it's using the defaults for now and won't write over the saved ones. Restart Pulse to get them back."
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Your preferences can't be saved to disk, so changes will be lost when Pulse closes. Check that there is free space and that Pulse is allowed to write to your AppData folder."
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Downloading…"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Starting installer…"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "Downloading… {0}%"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Update failed verification — download blocked for your safety"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Can't verify this update yet — download it manually from the release page"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Can't secure the download folder — install manually from the release page"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "The download stopped responding — check your connection and try again"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Download failed — click Update Now to retry"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Driver installed"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Restart Windows to finish"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "The driver didn't install"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "{0} needs the sensor driver"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "The sensor driver isn't running"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "{0} isn't available on this PC"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "{0} is ready"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "{0} is on."
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "{0} are ready too, whenever you want them."
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "The driver is installed, and Windows will start it after a restart. {0} will turn on by itself then."
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Pulse reads this straight from the processor, which needs a small driver called PawnIO. It isn't installed on this PC."
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "Installing it also turns on {0}."
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "The driver's installer isn't in Pulse's folder. Reinstalling Pulse puts it back."
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "PawnIO is installed, but Windows isn't running it, so {0} has nothing to read. Restarting Windows usually fixes this, especially straight after installing. If it keeps happening, something on this PC is stopping it from loading. FACEIT's anti-cheat is known to do this."
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Windows reports no battery in this PC, so there's nothing to read. On a laptop this tile shows the charge left."
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "FACEIT is installed on this PC. FACEIT's anti-cheat won't start while this driver is installed. You can remove the driver any time from Windows Settings, Apps, where it's listed as PawnIO."
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "FACEIT's anti-cheat won't start while this driver is installed. You can remove it any time from Windows Settings, Apps, where it's listed as PawnIO."
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Try again"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Reinstall driver"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Install driver"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Done"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+#: Views/WhatsNewWindow.xaml
+msgid "Not now"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Got it"
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "The same as Windows, where Pulse has it"
+msgstr ""
+
+#: ViewModels/ShortcutRowViewModel.cs
+msgid "Press a combination…  Esc to cancel"
+msgstr ""
+
+#: ViewModels/ShortcutRowViewModel.cs
+msgid "Not set"
+msgstr ""
+
+#: Views/InGameNoteWindow.xaml
+#: Views/MainWindow.xaml
+msgid "Show Pulse inside games"
+msgstr ""
+
+#: Views/InGameNoteWindow.xaml
+#: Views/MainWindow.xaml
+msgid "IN-GAME OVERLAY"
+msgstr ""
+
+#: Views/InGameNoteWindow.xaml
+msgid "Pulse will draw its overlay inside your games, so it stays visible in full-screen games too. To do that, a small part of Pulse runs inside the game. It only draws your readings: it never reads or changes the game."
+msgstr ""
+
+#: Views/InGameNoteWindow.xaml
+msgid "It does not work in games with anti-cheat, for example Valorant, Fortnite, Apex Legends or Counter-Strike 2. In those games Pulse keeps showing the window overlay, so your account stays safe."
+msgstr ""
+
+#: Views/InGameNoteWindow.xaml
+msgid "Pulse is not signed, so some antivirus programs may question it. You can turn this off at any time."
+msgstr ""
+
+#: Views/InGameNoteWindow.xaml
+#: Views/MainWindow.xaml
+msgid "Cancel"
+msgstr ""
+
+#: Views/InGameNoteWindow.xaml
+msgid "Turn on"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Pulse — Control Panel"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "All sensors"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "All sensors: opens the Sensors window"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Opens the Sensors window: every reading this PC reports, with graphs, and the switches that put a reading on your overlay"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Minimize the control panel"
+msgstr ""
+
+#: Views/MainWindow.xaml
+#: Views/SensorsWindow.xaml
+msgid "Minimize"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Close the control panel"
+msgstr ""
+
+#: Views/MainWindow.xaml
+#: Views/SensorsWindow.xaml
+msgid "Close"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Control Panel"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Configure sensors, overlay style, and preferences."
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Click Update Now to download and install"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Update Now"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Dismiss"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "The installer will open automatically when ready."
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Stop downloading this update"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "ACTIVE TILES"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Reset order"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Put the tiles back to the default arrangement"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgctxt "after a number of tiles"
+msgid "selected"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgctxt "after a number of tiles"
+msgid "paused"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Space toggles this tile. Alt with an arrow key moves it."
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Enter explains what this tile needs. Alt with an arrow key moves it."
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Drag to reorder"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Installing the driver…"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Turn tile off"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Turn this tile off, so it does not come back on its own"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Select sensors to display, and drag the handle on a tile to reorder. The overlay uses this order. With a tile focused, Alt and an arrow key moves it."
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "GPU SOURCE"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Which GPU the GPU tiles read from"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Looking for graphics adapters…"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "APPEARANCE"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Opacity"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "How visible the overlay is over your games"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Overlay opacity"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgctxt "how solid the panel behind the readings is"
+msgid "Background"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "100 is solid. All the way down leaves just the readings, and the overlay can still be dragged by its empty space"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Overlay background"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgctxt "how large the overlay is"
+msgid "Size"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "How large the overlay is on screen"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Overlay size"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Reset to default look"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Reset overlay opacity, background and size to their defaults"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Puts opacity, background and size back to how Pulse looks out of the box. Use this if the overlay has been resized larger than the screen."
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Polling Rate"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "How often sensor values refresh"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "1 sec"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "2 sec"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "5 sec"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Network Units"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Megabytes like a download, or megabits like Task Manager"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Megabytes per second, the way a browser or a game launcher reports a download"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Megabits per second, the way Task Manager, speed tests and internet plans report a connection. Roughly eight times the same number: a byte is eight bits, and the two scales differ slightly as well."
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Overlay look"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Tiles with bars, a compact list of values, or every value on one straight line"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgctxt "layout, readings as tiles"
+msgid "Tiles"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Overlay look: tiles with bars"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgctxt "layout, one reading per line"
+msgid "List"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Overlay look: compact, one reading per line"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgctxt "layout, all readings on one line"
+msgid "Straight"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Overlay look: compact, all readings on one line"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Status Bar"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Health summary at the bottom of the overlay"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Show Max Values"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "RAM and VRAM show as used / total"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "POSITION"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Free Drag"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Unlock the overlay to drag it anywhere on screen"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgctxt "a monitor"
+msgid "Display"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Which monitor to place the overlay on"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Snap to corner"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Snap overlay to the top left"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Snap overlay to the top right"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Snap overlay to the bottom left"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Snap overlay to the bottom right"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Exact position"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Left to right"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Overlay position from left to right, in percent"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Top to bottom"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Overlay position from top to bottom, in percent"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Drag for a rough spot, then use the arrow keys to move one percent at a time"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Your readings drawn in the game itself, so they stay visible in full-screen games"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Works in 64-bit DirectX 11 and 12 games. Not in games with anti-cheat, such as Valorant, Fortnite or Counter-Strike 2: there the window overlay stays, so your account stays safe."
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgctxt "before the names of games"
+msgid "Turned off for:"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Turn back on"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Show the in-game overlay in these games again"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Use its own position and look"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Off: it sits where the window overlay does, at the same size and opacity"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Layout"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "One reading per line, or all of them on one straight line"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Layout: one reading per line"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Layout: all readings on one line"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "In-game overlay in the top left"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "In-game overlay in the top right"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "In-game overlay in the bottom left"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "In-game overlay in the bottom right"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "A share of the screen, so it lands in the same place at every resolution"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "In-game overlay position from the left"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "In-game overlay position from the top"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "In-game overlay opacity"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "In-game overlay background"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "In-game overlay size"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Reset the in-game overlay's position, layout, opacity, background and size"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Choose different readings for games"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "ADVANCED"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Off: the same readings as the window overlay"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Views/MainWindow.xaml
+msgid "{0}, in games"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Space chooses this reading for games. Alt with an arrow key moves it."
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgctxt "after a number of readings"
+msgid "chosen. Drag the handle on a tile to reorder; the in-game overlay uses this order. Frame rate and 1% low are measured from the game's own frames."
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Put these back in the window overlay's order"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "SYSTEM"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Launch with Windows"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Pulse starts automatically when you sign in"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Language"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Minimize to tray"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Closing keeps Pulse running in the system tray"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "SHORTCUTS"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Keyboard shortcuts"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Work anywhere, including while a game is running. Off until you turn them on, because a shortcut stops that combination reaching other programs."
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Clear this shortcut"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Reset shortcuts"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "ABOUT"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Sensors unavailable"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Pulse keeps trying to open them. Saving diagnostics below records what happened."
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Version"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Check for updates"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Views/MainWindow.xaml
+msgid "Download {0}"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Checking…"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Pulse checks automatically on startup"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Open the Pulse website in your browser"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Website"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Send feedback by email"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Send feedback"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Report a problem on GitHub"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Open the source code on GitHub"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Source code"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Save a diagnostics file to your desktop"
+msgstr ""
+
+#: Views/MainWindow.xaml
+#: Views/MainWindow.xaml.cs
+msgid "Save diagnostics to desktop"
+msgstr ""
+
+#: Views/MainWindow.xaml
+#: Views/MainWindow.xaml.cs
+msgid "Creates a text file describing recent errors. Nothing is sent anywhere."
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Views/MainWindow.xaml.cs
+#: Views/OverlayWindow.xaml.cs
+msgid "Display {0}"
+msgstr ""
+
+#: Views/MainWindow.xaml.cs
+msgid "Saving…"
+msgstr ""
+
+#: Views/MainWindow.xaml.cs
+msgid "Collecting logs and hardware details."
+msgstr ""
+
+#: Views/MainWindow.xaml.cs
+msgid "Couldn't save diagnostics"
+msgstr ""
+
+#: Views/MainWindow.xaml.cs
+msgid "The file could not be written. Check that your desktop folder is writable."
+msgstr ""
+
+#: Views/MainWindow.xaml.cs
+msgid "Saved to desktop"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Views/MainWindow.xaml.cs
+msgid "Saved as {0}. Attach this file to a bug report."
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Pulse — Sensors"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Advanced"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Views/SensorsWindow.xaml
+msgid "{0} on the overlay"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Overlay"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Views/SensorsWindow.xaml
+msgid "{0} in game"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "In game"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Not on this PC"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Last minute"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Switch a reading on to show it on your overlay"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "PULSE'S READINGS"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "This graphics card is asleep. Pulse doesn't read it while it sleeps, so it can stay asleep and save power. Its sensors show here when it wakes."
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Lowest and highest since this window opened"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "EVERY SENSOR"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "SENSOR"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgctxt "column heading, the reading now"
+msgid "NOW"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "LOWEST"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "HIGHEST"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "LAST MINUTE"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "OVERLAY"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "IN GAME"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Views/SensorsWindow.xaml
+msgid "Open {0}"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Sensors"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Search every sensor by name or kind"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Search sensors"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Minimize the Sensors window"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Close the Sensors window"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Lowest, highest and the graphs start when this window opens."
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Overview of every part"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Overview"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "PARTS"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Reading every sensor..."
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Every part of this PC at a glance. Open one for all its sensors, and to put a reading on your overlay."
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Views/SensorsWindow.xaml
+msgid "Sensors matching “{0}”"
+msgstr ""
+
+#: Views/WhatsNewWindow.xaml
+msgid "What's New"
+msgstr ""
+
+#: Views/WhatsNewWindow.xaml
+msgid "UPDATE AVAILABLE"
+msgstr ""
+
+#: Views/WhatsNewWindow.xaml
+msgctxt "before a version number"
+msgid "What's New in "
+msgstr ""
+
+#: Views/WhatsNewWindow.xaml
+msgid "Download and Install"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Views/WhatsNewWindow.xaml.cs
+msgid "Download size {0:F0} MB"
+msgstr ""
+
+#: Views/WhatsNewWindow.xaml.cs
+msgid "These notes were shortened to fit."
+msgstr ""
+
+#: Views/WhatsNewWindow.xaml.cs
+msgid "No release notes were provided for this version."
+msgstr ""

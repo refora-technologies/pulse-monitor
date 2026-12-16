@@ -4,6 +4,7 @@
 // version will call. Every figure below is worked out by hand in the comment beside it.
 
 using System;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using Pulse.Models;
@@ -31,6 +32,7 @@ class Program
         Catalogue();
         Settings();
         SensorNumbers();
+        Languages();
         Console.WriteLine($"\n{_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
     }
@@ -45,6 +47,101 @@ class Program
         Check("the core references no Windows libraries", windows.Count == 0, string.Join(", ", refs));
         Check("and this test runs on plain .NET, as the Linux version will",
               !AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetName().Name == "PresentationFramework"));
+    }
+
+    // A language is a text file, sent by people, so everything that can be wrong with one must
+    // leave English, never a blank, a stray {0} or a crash.
+    static void Languages()
+    {
+        Console.WriteLine("\nLanguages:");
+        var folder = Path.Combine(Path.GetTempPath(), "pulse-languages-" + Guid.NewGuid().ToString("N")[..8]);
+        Directory.CreateDirectory(folder);
+        try
+        {
+            File.WriteAllText(Path.Combine(folder, "zh-CN.po"), """
+                msgid ""
+                msgstr ""
+                "X-Language-Name: 简体中文\n"
+
+                msgid "Reset order"
+                msgstr "重置顺序"
+
+                msgid "{0} of {1}"
+                msgstr "共 {1} 个中的 {0} 个"
+
+                msgid "{0} is ready"
+                msgstr "已就绪"
+
+                msgid "{0} sensors"
+                msgstr "{0} 个传感器 {"
+
+                #, fuzzy
+                msgid "Close"
+                msgstr "关门"
+
+                msgid "Not yet"
+                msgstr ""
+
+                msgctxt "a monitor"
+                msgid "Display"
+                msgstr "显示器"
+
+                msgid "Two "
+                "pieces"
+                msgstr "两"
+                "段\"\n"
+
+                #~ msgid "Gone"
+                #~ msgstr "没了"
+                """.Replace("                ", ""));
+            File.WriteAllText(Path.Combine(folder, "de.po"), "msgid \"Close\"\nmsgstr \"Schließen\"\n");
+            File.WriteAllText(Path.Combine(folder, "xx.po"), "nonsense \" {{{ \nmsgid\nmsgstr \"\n\"");
+            File.WriteAllText(Path.Combine(folder, "en.po"), "msgid \"Close\"\nmsgstr \"Shut\"\n");
+            Lang.Load(folder);
+
+            Check("English first, then each language by its own name",
+                  Lang.Choices[0].Code == "en" && Lang.Choices.Any(c => c is { Code: "zh-CN", Name: "简体中文" }) && Lang.Choices.Any(c => c.Code == "de"),
+                  string.Join(", ", Lang.Choices.Select(c => c.Code)));
+            Check("a broken file is no language, and English cannot be replaced", Lang.Choices.Count(c => c.Code is "xx") == 0 && Lang.Choices.Count(c => c.Code == "en") == 1);
+
+            int changes = 0;
+            void Count() => changes++;
+            Lang.Changed += Count;
+            Lang.Use("zh-CN", "en-US");
+            Check("a chosen language is used whatever Windows is in", Lang.Current == "zh-CN" && Lang.T("Reset order") == "重置顺序");
+            Check("values may change places", Lang.T("{0} of {1}", 2, 5) == "共 5 个中的 2 个", Lang.T("{0} of {1}", 2, 5));
+            Check("one that lost its {0} is shown in English", Lang.T("{0} is ready", "CPU Temp") == "CPU Temp is ready");
+            Check("so is one that could not be filled in", Lang.T("{0} sensors", 3) == "3 sensors");
+            Check("and one marked as a guess", Lang.T("Close") == "Close");
+            Check("and one not translated yet, or not there at all", Lang.T("Not yet") == "Not yet" && Lang.T("Never heard of it") == "Never heard of it");
+            Check("the context picks the meaning", Lang.C("a monitor", "Display") == "显示器" && Lang.T("Display") == "Display");
+            Check("a text in pieces is one text", Lang.T("Two pieces") == "两段\"\n");
+            Check("a text no longer in Pulse is ignored", Lang.T("Gone") == "Gone");
+            Check("a game's name with braces in it is safe", Lang.T("{0} of {1}", "{9}", "x") == "共 x 个中的 {9} 个");
+
+            Lang.Use("zh-CN", "en-US");
+            Check("only a change is announced", changes == 1, $"{changes}");
+            Lang.Use(Lang.Automatic, "de-AT");
+            Check("Automatic: German for Austria", Lang.Current == "de" && Lang.T("Close") == "Schließen" && changes == 2);
+            Lang.Use(Lang.Automatic, "zh-SG");
+            Check("Automatic: Simplified Chinese for Singapore", Lang.Current == "zh-CN");
+            Lang.Use(Lang.Automatic, "zh-TW");
+            Check("Automatic: not for Taiwan, which writes Traditional Chinese", Lang.Current == "en");
+            Lang.Use(Lang.Automatic, "fr-FR");
+            Check("Automatic: English where there is no translation", Lang.Current == "en" && Lang.T("Reset order") == "Reset order");
+            Lang.Use("ja", "zh-CN");
+            Check("a language that is gone means English", Lang.Current == "en");
+            Lang.Changed -= Count;
+
+            Check("a list reads as one", Lang.List(new[] { "A" }) == "A" && Lang.List(new[] { "A", "B", "C" }) == "A, B and C");
+            Lang.Load(Path.Combine(folder, "not-there"));
+            Check("no folder is no trouble", Lang.Choices[0].Code == "en");
+        }
+        finally
+        {
+            Lang.Use(Lang.English, "en-US");
+            Directory.Delete(folder, true);
+        }
     }
 
     static void FrameRates()

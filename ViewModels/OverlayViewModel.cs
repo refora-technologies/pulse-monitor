@@ -119,8 +119,8 @@ public class TileViewModel : BaseViewModel
     /// </remarks>
     public string DisplayLabel => Definition.Id switch
     {
-        "gpu_vram" when HardwareService.Instance.VramIsShared         => "GPU Memory",
-        "gpu_temp" when HardwareService.Instance.GpuTempIsDie => "GPU Die Temp",
+        "gpu_vram" when HardwareService.Instance.VramIsShared         => Lang.T("GPU Memory"),
+        "gpu_temp" when HardwareService.Instance.GpuTempIsDie => Lang.T("GPU Die Temp"),
 
         // CPU+GPU Power is deliberately not renamed on a processor with built-in graphics,
         // unlike the two above. The name is still true there: the package reading is the
@@ -147,7 +147,7 @@ public class TileViewModel : BaseViewModel
     {
         get
         {
-            if (!_value.HasValue) return _isAsleep ? "asleep" : "--";
+            if (!_value.HasValue) return _isAsleep ? Lang.T("asleep") : "--";
 
             var settings = SettingsService.Instance.Settings;
             return TileReading.FormatValue(Definition, _value.Value, settings.NetworkUnitBits, settings.ShowMaxValues, KnownMax);
@@ -239,7 +239,7 @@ public class OverlayViewModel : BaseViewModel
 
     public ObservableCollection<TileViewModel> ActiveTiles { get; } = new();
 
-    private string _statusText = "Initializing...";
+    private string _statusText = Lang.T("Initializing...");
     public string StatusText { get => _statusText; private set => Set(ref _statusText, value); }
 
     private WpfColor _statusColor = WpfColors.Gray;
@@ -431,6 +431,11 @@ public class OverlayViewModel : BaseViewModel
         {
             foreach (var tile in ActiveTiles) tile.RefreshDisplayFormatting();
         };
+        Lang.Changed += () =>
+        {
+            foreach (var tile in ActiveTiles) tile.RefreshLanguage();
+            if (HardwareService.Instance.Current is { } now) UpdateStatus(now);
+        };
     }
 
     public void LoadActiveTiles()
@@ -519,7 +524,7 @@ public class OverlayViewModel : BaseViewModel
         var fault = HardwareService.Instance.HardwareFault;
         if (fault != null)
         {
-            StatusText  = "Sensors unavailable — see About for details";
+            StatusText  = Lang.T("Sensors unavailable — see About for details");
             StatusColor = TileViewModel.DangerColor;
             return;
         }
@@ -534,7 +539,7 @@ public class OverlayViewModel : BaseViewModel
         {
             bool anyReading = ActiveTiles.Any(t => t.HasValue);
 
-            StatusText  = anyReading ? "All systems nominal" : "Reading sensors...";
+            StatusText  = anyReading ? Lang.T("All systems nominal") : Lang.T("Reading sensors...");
             StatusColor = anyReading ? TileViewModel.NormalColor : WpfColors.Gray;
             return;
         }
@@ -545,17 +550,17 @@ public class OverlayViewModel : BaseViewModel
 
         if (maxTemp >= cpuDanger)
         {
-            StatusText  = $"Running hot — {maxTemp:F0}°C peak";
+            StatusText  = Lang.T("Running hot — {0:F0}°C peak", maxTemp);
             StatusColor = TileViewModel.DangerColor;
         }
         else if (maxTemp >= cpuWarn)
         {
-            StatusText  = $"Warming up — {maxTemp:F0}°C peak";
+            StatusText  = Lang.T("Warming up — {0:F0}°C peak", maxTemp);
             StatusColor = TileViewModel.WarnColor;
         }
         else
         {
-            StatusText  = "All systems nominal";
+            StatusText  = Lang.T("All systems nominal");
             StatusColor = TileViewModel.NormalColor;
         }
     }

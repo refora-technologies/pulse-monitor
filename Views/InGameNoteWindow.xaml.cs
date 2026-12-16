@@ -15,6 +15,7 @@ public partial class InGameNoteWindow : Window
     public InGameNoteWindow()
     {
         InitializeComponent();
+        TextLanguage.Follow(this);
         DialogMotion.Attach(this);
 
         // No title bar, so dragging anywhere moves it, as the update dialog does.

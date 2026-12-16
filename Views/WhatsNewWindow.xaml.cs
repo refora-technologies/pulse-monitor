@@ -7,6 +7,7 @@ using System.Windows.Media;
 using Pulse.Services;
 
 using WpfColor = System.Windows.Media.Color;
+using Pulse.Models;
 
 namespace Pulse.Views;
 
@@ -23,12 +24,13 @@ public partial class WhatsNewWindow : Window
     public WhatsNewWindow(UpdateInfo info)
     {
         InitializeComponent();
+        TextLanguage.Follow(this);
         DialogMotion.Attach(this);
 
         VersionText.Text = info.DisplayVersion;
 
         SizeText.Text = info.InstallerSize > 0
-            ? $"Download size {info.InstallerSize / 1024.0 / 1024.0:F0} MB"
+            ? Lang.T("Download size {0:F0} MB", info.InstallerSize / 1024.0 / 1024.0)
             : "";
 
         RenderNotes(info.Notes, info.DisplayVersion);
@@ -207,7 +209,7 @@ public partial class WhatsNewWindow : Window
             // release page, and this dialog has no button that opens one, so the one
             // instruction it gave could not be followed.
             blocks.Add(new NoteBlock(NoteBlockKind.Paragraph,
-                "These notes were shortened to fit."));
+                Lang.T("These notes were shortened to fit.")));
         }
 
         return blocks;
@@ -263,7 +265,7 @@ public partial class WhatsNewWindow : Window
         {
             NotesPanel.Children.Add(new TextBlock
             {
-                Text = "No release notes were provided for this version.",
+                Text = Lang.T("No release notes were provided for this version."),
                 FontSize = 12,
                 Foreground = new SolidColorBrush(WpfColor.FromRgb(0xA9, 0xA4, 0xCE)),
                 TextWrapping = TextWrapping.Wrap,

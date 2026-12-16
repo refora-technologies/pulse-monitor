@@ -21,6 +21,10 @@ public partial class AppSettings
     public List<string> TileOrder { get; set; } = new();
     public double OverlayOpacity { get; set; } = 0.85;
 
+    /// The language Pulse is shown in: a code such as "zh-CN", "en" for English, or empty for
+    /// whatever Windows uses (Lang.Automatic).
+    public string Language { get; set; } = Lang.Automatic;
+
     /// <summary>
     /// How solid the overlay's panel is, separately from OverlayOpacity which fades the whole
     /// thing including the readings. Taken to zero this leaves the values floating on the
@@ -272,6 +276,7 @@ public partial class AppSettings
         if (OverlayPosition is not ("TopLeft" or "TopRight" or "BottomLeft" or "BottomRight" or "Custom"))
             OverlayPosition = "TopRight";
 
+        Language = Language?.Trim() ?? Lang.Automatic;
         if (InGameLayout is not ("List" or "Bar")) InGameLayout = "List";
         if (CompactLayout is not ("List" or "Bar")) CompactLayout = "List";
         InGameAnchorX           = Clamp(InGameAnchorX, 0.0, 1.0, 0.0);

@@ -1,8 +1,9 @@
 ﻿<Window x:Class="Pulse.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:Pulse.Views"
         xmlns:conv="clr-namespace:Pulse.Converters"
-        Title="Pulse — Control Panel"
+        Title="{v:T 'Pulse — Control Panel'}"
         Width="520" Height="740"
         MinWidth="420" MinHeight="420"
         WindowStyle="None"
@@ -518,12 +519,23 @@
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
                                                 <StackPanel VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding SelectedGpuChoice.Label}"
+                                                    <TextBlock Text="{Binding SelectedItem.Label, RelativeSource={RelativeSource AncestorType=ComboBox}}"
                                                                FontSize="12" FontWeight="SemiBold"
                                                                Foreground="#DBD7F2" TextTrimming="CharacterEllipsis"/>
-                                                    <TextBlock Text="{Binding SelectedGpuChoice.Detail}"
+                                                    <TextBlock Text="{Binding SelectedItem.Detail, RelativeSource={RelativeSource AncestorType=ComboBox}}"
                                                                FontSize="10" FontWeight="Medium"
-                                                               Foreground="#A9A4CE" Margin="0,2,0,0"/>
+                                                               Foreground="#A9A4CE" Margin="0,2,0,0">
+                                                        <TextBlock.Style>
+                                                            <!-- A choice with nothing more to say takes one line. -->
+                                                            <Style TargetType="TextBlock">
+                                                                <Style.Triggers>
+                                                                    <Trigger Property="Text" Value="">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    </Trigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
                                                 </StackPanel>
                                                 <Path Grid.Column="1" Data="M 0,0 L 5,5 L 10,0"
                                                       Stroke="#7C77A0" StrokeThickness="1.6"
@@ -897,18 +909,18 @@
                     <!-- macOS-style dot buttons, and the button that opens the Sensors window before them -->
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                         <Button x:Name="BtnSensors" Style="{StaticResource OpenSensorsBtn}"
-                                Margin="0,0,12,0" Content="All sensors" Click="BtnSensors_Click"
+                                Margin="0,0,12,0" Content="{v:T 'All sensors'}" Click="BtnSensors_Click"
                                 VerticalAlignment="Center"
-                                AutomationProperties.Name="All sensors: opens the Sensors window"
-                                ToolTip="Opens the Sensors window: every reading this PC reports, with graphs, and the switches that put a reading on your overlay"/>
+                                AutomationProperties.Name="{v:T 'All sensors: opens the Sensors window'}"
+                                ToolTip="{v:T 'Opens the Sensors window: every reading this PC reports, with graphs, and the switches that put a reading on your overlay'}"/>
                         <Button Style="{StaticResource DotBtn}" Background="#FFBD2E"
-                                AutomationProperties.Name="Minimize the control panel"
-                                            Click="BtnMinimize_Click" Margin="0,0,4,0" ToolTip="Minimize">
+                                AutomationProperties.Name="{v:T 'Minimize the control panel'}"
+                                            Click="BtnMinimize_Click" Margin="0,0,4,0" ToolTip="{v:T 'Minimize'}">
                             <TextBlock Text="─" FontSize="6" FontWeight="Black" Foreground="#7F4000" Margin="0,1,0,0"/>
                         </Button>
                         <Button Style="{StaticResource DotBtn}" Background="#FF5F57"
-                                AutomationProperties.Name="Close the control panel"
-                                            Click="BtnClose_Click" ToolTip="Close">
+                                AutomationProperties.Name="{v:T 'Close the control panel'}"
+                                            Click="BtnClose_Click" ToolTip="{v:T 'Close'}">
                             <TextBlock Text="✕" FontSize="6" FontWeight="Black" Foreground="#7F0014" Margin="0,0.5,0,0"/>
                         </Button>
                     </StackPanel>
@@ -920,9 +932,9 @@
             <ScrollViewer x:Name="SettingsPage" Grid.Row="1" VerticalScrollBarVisibility="Auto" Background="Transparent">
                 <StackPanel Margin="22,20,22,16">
 
-                    <TextBlock Text="Control Panel" FontSize="22" FontWeight="ExtraBold"
+                    <TextBlock Text="{v:T 'Control Panel'}" FontSize="22" FontWeight="ExtraBold"
                                Foreground="#F0EEF8" Margin="0,0,0,3"/>
-                    <TextBlock Text="Configure sensors, overlay style, and preferences."
+                    <TextBlock Text="{v:T 'Configure sensors, overlay style, and preferences.'}"
                                FontSize="11.5" FontWeight="Medium" Foreground="#8B86B4"
                                Margin="0,0,0,22" TextWrapping="Wrap"/>
 
@@ -958,19 +970,17 @@
                             </Border>
                             <!-- Text -->
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock FontSize="13" FontWeight="Bold" Foreground="#EDE9FC" Margin="0,0,0,3">
-                                    <Run Text="{Binding BannerVersion, Mode=OneWay}"/>
-                                    <Run Text=" is available"/>
-                                </TextBlock>
-                                <TextBlock Text="Click Update Now to download and install"
+                                <TextBlock FontSize="13" FontWeight="Bold" Foreground="#EDE9FC" Margin="0,0,0,3"
+                                           Text="{v:TF '{}{0} is available', Path=BannerVersion}"/>
+                                <TextBlock Text="{v:T 'Click Update Now to download and install'}"
                                            FontSize="10.5" FontWeight="Medium" Foreground="#A78BFA"/>
                             </StackPanel>
                             <!-- Update button -->
-                            <Button Grid.Column="2" Content="Update Now" Style="{StaticResource AccentBtn}"
+                            <Button Grid.Column="2" Content="{v:T 'Update Now'}" Style="{StaticResource AccentBtn}"
                                     VerticalAlignment="Center" Margin="0,0,8,0" Click="BtnUpdateNow_Click"/>
                             <!-- Dismiss -->
                             <Button Grid.Column="3" Style="{StaticResource DotBtn}" Background="#2E2A52"
-                                    VerticalAlignment="Center" Click="BtnDismissBanner_Click" ToolTip="Dismiss">
+                                    VerticalAlignment="Center" Click="BtnDismissBanner_Click" ToolTip="{v:T 'Dismiss'}">
                                 <TextBlock Text="✕" FontSize="6" FontWeight="Black" Foreground="#A9A4CE"/>
                             </Button>
                         </Grid>
@@ -1061,16 +1071,16 @@
                                 </Border>
                             </Grid>
                             <Grid>
-                                <TextBlock Text="The installer will open automatically when ready."
+                                <TextBlock Text="{v:T 'The installer will open automatically when ready.'}"
                                            FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
                                            TextWrapping="Wrap" VerticalAlignment="Center"
                                            Margin="0,0,70,0"/>
                                 <!-- Without this there was no way out of a download at all. -->
-                                <Button Content="Cancel" Style="{StaticResource LinkBtn}"
+                                <Button Content="{v:T 'Cancel'}" Style="{StaticResource LinkBtn}"
                                         HorizontalAlignment="Right" VerticalAlignment="Center"
                                         Padding="8,3" FontSize="10.5"
                                         Click="BtnCancelDownload_Click"
-                                        ToolTip="Stop downloading this update"/>
+                                        ToolTip="{v:T 'Stop downloading this update'}"/>
                             </Grid>
                         </StackPanel>
                     </Border>
@@ -1084,17 +1094,17 @@
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="&#xE8A9;" FontFamily="Segoe MDL2 Assets" FontSize="11"
                                        Foreground="#A9A4CE" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                            <TextBlock Text="ACTIVE TILES" FontSize="10" FontWeight="Bold"
+                            <TextBlock Text="{v:T 'ACTIVE TILES'}" FontSize="10" FontWeight="Bold"
                                        Foreground="#A9A4CE" VerticalAlignment="Center"/>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Content="Reset order" Style="{StaticResource LinkBtn}"
+                            <Button Content="{v:T 'Reset order'}" Style="{StaticResource LinkBtn}"
                                     Padding="10,6" FontSize="10.5"
                                     Margin="0,0,10,0" Click="BtnResetTileOrder_Click"
-                                    ToolTip="Put the tiles back to the default arrangement"/>
+                                    ToolTip="{v:T 'Put the tiles back to the default arrangement'}"/>
                             <TextBlock FontSize="10.5" FontWeight="SemiBold" VerticalAlignment="Center">
                                 <Run Text="{Binding SelectedCount, Mode=OneWay}" Foreground="#A78BFA"/>
-                                <Run Text=" selected" Foreground="#8B86B4"/>
+                                <Run Text="{v:T 'selected', Context='after a number of tiles'}" Foreground="#8B86B4"/>
                             </TextBlock>
                             <TextBlock FontSize="10.5" FontWeight="SemiBold" VerticalAlignment="Center"
                                        Margin="8,0,0,0" Foreground="#B89A5A">
@@ -1108,7 +1118,7 @@
                                     </Style>
                                 </TextBlock.Style>
                                 <Run Text="{Binding PausedCount, Mode=OneWay}"/>
-                                <Run Text=" paused"/>
+                                <Run Text="{v:T 'paused', Context='after a number of tiles'}"/>
                             </TextBlock>
                         </StackPanel>
                     </Grid>
@@ -1143,7 +1153,7 @@
                                                       Visibility="{Binding IsAvailable, Converter={StaticResource BoolToVis}}"
                                                       IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                                       AutomationProperties.Name="{Binding Definition.Label, Mode=OneWay}"
-                                                      AutomationProperties.HelpText="Space toggles this tile. Alt with an arrow key moves it."
+                                                      AutomationProperties.HelpText="{v:T 'Space toggles this tile. Alt with an arrow key moves it.'}"
                                                       ToolTip="{Binding Definition.Description, Mode=OneWay}">
                                                 <TextBlock FontSize="11.5" Margin="0,0,14,0">
                                                     <Run Text="{Binding Definition.Label, Mode=OneWay}"
@@ -1160,7 +1170,7 @@
                                                     Visibility="{Binding IsAvailable, Converter={StaticResource InverseBoolToVis}}"
                                                     Click="UnavailableTile_Click"
                                                     AutomationProperties.Name="{Binding AccessibleName, Mode=OneWay}"
-                                                    AutomationProperties.HelpText="Enter explains what this tile needs. Alt with an arrow key moves it."
+                                                    AutomationProperties.HelpText="{v:T 'Enter explains what this tile needs. Alt with an arrow key moves it.'}"
                                                     ToolTip="{Binding StatusHint, Mode=OneWay}">
                                                 <TextBlock FontSize="11.5" Margin="0,0,14,0">
                                                     <Run Text="{Binding Definition.Label, Mode=OneWay}"
@@ -1179,7 +1189,7 @@
                                             <Border x:Name="Grip" Background="Transparent"
                                                     HorizontalAlignment="Right" VerticalAlignment="Stretch"
                                                     Padding="7,0,8,0" Cursor="SizeAll"
-                                                    ToolTip="Drag to reorder"
+                                                    ToolTip="{v:T 'Drag to reorder'}"
                                                     Tag="{Binding Definition.Id}"
                                                     PreviewMouseLeftButtonDown="Grip_MouseDown"
                                                     PreviewMouseMove="Grip_MouseMove">
@@ -1247,23 +1257,23 @@
                                         Content="{Binding PrimaryActionText}" Padding="14,7" FontSize="11.5"
                                         Margin="0,0,8,0" Click="BtnExplainPrimary_Click"
                                         Visibility="{Binding ShowPrimaryAction, Converter={StaticResource BoolToVis}}"/>
-                                <TextBlock Text="Installing the driver…" FontSize="11" Foreground="#A9A4CE"
+                                <TextBlock Text="{v:T 'Installing the driver…'}" FontSize="11" Foreground="#A9A4CE"
                                            VerticalAlignment="Center" Margin="0,0,12,0"
                                            Visibility="{Binding DriverBusy, Converter={StaticResource BoolToVis}}"/>
                                 <Button x:Name="BtnExplainSecondary" Style="{StaticResource LinkBtn}"
                                         Content="{Binding SecondaryActionText}" Padding="12,6"
                                         Click="BtnExplainSecondary_Click"
                                         IsEnabled="{Binding DriverBusy, Converter={StaticResource InverseBool}}"/>
-                                <Button Style="{StaticResource LinkBtn}" Content="Turn tile off"
+                                <Button Style="{StaticResource LinkBtn}" Content="{v:T 'Turn tile off'}"
                                         Padding="12,6" Margin="8,0,0,0"
-                                        ToolTip="Turn this tile off, so it does not come back on its own"
+                                        ToolTip="{v:T 'Turn this tile off, so it does not come back on its own'}"
                                         Click="BtnExplainStopShowing_Click"
                                         Visibility="{Binding ShowStopShowing, Converter={StaticResource BoolToVis}}"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>
 
-                    <TextBlock Text="Select sensors to display, and drag the handle on a tile to reorder. The overlay uses this order. With a tile focused, Alt and an arrow key moves it."
+                    <TextBlock Text="{v:T 'Select sensors to display, and drag the handle on a tile to reorder. The overlay uses this order. With a tile focused, Alt and an arrow key moves it.'}"
                                FontSize="10.5" Foreground="#8B86B4" FontWeight="Medium"
                                Margin="0,0,0,22" TextWrapping="Wrap"/>
 
@@ -1272,13 +1282,13 @@
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                             <TextBlock Text="&#xF211;" FontFamily="Segoe MDL2 Assets" FontSize="11"
                                        Foreground="#A9A4CE" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                            <TextBlock Text="GPU SOURCE" FontSize="10" FontWeight="Bold"
+                            <TextBlock Text="{v:T 'GPU SOURCE'}" FontSize="10" FontWeight="Bold"
                                        Foreground="#A9A4CE" VerticalAlignment="Center"/>
                         </StackPanel>
                         <Border Background="#111020" CornerRadius="13" Padding="18,16"
                                 BorderBrush="#1C1A30" BorderThickness="1" Margin="0,0,0,8">
                             <StackPanel>
-                                <TextBlock Text="Which GPU the GPU tiles read from"
+                                <TextBlock Text="{v:T 'Which GPU the GPU tiles read from'}"
                                            FontSize="10.5" FontWeight="Medium"
                                            Foreground="#8B86B4" Margin="0,0,0,12"/>
                                 <!-- One way on purpose. What is shown as selected is not always
@@ -1304,7 +1314,7 @@
                                 <Border x:Name="GpuPending" Height="38" CornerRadius="9"
                                         Background="#0A0918" BorderBrush="#181530"
                                         BorderThickness="1" Padding="12,0">
-                                    <TextBlock Text="Looking for graphics adapters…"
+                                    <TextBlock Text="{v:T 'Looking for graphics adapters…'}"
                                                FontSize="12" Foreground="#5A5580"
                                                VerticalAlignment="Center"/>
                                 </Border>
@@ -1333,7 +1343,7 @@
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                         <TextBlock Text="&#xEA3A;" FontFamily="Segoe MDL2 Assets" FontSize="11"
                                    Foreground="#A9A4CE" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                        <TextBlock Text="APPEARANCE" FontSize="10" FontWeight="Bold"
+                        <TextBlock Text="{v:T 'APPEARANCE'}" FontSize="10" FontWeight="Bold"
                                    Foreground="#A9A4CE" VerticalAlignment="Center"/>
                     </StackPanel>
                     <Border Background="#111020" CornerRadius="13" BorderBrush="#1C1A30"
@@ -1343,16 +1353,16 @@
                             <!-- Opacity -->
                             <StackPanel Margin="18,15,18,15">
                                 <Grid Margin="0,0,0,4">
-                                    <TextBlock Text="Opacity" FontSize="13" FontWeight="SemiBold" Foreground="#DBD7F2"/>
+                                    <TextBlock Text="{v:T 'Opacity'}" FontSize="13" FontWeight="SemiBold" Foreground="#DBD7F2"/>
                                     <TextBlock HorizontalAlignment="Right" FontSize="15" FontWeight="Bold" Foreground="#A78BFA">
                                         <Run Text="{Binding OpacityPercent, Mode=OneWay}"/>
                                         <Run Text="%" Foreground="#8B86B4" FontSize="11"/>
                                     </TextBlock>
                                 </Grid>
-                                <TextBlock Text="How visible the overlay is over your games"
+                                <TextBlock Text="{v:T 'How visible the overlay is over your games'}"
                                            FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4" Margin="0,0,0,12"/>
                                 <Slider Style="{StaticResource VioletSlider}"
-                                        AutomationProperties.Name="Overlay opacity"
+                                        AutomationProperties.Name="{v:T 'Overlay opacity'}"
                                         Minimum="0.2" Maximum="1.0" SmallChange="0.05"
                                         Value="{Binding Opacity, Mode=TwoWay}"/>
                             </StackPanel>
@@ -1360,20 +1370,20 @@
                             <!-- Background -->
                             <StackPanel Margin="18,0,18,15">
                                 <Grid Margin="0,0,0,4">
-                                    <TextBlock Text="Background" FontSize="13" FontWeight="SemiBold" Foreground="#DBD7F2"/>
+                                    <TextBlock Text="{v:T 'Background', Context='how solid the panel behind the readings is'}" FontSize="13" FontWeight="SemiBold" Foreground="#DBD7F2"/>
                                     <TextBlock HorizontalAlignment="Right" FontSize="15" FontWeight="Bold" Foreground="#A78BFA">
                                         <Run Text="{Binding BackgroundPercent, Mode=OneWay}"/>
                                         <Run Text="%" Foreground="#8B86B4" FontSize="11"/>
                                     </TextBlock>
                                 </Grid>
-                                <TextBlock Text="100 is solid. All the way down leaves just the readings, and the overlay can still be dragged by its empty space"
+                                <TextBlock Text="{v:T '100 is solid. All the way down leaves just the readings, and the overlay can still be dragged by its empty space'}"
                                            FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
                                            Margin="0,0,0,12" TextWrapping="Wrap"/>
                                 <!-- Goes to zero, unlike opacity above: an invisible panel is the
                                      point, and the readings stay put because this fades the
                                      panel's brushes rather than the panel itself. -->
                                 <Slider Style="{StaticResource VioletSlider}"
-                                        AutomationProperties.Name="Overlay background"
+                                        AutomationProperties.Name="{v:T 'Overlay background'}"
                                         Minimum="0.0" Maximum="1.0" SmallChange="0.05"
                                         Value="{Binding BackgroundOpacity, Mode=TwoWay}"/>
                             </StackPanel>
@@ -1382,24 +1392,24 @@
                                  which only shows in Free Drag mode, and the same range. -->
                             <StackPanel Margin="18,0,18,15">
                                 <Grid Margin="0,0,0,4">
-                                    <TextBlock Text="Size" FontSize="13" FontWeight="SemiBold" Foreground="#DBD7F2"/>
+                                    <TextBlock Text="{v:T 'Size', Context='how large the overlay is'}" FontSize="13" FontWeight="SemiBold" Foreground="#DBD7F2"/>
                                     <TextBlock HorizontalAlignment="Right" FontSize="15" FontWeight="Bold" Foreground="#A78BFA">
                                         <Run Text="{Binding OverlayScalePercent, Mode=OneWay}"/>
                                         <Run Text="%" Foreground="#8B86B4" FontSize="11"/>
                                     </TextBlock>
                                 </Grid>
-                                <TextBlock Text="How large the overlay is on screen"
+                                <TextBlock Text="{v:T 'How large the overlay is on screen'}"
                                            FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4" Margin="0,0,0,12"/>
                                 <Slider Style="{StaticResource VioletSlider}"
-                                        AutomationProperties.Name="Overlay size"
+                                        AutomationProperties.Name="{v:T 'Overlay size'}"
                                         Minimum="0.75" Maximum="1.5" SmallChange="0.05" LargeChange="0.25"
                                         IsSnapToTickEnabled="True" TickFrequency="0.05"
                                         Value="{Binding OverlayScale, Mode=TwoWay}"/>
 
-                                <Button Style="{StaticResource LinkBtn}" Content="Reset to default look"
+                                <Button Style="{StaticResource LinkBtn}" Content="{v:T 'Reset to default look'}"
                                         HorizontalAlignment="Right" Margin="0,13,0,0"
-                                        AutomationProperties.Name="Reset overlay opacity, background and size to their defaults"
-                                        ToolTip="Puts opacity, background and size back to how Pulse looks out of the box. Use this if the overlay has been resized larger than the screen."
+                                        AutomationProperties.Name="{v:T 'Reset overlay opacity, background and size to their defaults'}"
+                                        ToolTip="{v:T 'Puts opacity, background and size back to how Pulse looks out of the box. Use this if the overlay has been resized larger than the screen.'}"
                                         Click="ResetAppearance_Click"/>
                             </StackPanel>
 
@@ -1407,9 +1417,9 @@
 
                             <!-- Polling Rate (segmented control) -->
                             <StackPanel Margin="18,14,18,14">
-                                <TextBlock Text="Polling Rate" FontSize="13" FontWeight="SemiBold"
+                                <TextBlock Text="{v:T 'Polling Rate'}" FontSize="13" FontWeight="SemiBold"
                                            Foreground="#DBD7F2" Margin="0,0,0,2"/>
-                                <TextBlock Text="How often sensor values refresh"
+                                <TextBlock Text="{v:T 'How often sensor values refresh'}"
                                            FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4" Margin="0,0,0,12"/>
                                 <Border Background="#0A0918" CornerRadius="10"
                                         BorderBrush="#181530" BorderThickness="1" Padding="3">
@@ -1430,11 +1440,11 @@
                                             </Grid.ColumnDefinitions>
                                             <Button Grid.Column="0" Content="0.5s" Style="{StaticResource SegBtn}"
                                                     Tag="0.5" Click="PollRate_Click"/>
-                                            <Button Grid.Column="1" Content="1 sec" Style="{StaticResource SegBtn}"
+                                            <Button Grid.Column="1" Content="{v:T '1 sec'}" Style="{StaticResource SegBtn}"
                                                     Tag="1" Click="PollRate_Click"/>
-                                            <Button Grid.Column="2" Content="2 sec" Style="{StaticResource SegBtn}"
+                                            <Button Grid.Column="2" Content="{v:T '2 sec'}" Style="{StaticResource SegBtn}"
                                                     Tag="2" Click="PollRate_Click"/>
-                                            <Button Grid.Column="3" Content="5 sec" Style="{StaticResource SegBtn}"
+                                            <Button Grid.Column="3" Content="{v:T '5 sec'}" Style="{StaticResource SegBtn}"
                                                     Tag="5" Click="PollRate_Click"/>
                                         </Grid>
                                     </Grid>
@@ -1445,9 +1455,9 @@
 
                             <!-- Network Units (segmented control) -->
                             <StackPanel Margin="18,14,18,14">
-                                <TextBlock Text="Network Units" FontSize="13" FontWeight="SemiBold"
+                                <TextBlock Text="{v:T 'Network Units'}" FontSize="13" FontWeight="SemiBold"
                                            Foreground="#DBD7F2" Margin="0,0,0,2"/>
-                                <TextBlock Text="Megabytes like a download, or megabits like Task Manager"
+                                <TextBlock Text="{v:T 'Megabytes like a download, or megabits like Task Manager'}"
                                            FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4" Margin="0,0,0,12"/>
                                 <Border Background="#0A0918" CornerRadius="10"
                                         BorderBrush="#181530" BorderThickness="1" Padding="3">
@@ -1465,10 +1475,10 @@
                                             </Grid.ColumnDefinitions>
                                             <Button Grid.Column="0" Content="MB/s" Style="{StaticResource SegBtn}"
                                                     Tag="bytes" Click="NetworkUnit_Click"
-                                                    ToolTip="Megabytes per second, the way a browser or a game launcher reports a download"/>
+                                                    ToolTip="{v:T 'Megabytes per second, the way a browser or a game launcher reports a download'}"/>
                                             <Button Grid.Column="1" Content="Mbps" Style="{StaticResource SegBtn}"
                                                     Tag="bits" Click="NetworkUnit_Click"
-                                                    ToolTip="Megabits per second, the way Task Manager, speed tests and internet plans report a connection. Roughly eight times the same number: a byte is eight bits, and the two scales differ slightly as well."/>
+                                                    ToolTip="{v:T 'Megabits per second, the way Task Manager, speed tests and internet plans report a connection. Roughly eight times the same number: a byte is eight bits, and the two scales differ slightly as well.'}"/>
                                         </Grid>
                                     </Grid>
                                 </Border>
@@ -1481,9 +1491,9 @@
                                  is hard to find behind a switch for something else. Compact HUD is
                                  still the setting underneath, and its shortcut still toggles it. -->
                             <StackPanel Margin="18,14,18,16">
-                                <TextBlock Text="Overlay look" FontSize="13" FontWeight="SemiBold"
+                                <TextBlock Text="{v:T 'Overlay look'}" FontSize="13" FontWeight="SemiBold"
                                            Foreground="#DBD7F2" Margin="0,0,0,2"/>
-                                <TextBlock Text="Tiles with bars, a compact list of values, or every value on one straight line"
+                                <TextBlock Text="{v:T 'Tiles with bars, a compact list of values, or every value on one straight line'}"
                                            FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
                                            TextWrapping="Wrap" Margin="0,0,0,10"/>
                                 <Border Background="#0A0918" CornerRadius="10"
@@ -1501,15 +1511,15 @@
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
-                                            <Button Grid.Column="0" Content="Tiles" Style="{StaticResource SegBtn}"
+                                            <Button Grid.Column="0" Content="{v:T 'Tiles', Context='layout, readings as tiles'}" Style="{StaticResource SegBtn}"
                                                     Tag="Tiles" Click="CompactLayout_Click"
-                                                    AutomationProperties.Name="Overlay look: tiles with bars"/>
-                                            <Button Grid.Column="1" Content="List" Style="{StaticResource SegBtn}"
+                                                    AutomationProperties.Name="{v:T 'Overlay look: tiles with bars'}"/>
+                                            <Button Grid.Column="1" Content="{v:T 'List', Context='layout, one reading per line'}" Style="{StaticResource SegBtn}"
                                                     Tag="List" Click="CompactLayout_Click"
-                                                    AutomationProperties.Name="Overlay look: compact, one reading per line"/>
-                                            <Button Grid.Column="2" Content="Straight" Style="{StaticResource SegBtn}"
+                                                    AutomationProperties.Name="{v:T 'Overlay look: compact, one reading per line'}"/>
+                                            <Button Grid.Column="2" Content="{v:T 'Straight', Context='layout, all readings on one line'}" Style="{StaticResource SegBtn}"
                                                     Tag="Bar" Click="CompactLayout_Click"
-                                                    AutomationProperties.Name="Overlay look: compact, all readings on one line"/>
+                                                    AutomationProperties.Name="{v:T 'Overlay look: compact, all readings on one line'}"/>
                                         </Grid>
                                     </Grid>
                                 </Border>
@@ -1518,12 +1528,12 @@
                             <Border Height="1" Background="#131128"/>
 
                             <!-- Status Bar -->
-                            <CheckBox Style="{StaticResource RowToggle}" AutomationProperties.Name="Status Bar" Margin="18,14,18,14"
+                            <CheckBox Style="{StaticResource RowToggle}" AutomationProperties.Name="{v:T 'Status Bar'}" Margin="18,14,18,14"
                                       IsChecked="{Binding ShowStatusBar, Mode=TwoWay}">
                                 <StackPanel>
-                                    <TextBlock Text="Status Bar" FontSize="13" FontWeight="SemiBold"
+                                    <TextBlock Text="{v:T 'Status Bar'}" FontSize="13" FontWeight="SemiBold"
                                                Foreground="#DBD7F2" Margin="0,0,0,2"/>
-                                    <TextBlock Text="Health summary at the bottom of the overlay"
+                                    <TextBlock Text="{v:T 'Health summary at the bottom of the overlay'}"
                                                FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
                                                TextWrapping="Wrap"/>
                                 </StackPanel>
@@ -1532,12 +1542,12 @@
                             <Border Height="1" Background="#131128"/>
 
                             <!-- Show Max Values -->
-                            <CheckBox Style="{StaticResource RowToggle}" AutomationProperties.Name="Show Max Values" Margin="18,14,18,14"
+                            <CheckBox Style="{StaticResource RowToggle}" AutomationProperties.Name="{v:T 'Show Max Values'}" Margin="18,14,18,14"
                                       IsChecked="{Binding ShowMaxValues, Mode=TwoWay}">
                                 <StackPanel>
-                                    <TextBlock Text="Show Max Values" FontSize="13" FontWeight="SemiBold"
+                                    <TextBlock Text="{v:T 'Show Max Values'}" FontSize="13" FontWeight="SemiBold"
                                                Foreground="#DBD7F2" Margin="0,0,0,2"/>
-                                    <TextBlock Text="RAM and VRAM show as used / total"
+                                    <TextBlock Text="{v:T 'RAM and VRAM show as used / total'}"
                                                FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
                                                TextWrapping="Wrap"/>
                                 </StackPanel>
@@ -1549,18 +1559,18 @@
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                         <TextBlock Text="&#xE759;" FontFamily="Segoe MDL2 Assets" FontSize="11"
                                    Foreground="#A9A4CE" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                        <TextBlock Text="POSITION" FontSize="10" FontWeight="Bold"
+                        <TextBlock Text="{v:T 'POSITION'}" FontSize="10" FontWeight="Bold"
                                    Foreground="#A9A4CE" VerticalAlignment="Center"/>
                     </StackPanel>
                     <Border Background="#111020" CornerRadius="13" BorderBrush="#1C1A30"
                             BorderThickness="1" Margin="0,0,0,22">
                         <StackPanel>
-                            <CheckBox Style="{StaticResource RowToggle}" AutomationProperties.Name="Free Drag" Margin="18,14,18,14"
+                            <CheckBox Style="{StaticResource RowToggle}" AutomationProperties.Name="{v:T 'Free Drag'}" Margin="18,14,18,14"
                                       IsChecked="{Binding IsDragEnabled, Mode=TwoWay}">
                                 <StackPanel>
-                                    <TextBlock Text="Free Drag" FontSize="13" FontWeight="SemiBold"
+                                    <TextBlock Text="{v:T 'Free Drag'}" FontSize="13" FontWeight="SemiBold"
                                                Foreground="#DBD7F2" Margin="0,0,0,2"/>
-                                    <TextBlock Text="Unlock the overlay to drag it anywhere on screen"
+                                    <TextBlock Text="{v:T 'Unlock the overlay to drag it anywhere on screen'}"
                                                FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
                                                TextWrapping="Wrap"/>
                                 </StackPanel>
@@ -1574,22 +1584,22 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                        <TextBlock Text="Display" FontSize="13" FontWeight="SemiBold"
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                                        <TextBlock Text="{v:T 'Display', Context='a monitor'}" FontSize="13" FontWeight="SemiBold"
                                                    Foreground="#DBD7F2" Margin="0,0,0,2"/>
-                                        <TextBlock Text="Which monitor to place the overlay on"
+                                        <TextBlock Text="{v:T 'Which monitor to place the overlay on'}"
                                                    FontSize="10.5" FontWeight="Medium"
-                                                   Foreground="#8B86B4"/>
+                                                   Foreground="#8B86B4" TextWrapping="Wrap"/>
                                     </StackPanel>
                                     <StackPanel x:Name="MonitorPanel" Grid.Column="1"
                                                 Orientation="Horizontal" VerticalAlignment="Center"/>
                                 </Grid>
 
-                                <TextBlock Text="Snap to corner" FontSize="12" FontWeight="SemiBold"
+                                <TextBlock Text="{v:T 'Snap to corner'}" FontSize="12" FontWeight="SemiBold"
                                            Foreground="#A9A4CE" Margin="0,0,0,10"/>
                                 <StackPanel x:Name="PositionPanel" Orientation="Horizontal">
                                     <Button Style="{StaticResource CornerBtn}"
-                                            AutomationProperties.Name="Snap overlay to the top left"
+                                            AutomationProperties.Name="{v:T 'Snap overlay to the top left'}"
                                             Click="Position_Click" Tag="TopLeft" Margin="0,0,8,0">
                                         <Path Data="M 13,13 L 2,2 L 8,2 M 2,2 L 2,8"
                                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
@@ -1597,7 +1607,7 @@
                                               Width="16" Height="16"/>
                                     </Button>
                                     <Button Style="{StaticResource CornerBtn}"
-                                            AutomationProperties.Name="Snap overlay to the top right"
+                                            AutomationProperties.Name="{v:T 'Snap overlay to the top right'}"
                                             Click="Position_Click" Tag="TopRight" Margin="0,0,8,0">
                                         <Path Data="M 2,13 L 13,2 L 7,2 M 13,2 L 13,8"
                                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
@@ -1605,7 +1615,7 @@
                                               Width="16" Height="16"/>
                                     </Button>
                                     <Button Style="{StaticResource CornerBtn}"
-                                            AutomationProperties.Name="Snap overlay to the bottom left"
+                                            AutomationProperties.Name="{v:T 'Snap overlay to the bottom left'}"
                                             Click="Position_Click" Tag="BottomLeft" Margin="0,0,8,0">
                                         <Path Data="M 13,2 L 2,13 L 8,13 M 2,13 L 2,7"
                                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
@@ -1613,7 +1623,7 @@
                                               Width="16" Height="16"/>
                                     </Button>
                                     <Button Style="{StaticResource CornerBtn}"
-                                            AutomationProperties.Name="Snap overlay to the bottom right"
+                                            AutomationProperties.Name="{v:T 'Snap overlay to the bottom right'}"
                                             Click="Position_Click" Tag="BottomRight">
                                         <Path Data="M 2,2 L 13,13 L 7,13 M 13,13 L 13,7"
                                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
@@ -1623,7 +1633,7 @@
                                 </StackPanel>
 
                                 <!-- Exact placement, for anything a corner or a drag can't hit -->
-                                <TextBlock Text="Exact position" FontSize="12" FontWeight="SemiBold"
+                                <TextBlock Text="{v:T 'Exact position'}" FontSize="12" FontWeight="SemiBold"
                                            Foreground="#A9A4CE" Margin="0,18,0,4"/>
                                 <TextBlock Text="{Binding PositionHintText}"
                                            FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
@@ -1633,14 +1643,14 @@
                                      display, so each slider spans exactly the positions it can
                                      occupy however the screens are arranged. -->
                                 <Grid Margin="0,0,0,4">
-                                    <TextBlock Text="Left to right" FontSize="12" FontWeight="SemiBold" Foreground="#A9A4CE"/>
+                                    <TextBlock Text="{v:T 'Left to right'}" FontSize="12" FontWeight="SemiBold" Foreground="#A9A4CE"/>
                                     <TextBlock HorizontalAlignment="Right" FontSize="13" FontWeight="Bold" Foreground="#A78BFA">
                                         <Run Text="{Binding OverlayXPercent, Mode=OneWay}"/>
                                         <Run Text="%" Foreground="#8B86B4" FontSize="11"/>
                                     </TextBlock>
                                 </Grid>
                                 <Slider Style="{StaticResource VioletSlider}" Margin="0,0,0,15"
-                                        AutomationProperties.Name="Overlay position from left to right, in percent"
+                                        AutomationProperties.Name="{v:T 'Overlay position from left to right, in percent'}"
                                         Minimum="0" Maximum="100"
                                         SmallChange="1" LargeChange="10"
                                         IsSnapToTickEnabled="True" TickFrequency="1"
@@ -1649,14 +1659,14 @@
                                         Value="{Binding OverlayXPercent, Mode=TwoWay}"/>
 
                                 <Grid Margin="0,0,0,4">
-                                    <TextBlock Text="Top to bottom" FontSize="12" FontWeight="SemiBold" Foreground="#A9A4CE"/>
+                                    <TextBlock Text="{v:T 'Top to bottom'}" FontSize="12" FontWeight="SemiBold" Foreground="#A9A4CE"/>
                                     <TextBlock HorizontalAlignment="Right" FontSize="13" FontWeight="Bold" Foreground="#A78BFA">
                                         <Run Text="{Binding OverlayYPercent, Mode=OneWay}"/>
                                         <Run Text="%" Foreground="#8B86B4" FontSize="11"/>
                                     </TextBlock>
                                 </Grid>
                                 <Slider Style="{StaticResource VioletSlider}"
-                                        AutomationProperties.Name="Overlay position from top to bottom, in percent"
+                                        AutomationProperties.Name="{v:T 'Overlay position from top to bottom, in percent'}"
                                         Minimum="0" Maximum="100"
                                         SmallChange="1" LargeChange="10"
                                         IsSnapToTickEnabled="True" TickFrequency="1"
@@ -1664,7 +1674,7 @@
                                         Thumb.DragCompleted="PositionSlider_DragCompleted"
                                         Value="{Binding OverlayYPercent, Mode=TwoWay}"/>
 
-                                <TextBlock Text="Drag for a rough spot, then use the arrow keys to move one percent at a time"
+                                <TextBlock Text="{v:T 'Drag for a rough spot, then use the arrow keys to move one percent at a time'}"
                                            FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
                                            Margin="0,11,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
@@ -1678,7 +1688,7 @@
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                         <TextBlock Text="&#xE7FC;" FontFamily="Segoe MDL2 Assets" FontSize="11"
                                    Foreground="#A9A4CE" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                        <TextBlock Text="IN-GAME OVERLAY" FontSize="10" FontWeight="Bold"
+                        <TextBlock Text="{v:T 'IN-GAME OVERLAY'}" FontSize="10" FontWeight="Bold"
                                    Foreground="#A9A4CE" VerticalAlignment="Center"/>
                     </StackPanel>
                     <Border Background="#111020" CornerRadius="13" BorderBrush="#1C1A30"
@@ -1688,11 +1698,11 @@
                             <CheckBox x:Name="InGameToggle" Style="{StaticResource RowToggle}" Margin="18,14,18,14"
                                       IsChecked="{Binding InGameOverlayEnabled, Mode=OneWay}"
                                       Click="InGameToggle_Click"
-                                      AutomationProperties.Name="Show Pulse inside games">
+                                      AutomationProperties.Name="{v:T 'Show Pulse inside games'}">
                                 <StackPanel>
-                                    <TextBlock Text="Show Pulse inside games" FontSize="13" FontWeight="SemiBold"
+                                    <TextBlock Text="{v:T 'Show Pulse inside games'}" FontSize="13" FontWeight="SemiBold"
                                                Foreground="#DBD7F2" Margin="0,0,0,2"/>
-                                    <TextBlock Text="Your readings drawn in the game itself, so they stay visible in full-screen games"
+                                    <TextBlock Text="{v:T 'Your readings drawn in the game itself, so they stay visible in full-screen games'}"
                                                FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
                                                TextWrapping="Wrap"/>
                                 </StackPanel>
@@ -1733,7 +1743,7 @@
                                                         <Style.Triggers>
                                                             <!-- Before the first check, a moment after turning it on. -->
                                                             <DataTrigger Binding="{Binding InGameStatusText}" Value="">
-                                                                <Setter Property="Text" Value="Waiting for a game"/>
+                                                                <Setter Property="Text" Value="{v:T 'Waiting for a game'}"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
@@ -1751,7 +1761,7 @@
                                 <!-- The note from turning it on, kept in view while it is on. -->
                                 <TextBlock Margin="18,0,18,12" FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
                                            TextWrapping="Wrap" LineHeight="16"
-                                           Text="Works in 64-bit DirectX 11 and 12 games. Not in games with anti-cheat, such as Valorant, Fortnite or Counter-Strike 2: there the window overlay stays, so your account stays safe."/>
+                                           Text="{v:T 'Works in 64-bit DirectX 11 and 12 games. Not in games with anti-cheat, such as Valorant, Fortnite or Counter-Strike 2: there the window overlay stays, so your account stays safe.'}"/>
 
                                 <!-- Games it was turned off for, so they can be turned back on
                                      without starting each one. -->
@@ -1763,12 +1773,12 @@
                                     </Grid.ColumnDefinitions>
                                     <TextBlock FontSize="10.5" FontWeight="Medium" TextWrapping="Wrap"
                                                VerticalAlignment="Center">
-                                        <Run Text="Turned off for: " Foreground="#8B86B4"/>
+                                        <Run Text="{v:T 'Turned off for:', Context='before the names of games'}" Foreground="#8B86B4"/>
                                         <Run Text="{Binding InGameExcludedSummary, Mode=OneWay}" Foreground="#A9A4CE"/>
                                     </TextBlock>
-                                    <Button Grid.Column="1" Style="{StaticResource LinkBtn}" Content="Turn back on"
+                                    <Button Grid.Column="1" Style="{StaticResource LinkBtn}" Content="{v:T 'Turn back on'}"
                                             Padding="8,3" FontSize="10.5" Margin="8,0,0,0" VerticalAlignment="Center"
-                                            ToolTip="Show the in-game overlay in these games again"
+                                            ToolTip="{v:T 'Show the in-game overlay in these games again'}"
                                             Click="InGameClearExclusions_Click"/>
                                 </Grid>
 
@@ -1778,9 +1788,9 @@
                                 <CheckBox Style="{StaticResource RowToggle}" Margin="18,14,18,14"
                                           IsChecked="{Binding InGameOwnLook, Mode=TwoWay}">
                                     <StackPanel>
-                                        <TextBlock Text="Use its own position and look" FontSize="13" FontWeight="SemiBold"
+                                        <TextBlock Text="{v:T 'Use its own position and look'}" FontSize="13" FontWeight="SemiBold"
                                                    Foreground="#DBD7F2" Margin="0,0,0,2"/>
-                                        <TextBlock Text="Off: it sits where the window overlay does, at the same size and opacity"
+                                        <TextBlock Text="{v:T 'Off: it sits where the window overlay does, at the same size and opacity'}"
                                                    FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
                                                    TextWrapping="Wrap"/>
                                     </StackPanel>
@@ -1790,9 +1800,9 @@
                                             Visibility="{Binding InGameOwnLook, Converter={StaticResource BoolToVis}}">
 
                                     <!-- Layout: "normal" and "straight". -->
-                                    <TextBlock Text="Layout" FontSize="12" FontWeight="SemiBold"
+                                    <TextBlock Text="{v:T 'Layout'}" FontSize="12" FontWeight="SemiBold"
                                                Foreground="#A9A4CE" Margin="0,0,0,4"/>
-                                    <TextBlock Text="One reading per line, or all of them on one straight line"
+                                    <TextBlock Text="{v:T 'One reading per line, or all of them on one straight line'}"
                                                FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4" Margin="0,0,0,10"/>
                                     <Border Background="#0A0918" CornerRadius="10"
                                             BorderBrush="#181530" BorderThickness="1" Padding="3">
@@ -1808,23 +1818,23 @@
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="*"/>
                                                 </Grid.ColumnDefinitions>
-                                                <Button Grid.Column="0" Content="List" Style="{StaticResource SegBtn}"
+                                                <Button Grid.Column="0" Content="{v:T 'List', Context='layout, one reading per line'}" Style="{StaticResource SegBtn}"
                                                         Tag="List" Click="InGameLayout_Click"
-                                                        AutomationProperties.Name="Layout: one reading per line"/>
-                                                <Button Grid.Column="1" Content="Straight" Style="{StaticResource SegBtn}"
+                                                        AutomationProperties.Name="{v:T 'Layout: one reading per line'}"/>
+                                                <Button Grid.Column="1" Content="{v:T 'Straight', Context='layout, all readings on one line'}" Style="{StaticResource SegBtn}"
                                                         Tag="Bar" Click="InGameLayout_Click"
-                                                        AutomationProperties.Name="Layout: all readings on one line"/>
+                                                        AutomationProperties.Name="{v:T 'Layout: all readings on one line'}"/>
                                             </Grid>
                                         </Grid>
                                     </Border>
 
                                     <!-- Position. No dragging: inside a game the overlay never
                                          takes the mouse, so corners and sliders it is. -->
-                                    <TextBlock Text="Snap to corner" FontSize="12" FontWeight="SemiBold"
+                                    <TextBlock Text="{v:T 'Snap to corner'}" FontSize="12" FontWeight="SemiBold"
                                                Foreground="#A9A4CE" Margin="0,18,0,10"/>
                                     <StackPanel x:Name="InGamePositionPanel" Orientation="Horizontal">
                                         <Button Style="{StaticResource CornerBtn}"
-                                                AutomationProperties.Name="In-game overlay in the top left"
+                                                AutomationProperties.Name="{v:T 'In-game overlay in the top left'}"
                                                 Click="InGameCorner_Click" Tag="TopLeft" Margin="0,0,8,0">
                                             <Path Data="M 13,13 L 2,2 L 8,2 M 2,2 L 2,8"
                                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
@@ -1832,7 +1842,7 @@
                                                   Width="16" Height="16"/>
                                         </Button>
                                         <Button Style="{StaticResource CornerBtn}"
-                                                AutomationProperties.Name="In-game overlay in the top right"
+                                                AutomationProperties.Name="{v:T 'In-game overlay in the top right'}"
                                                 Click="InGameCorner_Click" Tag="TopRight" Margin="0,0,8,0">
                                             <Path Data="M 2,13 L 13,2 L 7,2 M 13,2 L 13,8"
                                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
@@ -1840,7 +1850,7 @@
                                                   Width="16" Height="16"/>
                                         </Button>
                                         <Button Style="{StaticResource CornerBtn}"
-                                                AutomationProperties.Name="In-game overlay in the bottom left"
+                                                AutomationProperties.Name="{v:T 'In-game overlay in the bottom left'}"
                                                 Click="InGameCorner_Click" Tag="BottomLeft" Margin="0,0,8,0">
                                             <Path Data="M 13,2 L 2,13 L 8,13 M 2,13 L 2,7"
                                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
@@ -1848,7 +1858,7 @@
                                                   Width="16" Height="16"/>
                                         </Button>
                                         <Button Style="{StaticResource CornerBtn}"
-                                                AutomationProperties.Name="In-game overlay in the bottom right"
+                                                AutomationProperties.Name="{v:T 'In-game overlay in the bottom right'}"
                                                 Click="InGameCorner_Click" Tag="BottomRight">
                                             <Path Data="M 2,2 L 13,13 L 7,13 M 13,13 L 13,7"
                                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
@@ -1857,75 +1867,75 @@
                                         </Button>
                                     </StackPanel>
 
-                                    <TextBlock Text="Exact position" FontSize="12" FontWeight="SemiBold"
+                                    <TextBlock Text="{v:T 'Exact position'}" FontSize="12" FontWeight="SemiBold"
                                                Foreground="#A9A4CE" Margin="0,18,0,4"/>
-                                    <TextBlock Text="A share of the screen, so it lands in the same place at every resolution"
+                                    <TextBlock Text="{v:T 'A share of the screen, so it lands in the same place at every resolution'}"
                                                FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
                                                Margin="0,0,0,12" TextWrapping="Wrap"/>
                                     <Grid Margin="0,0,0,4">
-                                        <TextBlock Text="Left to right" FontSize="12" FontWeight="SemiBold" Foreground="#A9A4CE"/>
+                                        <TextBlock Text="{v:T 'Left to right'}" FontSize="12" FontWeight="SemiBold" Foreground="#A9A4CE"/>
                                         <TextBlock HorizontalAlignment="Right" FontSize="13" FontWeight="Bold" Foreground="#A78BFA">
                                             <Run Text="{Binding InGameAnchorXPercent, Mode=OneWay}"/>
                                             <Run Text="%" Foreground="#8B86B4" FontSize="11"/>
                                         </TextBlock>
                                     </Grid>
                                     <Slider Style="{StaticResource VioletSlider}" Margin="0,0,0,15"
-                                            AutomationProperties.Name="In-game overlay position from the left"
+                                            AutomationProperties.Name="{v:T 'In-game overlay position from the left'}"
                                             Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1"
                                             IsSnapToTickEnabled="True" TickFrequency="0.01"
                                             Value="{Binding InGameAnchorX, Mode=TwoWay}"/>
                                     <Grid Margin="0,0,0,4">
-                                        <TextBlock Text="Top to bottom" FontSize="12" FontWeight="SemiBold" Foreground="#A9A4CE"/>
+                                        <TextBlock Text="{v:T 'Top to bottom'}" FontSize="12" FontWeight="SemiBold" Foreground="#A9A4CE"/>
                                         <TextBlock HorizontalAlignment="Right" FontSize="13" FontWeight="Bold" Foreground="#A78BFA">
                                             <Run Text="{Binding InGameAnchorYPercent, Mode=OneWay}"/>
                                             <Run Text="%" Foreground="#8B86B4" FontSize="11"/>
                                         </TextBlock>
                                     </Grid>
                                     <Slider Style="{StaticResource VioletSlider}"
-                                            AutomationProperties.Name="In-game overlay position from the top"
+                                            AutomationProperties.Name="{v:T 'In-game overlay position from the top'}"
                                             Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1"
                                             IsSnapToTickEnabled="True" TickFrequency="0.01"
                                             Value="{Binding InGameAnchorY, Mode=TwoWay}"/>
 
                                     <!-- Opacity, background and size, as the window overlay has. -->
                                     <Grid Margin="0,20,0,4">
-                                        <TextBlock Text="Opacity" FontSize="12" FontWeight="SemiBold" Foreground="#A9A4CE"/>
+                                        <TextBlock Text="{v:T 'Opacity'}" FontSize="12" FontWeight="SemiBold" Foreground="#A9A4CE"/>
                                         <TextBlock HorizontalAlignment="Right" FontSize="13" FontWeight="Bold" Foreground="#A78BFA">
                                             <Run Text="{Binding InGameOpacityPercent, Mode=OneWay}"/>
                                             <Run Text="%" Foreground="#8B86B4" FontSize="11"/>
                                         </TextBlock>
                                     </Grid>
                                     <Slider Style="{StaticResource VioletSlider}" Margin="0,0,0,15"
-                                            AutomationProperties.Name="In-game overlay opacity"
+                                            AutomationProperties.Name="{v:T 'In-game overlay opacity'}"
                                             Minimum="0.2" Maximum="1.0" SmallChange="0.05"
                                             Value="{Binding InGameOpacity, Mode=TwoWay}"/>
                                     <Grid Margin="0,0,0,4">
-                                        <TextBlock Text="Background" FontSize="12" FontWeight="SemiBold" Foreground="#A9A4CE"/>
+                                        <TextBlock Text="{v:T 'Background', Context='how solid the panel behind the readings is'}" FontSize="12" FontWeight="SemiBold" Foreground="#A9A4CE"/>
                                         <TextBlock HorizontalAlignment="Right" FontSize="13" FontWeight="Bold" Foreground="#A78BFA">
                                             <Run Text="{Binding InGameBackgroundPercent, Mode=OneWay}"/>
                                             <Run Text="%" Foreground="#8B86B4" FontSize="11"/>
                                         </TextBlock>
                                     </Grid>
                                     <Slider Style="{StaticResource VioletSlider}" Margin="0,0,0,15"
-                                            AutomationProperties.Name="In-game overlay background"
+                                            AutomationProperties.Name="{v:T 'In-game overlay background'}"
                                             Minimum="0.0" Maximum="1.0" SmallChange="0.05"
                                             Value="{Binding InGameBackgroundOpacity, Mode=TwoWay}"/>
                                     <Grid Margin="0,0,0,4">
-                                        <TextBlock Text="Size" FontSize="12" FontWeight="SemiBold" Foreground="#A9A4CE"/>
+                                        <TextBlock Text="{v:T 'Size', Context='how large the overlay is'}" FontSize="12" FontWeight="SemiBold" Foreground="#A9A4CE"/>
                                         <TextBlock HorizontalAlignment="Right" FontSize="13" FontWeight="Bold" Foreground="#A78BFA">
                                             <Run Text="{Binding InGameScalePercent, Mode=OneWay}"/>
                                             <Run Text="%" Foreground="#8B86B4" FontSize="11"/>
                                         </TextBlock>
                                     </Grid>
                                     <Slider Style="{StaticResource VioletSlider}"
-                                            AutomationProperties.Name="In-game overlay size"
+                                            AutomationProperties.Name="{v:T 'In-game overlay size'}"
                                             Minimum="0.5" Maximum="2.0" SmallChange="0.05" LargeChange="0.25"
                                             IsSnapToTickEnabled="True" TickFrequency="0.05"
                                             Value="{Binding InGameScale, Mode=TwoWay}"/>
 
-                                    <Button Style="{StaticResource LinkBtn}" Content="Reset to default look"
+                                    <Button Style="{StaticResource LinkBtn}" Content="{v:T 'Reset to default look'}"
                                             HorizontalAlignment="Right" Margin="0,13,0,0"
-                                            AutomationProperties.Name="Reset the in-game overlay's position, layout, opacity, background and size"
+                                            AutomationProperties.Name="{v:T 'Reset the in-game overlay\'s position, layout, opacity, background and size'}"
                                             Click="ResetInGameLook_Click"/>
                                 </StackPanel>
 
@@ -1936,14 +1946,14 @@
                                           IsChecked="{Binding InGameOwnTiles, Mode=TwoWay}">
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
-                                            <TextBlock Text="Choose different readings for games" FontSize="13" FontWeight="SemiBold"
+                                            <TextBlock Text="{v:T 'Choose different readings for games'}" FontSize="13" FontWeight="SemiBold"
                                                        Foreground="#DBD7F2"/>
                                             <Border Background="#1C1540" CornerRadius="5" Padding="6,1" Margin="8,0,0,0"
                                                     VerticalAlignment="Center">
-                                                <TextBlock Text="ADVANCED" FontSize="8.5" FontWeight="Bold" Foreground="#A78BFA"/>
+                                                <TextBlock Text="{v:T 'ADVANCED'}" FontSize="8.5" FontWeight="Bold" Foreground="#A78BFA"/>
                                             </Border>
                                         </StackPanel>
-                                        <TextBlock Text="Off: the same readings as the window overlay"
+                                        <TextBlock Text="{v:T 'Off: the same readings as the window overlay'}"
                                                    FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
                                                    TextWrapping="Wrap"/>
                                     </StackPanel>
@@ -1980,8 +1990,8 @@
                                                         <Grid>
                                                             <CheckBox Style="{StaticResource TileToggle}"
                                                                       IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                                                                      AutomationProperties.Name="{Binding Definition.Label, Mode=OneWay, StringFormat='{}{0}, in games'}"
-                                                                      AutomationProperties.HelpText="Space chooses this reading for games. Alt with an arrow key moves it."
+                                                                      AutomationProperties.Name="{v:TF '{}{0}, in games', Path=Definition.Label}"
+                                                                      AutomationProperties.HelpText="{v:T 'Space chooses this reading for games. Alt with an arrow key moves it.'}"
                                                                       ToolTip="{Binding Definition.Description, Mode=OneWay}">
                                                                 <TextBlock FontSize="11.5" Margin="0,0,14,0">
                                                                     <Run Text="{Binding Definition.Label, Mode=OneWay}"
@@ -1994,7 +2004,7 @@
                                                             <Border Background="Transparent"
                                                                     HorizontalAlignment="Right" VerticalAlignment="Stretch"
                                                                     Padding="7,0,8,0" Cursor="SizeAll"
-                                                                    ToolTip="Drag to reorder"
+                                                                    ToolTip="{v:T 'Drag to reorder'}"
                                                                     Tag="{Binding Definition.Id}"
                                                                     PreviewMouseLeftButtonDown="Grip_MouseDown"
                                                                     PreviewMouseMove="Grip_MouseMove">
@@ -2015,11 +2025,11 @@
                                         </Grid.ColumnDefinitions>
                                         <TextBlock FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4" TextWrapping="Wrap">
                                             <Run Text="{Binding InGameSelectedCount, Mode=OneWay}" Foreground="#A78BFA"/>
-                                            <Run Text=" chosen. Drag the handle on a tile to reorder; the in-game overlay uses this order. Frame rate and 1% low are measured from the game's own frames."/>
+                                            <Run Text="{v:T 'chosen. Drag the handle on a tile to reorder; the in-game overlay uses this order. Frame rate and 1% low are measured from the game\'s own frames.', Context='after a number of readings'}"/>
                                         </TextBlock>
-                                        <Button Grid.Column="1" Content="Reset order" Style="{StaticResource LinkBtn}"
+                                        <Button Grid.Column="1" Content="{v:T 'Reset order'}" Style="{StaticResource LinkBtn}"
                                                 Padding="10,6" FontSize="10.5" Margin="8,0,0,0" VerticalAlignment="Top"
-                                                ToolTip="Put these back in the window overlay's order"
+                                                ToolTip="{v:T 'Put these back in the window overlay\'s order'}"
                                                 Click="BtnResetInGameTileOrder_Click"/>
                                     </Grid>
                                 </StackPanel>
@@ -2031,29 +2041,42 @@
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                         <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="11"
                                    Foreground="#A9A4CE" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                        <TextBlock Text="SYSTEM" FontSize="10" FontWeight="Bold"
+                        <TextBlock Text="{v:T 'SYSTEM'}" FontSize="10" FontWeight="Bold"
                                    Foreground="#A9A4CE" VerticalAlignment="Center"/>
                     </StackPanel>
                     <Border Background="#111020" CornerRadius="13" BorderBrush="#1C1A30"
                             BorderThickness="1" Margin="0,0,0,22">
                         <StackPanel>
-                            <CheckBox Style="{StaticResource RowToggle}" AutomationProperties.Name="Launch with Windows" Margin="18,14,18,14"
+                            <CheckBox Style="{StaticResource RowToggle}" AutomationProperties.Name="{v:T 'Launch with Windows'}" Margin="18,14,18,14"
                                       IsChecked="{Binding StartWithWindows, Mode=TwoWay}">
                                 <StackPanel>
-                                    <TextBlock Text="Launch with Windows" FontSize="13" FontWeight="SemiBold"
+                                    <TextBlock Text="{v:T 'Launch with Windows'}" FontSize="13" FontWeight="SemiBold"
                                                Foreground="#DBD7F2" Margin="0,0,0,2"/>
-                                    <TextBlock Text="Pulse starts automatically when you sign in"
+                                    <TextBlock Text="{v:T 'Pulse starts automatically when you sign in'}"
                                                FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
                                                TextWrapping="Wrap"/>
                                 </StackPanel>
                             </CheckBox>
                             <Border Height="1" Background="#131128"/>
-                            <CheckBox Style="{StaticResource RowToggle}" AutomationProperties.Name="Minimize to tray" Margin="18,14,18,14"
+                            <!-- Only once Pulse has a language besides English. -->
+                            <StackPanel Visibility="{Binding HasLanguages, Converter={StaticResource BoolToVis}}">
+                                <StackPanel Margin="18,14,18,14">
+                                    <TextBlock Text="{v:T 'Language'}" FontSize="13" FontWeight="SemiBold"
+                                               Foreground="#DBD7F2" Margin="0,0,0,8"/>
+                                    <ComboBox x:Name="LanguageCombo" Style="{StaticResource DarkCombo}"
+                                              AutomationProperties.Name="{v:T 'Language'}"
+                                              ItemsSource="{Binding Languages}"
+                                              SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
+                                              PreviewMouseWheel="GpuCombo_PreviewMouseWheel"/>
+                                </StackPanel>
+                                <Border Height="1" Background="#131128"/>
+                            </StackPanel>
+                            <CheckBox Style="{StaticResource RowToggle}" AutomationProperties.Name="{v:T 'Minimize to tray'}" Margin="18,14,18,14"
                                       IsChecked="{Binding MinimizeToTray, Mode=TwoWay}">
                                 <StackPanel>
-                                    <TextBlock Text="Minimize to tray" FontSize="13" FontWeight="SemiBold"
+                                    <TextBlock Text="{v:T 'Minimize to tray'}" FontSize="13" FontWeight="SemiBold"
                                                Foreground="#DBD7F2" Margin="0,0,0,2"/>
-                                    <TextBlock Text="Closing keeps Pulse running in the system tray"
+                                    <TextBlock Text="{v:T 'Closing keeps Pulse running in the system tray'}"
                                                FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
                                                TextWrapping="Wrap"/>
                                 </StackPanel>
@@ -2065,7 +2088,7 @@
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                         <TextBlock Text="&#xE765;" FontFamily="Segoe MDL2 Assets" FontSize="11"
                                    Foreground="#A9A4CE" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                        <TextBlock Text="SHORTCUTS" FontSize="10" FontWeight="Bold"
+                        <TextBlock Text="{v:T 'SHORTCUTS'}" FontSize="10" FontWeight="Bold"
                                    Foreground="#A9A4CE" VerticalAlignment="Center"/>
                     </StackPanel>
                     <Border Background="#111020" CornerRadius="13" BorderBrush="#1C1A30"
@@ -2074,9 +2097,9 @@
                             <CheckBox Style="{StaticResource RowToggle}" Margin="18,14,18,14"
                                       IsChecked="{Binding ShortcutsEnabled, Mode=TwoWay}">
                                 <StackPanel>
-                                    <TextBlock Text="Keyboard shortcuts" FontSize="13" FontWeight="SemiBold"
+                                    <TextBlock Text="{v:T 'Keyboard shortcuts'}" FontSize="13" FontWeight="SemiBold"
                                                Foreground="#DBD7F2" Margin="0,0,0,2"/>
-                                    <TextBlock Text="Work anywhere, including while a game is running. Off until you turn them on, because a shortcut stops that combination reaching other programs."
+                                    <TextBlock Text="{v:T 'Work anywhere, including while a game is running. Off until you turn them on, because a shortcut stops that combination reaching other programs.'}"
                                                FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
                                                TextWrapping="Wrap"/>
                                 </StackPanel>
@@ -2111,8 +2134,8 @@
 
                                                 <Button Grid.Column="2" Style="{StaticResource ShortcutClear}"
                                                         Content="&#xE711;" Tag="{Binding Action}"
-                                                        ToolTip="Clear this shortcut"
-                                                        AutomationProperties.Name="Clear this shortcut"
+                                                        ToolTip="{v:T 'Clear this shortcut'}"
+                                                        AutomationProperties.Name="{v:T 'Clear this shortcut'}"
                                                         Click="ShortcutClear_Click"
                                                         Visibility="{Binding IsSet, Converter={StaticResource BoolToVis}}"/>
                                             </Grid>
@@ -2127,7 +2150,7 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
 
-                            <Button Content="Reset shortcuts" Style="{StaticResource GhostButton}"
+                            <Button Content="{v:T 'Reset shortcuts'}" Style="{StaticResource GhostButton}"
                                     HorizontalAlignment="Right" Margin="18,0,18,16"
                                     IsEnabled="{Binding ShortcutsEnabled}"
                                     Click="ShortcutReset_Click"/>
@@ -2138,7 +2161,7 @@
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                         <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets" FontSize="11"
                                    Foreground="#A9A4CE" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                        <TextBlock Text="ABOUT" FontSize="10" FontWeight="Bold"
+                        <TextBlock Text="{v:T 'ABOUT'}" FontSize="10" FontWeight="Bold"
                                    Foreground="#A9A4CE" VerticalAlignment="Center"/>
                     </StackPanel>
                     <Border Background="#111020" CornerRadius="13" Padding="18,16"
@@ -2154,7 +2177,7 @@
                                         <TextBlock Text="&#xE7BA;" FontFamily="Segoe MDL2 Assets"
                                                    FontSize="11" Foreground="#FF5C6C"
                                                    VerticalAlignment="Center" Margin="0,0,7,0"/>
-                                        <TextBlock Text="Sensors unavailable" FontSize="12"
+                                        <TextBlock Text="{v:T 'Sensors unavailable'}" FontSize="12"
                                                    FontWeight="SemiBold" Foreground="#FF8A96"
                                                    VerticalAlignment="Center"/>
                                     </StackPanel>
@@ -2162,7 +2185,7 @@
                                                Foreground="#D8B4BE" TextWrapping="Wrap"/>
                                     <TextBlock FontSize="10.5" Foreground="#A9A4CE"
                                                TextWrapping="Wrap" Margin="0,6,0,0"
-                                               Text="Pulse keeps trying to open them. Saving diagnostics below records what happened."/>
+                                               Text="{v:T 'Pulse keeps trying to open them. Saving diagnostics below records what happened.'}"/>
                                 </StackPanel>
                             </Border>
 
@@ -2173,7 +2196,7 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
-                                        <TextBlock Text="Version" FontSize="13" FontWeight="SemiBold"
+                                        <TextBlock Text="{v:T 'Version'}" FontSize="13" FontWeight="SemiBold"
                                                    Foreground="#DBD7F2" Margin="0,0,8,0"/>
                                         <Border CornerRadius="5" Background="#16103A" Padding="7,2">
                                             <TextBlock Text="{Binding AppVersionLabel}" FontSize="11"
@@ -2201,13 +2224,13 @@
                                     <TextBlock>
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
-                                                <Setter Property="Text" Value="Check for updates"/>
+                                                <Setter Property="Text" Value="{v:T 'Check for updates'}"/>
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsUpdateAvailable}" Value="True">
-                                                        <Setter Property="Text" Value="{Binding BannerVersion, StringFormat='Download {0}'}"/>
+                                                        <Setter Property="Text" Value="{v:TF 'Download {0}', Path=BannerVersion}"/>
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding IsCheckingUpdate}" Value="True">
-                                                        <Setter Property="Text" Value="Checking…"/>
+                                                        <Setter Property="Text" Value="{v:T 'Checking…'}"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
@@ -2215,7 +2238,7 @@
                                     </TextBlock>
                                 </Button>
                             </Grid>
-                            <TextBlock Text="Pulse checks automatically on startup"
+                            <TextBlock Text="{v:T 'Pulse checks automatically on startup'}"
                                        FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"/>
 
                             <!-- Places to go, as one grouped list: each row says where it leads
@@ -2225,41 +2248,41 @@
                                 <StackPanel>
                                     <Button Style="{StaticResource ListRowFirst}"
                                             Tag="https://pulse.reforatech.com"
-                                            AutomationProperties.Name="Open the Pulse website in your browser"
+                                            AutomationProperties.Name="{v:T 'Open the Pulse website in your browser'}"
                                             Click="BtnExternalLink_Click">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="&#xE774;" Style="{StaticResource ListIcon}"/>
-                                            <TextBlock Text="Website" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{v:T 'Website'}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
                                     <Border Height="1" Background="#1C1A30"/>
                                     <Button Style="{StaticResource ListRow}"
                                             Tag="mailto:reforatech@gmail.com?subject=Pulse%20feedback"
-                                            AutomationProperties.Name="Send feedback by email"
+                                            AutomationProperties.Name="{v:T 'Send feedback by email'}"
                                             Click="BtnExternalLink_Click">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="&#xE715;" Style="{StaticResource ListIcon}"/>
-                                            <TextBlock Text="Send feedback" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{v:T 'Send feedback'}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
                                     <Border Height="1" Background="#1C1A30"/>
                                     <Button Style="{StaticResource ListRow}"
                                             Tag="https://github.com/refora-technologies/pulse-monitor/issues/new/choose"
-                                            AutomationProperties.Name="Report a problem on GitHub"
+                                            AutomationProperties.Name="{v:T 'Report a problem on GitHub'}"
                                             Click="BtnExternalLink_Click">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="&#xEBE8;" Style="{StaticResource ListIcon}"/>
-                                            <TextBlock Text="Report a problem on GitHub" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{v:T 'Report a problem on GitHub'}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
                                     <Border Height="1" Background="#1C1A30"/>
                                     <Button Style="{StaticResource ListRowLast}"
                                             Tag="https://github.com/refora-technologies/pulse-monitor"
-                                            AutomationProperties.Name="Open the source code on GitHub"
+                                            AutomationProperties.Name="{v:T 'Open the source code on GitHub'}"
                                             Click="BtnExternalLink_Click">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="&#xE943;" Style="{StaticResource ListIcon}"/>
-                                            <TextBlock Text="Source code" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{v:T 'Source code'}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
                                 </StackPanel>
@@ -2270,17 +2293,17 @@
                             <Border Background="#0D0C19" CornerRadius="11" BorderBrush="#1C1A30"
                                     BorderThickness="1" Margin="0,10,0,0">
                                 <Button Style="{StaticResource ListRowOnly}"
-                                        AutomationProperties.Name="Save a diagnostics file to your desktop"
+                                        AutomationProperties.Name="{v:T 'Save a diagnostics file to your desktop'}"
                                         Click="BtnExportDiagnostics_Click">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xE74E;" Style="{StaticResource ListIcon}"/>
-                                        <TextBlock x:Name="DiagnosticsLinkText" Text="Save diagnostics to desktop"
+                                        <TextBlock x:Name="DiagnosticsLinkText" Text="{v:T 'Save diagnostics to desktop'}"
                                                    VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
                             </Border>
                             <TextBlock x:Name="DiagnosticsHint"
-                                       Text="Creates a text file describing recent errors. Nothing is sent anywhere."
+                                       Text="{v:T 'Creates a text file describing recent errors. Nothing is sent anywhere.'}"
                                        FontSize="10" FontWeight="Medium" Foreground="#8B86B4"
                                        TextWrapping="Wrap" Margin="2,7,0,0"/>
 
@@ -2303,7 +2326,7 @@
                         <Run Text="{Binding AppVersionLabel, Mode=OneWay}"/>
                     </TextBlock>
                     <Button x:Name="BtnOverlayToggle" HorizontalAlignment="Right" VerticalAlignment="Center"
-                            AutomationProperties.Name="Show or hide the overlay"
+                            AutomationProperties.Name="{v:T 'Show or hide the overlay'}"
                                             Click="BtnOverlayToggle_Click" Cursor="Hand" Padding="20,11"
                             FontWeight="Bold" FontSize="12" FontFamily="{StaticResource Jakarta}"
                             Foreground="White" BorderThickness="0" RenderTransformOrigin="0.5,0.5">
@@ -2342,7 +2365,7 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock x:Name="OverlayBtnIcon" Text="▶" FontSize="10"
                                        VerticalAlignment="Center" Foreground="White" Margin="0,0,8,0"/>
-                            <TextBlock x:Name="OverlayBtnText" Text="Show Overlay"
+                            <TextBlock x:Name="OverlayBtnText" Text="{v:T 'Show Overlay'}"
                                        FontWeight="Bold" FontSize="12" Foreground="White"/>
                         </StackPanel>
                     </Button>

@@ -69,7 +69,8 @@ $ErrorActionPreference = 'Continue'
 foreach ($check in @(@('hygiene', 'checks\hygiene.py', ''),
                      @('hygiene catches', 'checks\hygiene.py', '--self-test'),
                      @('regression guards', 'checks\guards.py', ''),
-                     @('guards have teeth', 'checks\teeth.py', ''))) {
+                     @('guards have teeth', 'checks\teeth.py', ''),
+                     @('languages', 'checks\languages.py', ''))) {
     Write-Output "Running $($check[0])..."
     $extra = @(); if ($check[2]) { $extra += $check[2] }
     $text = (& $python (Join-Path $tests $check[1]) @extra 2>&1 | Out-String)

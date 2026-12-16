@@ -21,6 +21,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\Models\Lang.cs" Link="Models\Lang.cs" />
     <Compile Include="..\Models\SensorCategory.cs" Link="Models\SensorCategory.cs" />
     <Compile Include="..\Models\SensorTileDefinition.cs" Link="Models\SensorTileDefinition.cs" />
     <Compile Include="..\Models\NetworkUnits.cs" Link="Models\NetworkUnits.cs" />
@@ -30,6 +31,11 @@
     <!-- The settings and their file format. Where the file lives, and the shortcut keys, are
          each platform's own (AppSettings.Windows.cs on Windows). -->
     <Compile Include="..\Models\AppSettings.cs" Link="Models\AppSettings.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Pulse's languages (Models\Lang.cs), one gettext file each. -->
+    <EmbeddedResource Include="..\Languages\*.po" LogicalName="Pulse.Languages.%(Filename).po" />
   </ItemGroup>
 
   <ItemGroup>

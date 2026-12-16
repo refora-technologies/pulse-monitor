@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
+using Pulse.Models;
 
 namespace Pulse.Services.InGame;
 
@@ -21,7 +22,11 @@ internal enum Verdict
     Unrecognised,    // draws with DirectX but shows nothing that says "game"; the player can say it is one
 }
 
-internal readonly record struct GameInfo(int Pid, string Name, string Path, Verdict Verdict, string Detail);
+internal readonly record struct GameInfo(int Pid, string Name, string Path, Verdict Verdict, string Detail)
+{
+    /// It draws with Vulkan: a game all the same, where NoDirectX alone may be any program.
+    public bool DrawsWithVulkan { get; init; }
+}
 
 /// <summary>
 /// The rules for which programs the in-game overlay goes into (_the design's section 2_):
@@ -137,12 +142,12 @@ internal static class GameCheck
         {
             process = Process.GetProcessById(pid);
             path = ImagePath(pid);
-            if (path.Length == 0) return new GameInfo(pid, "", "", Verdict.NotOpenable, "Windows does not let Pulse look at it");
+            if (path.Length == 0) return new GameInfo(pid, "", "", Verdict.NotOpenable, Lang.T("Windows does not let Pulse look at it"));
             name = DisplayName(path, process.ProcessName);
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
-            return new GameInfo(pid, "", "", Verdict.NotOpenable, "Windows does not let Pulse look at it");
+            return new GameInfo(pid, "", "", Verdict.NotOpenable, Lang.T("Windows does not let Pulse look at it"));
         }
 
         using (process)
@@ -173,25 +178,25 @@ internal static class GameCheck
             // at. A game that does that is named, so the panel does not go on waiting for a game
             // while one is being played; anything else is left unnamed.
             if (modules.Count == 0)
-                return new GameInfo(pid, gameFromOutside ? name : "", path, Verdict.NotOpenable, "it is protected");
+                return new GameInfo(pid, gameFromOutside ? name : "", path, Verdict.NotOpenable, Lang.T("it is protected"));
 
             bool dxgi = modules.Contains("dxgi.dll"), d3d = modules.Contains("d3d11.dll") || modules.Contains("d3d12.dll");
             if (!dxgi || !d3d)
                 return modules.Contains("vulkan-1.dll")
-                    ? new GameInfo(pid, name, path, Verdict.NoDirectX, "Vulkan games are not supported yet")
-                    : new GameInfo(pid, name, path, Verdict.NoDirectX, "it does not use DirectX 11 or 12");
+                    ? new GameInfo(pid, name, path, Verdict.NoDirectX, Lang.T("Vulkan games are not supported yet")) { DrawsWithVulkan = true }
+                    : new GameInfo(pid, name, path, Verdict.NoDirectX, Lang.T("it does not use DirectX 11 or 12"));
 
             // After the checks above, so a store app that is not a game (a chat app is one,
             // and an Electron app) is never spoken of as a store game.
             if (path.Contains(@"\WindowsApps\", StringComparison.OrdinalIgnoreCase))
-                return new GameInfo(pid, name, path, Verdict.StoreApp, "Microsoft Store and Xbox app games are not supported yet");
+                return new GameInfo(pid, name, path, Verdict.StoreApp, Lang.T("Microsoft Store and Xbox app games are not supported yet"));
 
             var antiCheat = FindAntiCheat(process.ProcessName, path, modules);
             if (antiCheat != null)
                 return new GameInfo(pid, name, path, Verdict.AntiCheat, antiCheat);
 
             if (!Is64Bit(process))
-                return new GameInfo(pid, name, path, Verdict.ThirtyTwoBit, "32-bit games are not supported yet");
+                return new GameInfo(pid, name, path, Verdict.ThirtyTwoBit, Lang.T("32-bit games are not supported yet"));
 
             // Last, so a game with anti-cheat is always called that, and never offered "show
             // Pulse in this game".
@@ -313,10 +318,10 @@ internal static class GameCheck
     /// </summary>
     internal static string? FindAntiCheat(string processName, string exePath, IReadOnlySet<string> modules)
     {
-        if (AntiCheatGames.Contains(processName)) return "it uses anti-cheat";
+        if (AntiCheatGames.Contains(processName)) return Lang.T("it uses anti-cheat");
 
         foreach (var module in modules)
-            if (MeansAntiCheat(module)) return $"anti-cheat is loaded in it ({module})";
+            if (MeansAntiCheat(module)) return Lang.T("anti-cheat is loaded in it ({0})", module);
 
         // The game's folder, and up to three above it: engines put the executable in
         // Binaries\Win64 while the anti-cheat sits at the game's root. Never into a folder shared
@@ -327,7 +332,7 @@ internal static class GameCheck
         for (int up = 0; up < 4 && !string.IsNullOrEmpty(dir) && (up == 0 || !IsSharedFolder(dir)); up++)
         {
             var found = MarkIn(dir);
-            if (found != null) return $"anti-cheat files are in its folder ({found})";
+            if (found != null) return Lang.T("anti-cheat files are in its folder ({0})", found);
             dir = Directory.GetParent(dir)?.FullName;
         }
         return null;

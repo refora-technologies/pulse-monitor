@@ -1330,7 +1330,7 @@ def stability_132_guards(src):
           "AppendSensors(report);" in (src.text("Services/LogService.cs") or ""),
           "every hardware report needing a second round of questions")
     check("and a sleeping card's tiles say so rather than show a dash",
-          '_isAsleep ? "asleep" : "--"' in (src.text("ViewModels/OverlayViewModel.cs") or ""))
+          '_isAsleep ? Lang.T("asleep") : "--"' in (src.text("ViewModels/OverlayViewModel.cs") or ""))
 
     # The check and the kill happen together, or a new host is killed on an old figure.
     i = hw.find("private void CheckHost()")

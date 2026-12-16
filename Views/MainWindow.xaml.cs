@@ -17,6 +17,7 @@ using WpfBorder = System.Windows.Controls.Border;
 using WpfKeyEventArgs = System.Windows.Input.KeyEventArgs;
 using Shortcut = Pulse.Models.Shortcut;
 using ShortcutAction = Pulse.Models.ShortcutAction;
+using Pulse.Models;
 
 namespace Pulse.Views;
 
@@ -27,6 +28,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        TextLanguage.Follow(this);
 
         // Not in the markup: a decode that fails there is a XamlParseException, and this
         // window is built during startup. See App.ApplyIcon.
@@ -108,6 +110,7 @@ public partial class MainWindow : Window
             // most likely to be looking at: plugging a monitor in and going straight to Pulse
             // to move the overlay onto it.
             Microsoft.Win32.SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
+            Lang.Changed += OnLanguageChanged;
 
             // The GPU list isn't known until the first sensor poll completes, so rebuild
             // the picker when it arrives (and if an eGPU is plugged in later).
@@ -279,7 +282,7 @@ public partial class MainWindow : Window
         {
             bool visible = app.IsOverlayVisible;
             OverlayBtnIcon.Text = visible ? "■" : "▶";
-            OverlayBtnText.Text = visible ? "Hide Overlay" : "Show Overlay";
+            OverlayBtnText.Text = visible ? Lang.T("Hide Overlay") : Lang.T("Show Overlay");
         }
     }
 
@@ -358,6 +361,10 @@ public partial class MainWindow : Window
         }
         else
         {
+            // A finished animation goes on holding the value it ended at, and setting it has no
+            // effect until the animation is let go: the highlight stayed behind when the window
+            // was made wider.
+            NetUnitIndicatorTranslate.BeginAnimation(TranslateTransform.XProperty, null);
             NetUnitIndicatorTranslate.X = targetX;
         }
     }
@@ -392,6 +399,7 @@ public partial class MainWindow : Window
         }
         else
         {
+            SegIndicatorTranslate.BeginAnimation(TranslateTransform.XProperty, null);
             SegIndicatorTranslate.X = targetX;
         }
     }
@@ -596,6 +604,24 @@ public partial class MainWindow : Window
     private void OnDisplaySettingsChanged(object? sender, EventArgs e)
         => Dispatcher.BeginInvoke(PopulateMonitorButtons);
 
+    /// The texts this window sets itself; the rest are bound and follow on their own. The segments
+    /// are measured again, as their words are longer or shorter now.
+    private void OnLanguageChanged()
+    {
+        UpdateOverlayButton();
+        PopulateMonitorButtons();
+        DiagnosticsLinkText.SetBinding(System.Windows.Controls.TextBlock.TextProperty, Translated.Bound(null, Lang.N("Save diagnostics to desktop")));
+        DiagnosticsHint.SetBinding(System.Windows.Controls.TextBlock.TextProperty,
+            Translated.Bound(null, Lang.N("Creates a text file describing recent errors. Nothing is sent anywhere.")));
+        Dispatcher.InvokeAsync(() =>
+        {
+            UpdateSegIndicator(false);
+            UpdateNetUnitIndicator(false);
+            UpdateInGameLayoutIndicator(false);
+            MoveLayoutIndicator(CompactLayoutPanel, CompactLayoutIndicator, CompactLayoutIndicatorTranslate, LookIndex(), false);
+        }, System.Windows.Threading.DispatcherPriority.Loaded);
+    }
+
     private void PopulateMonitorButtons()
     {
         if (_vm == null || MonitorPanel == null || MonitorSelectionRow == null) return;
@@ -618,7 +644,7 @@ public partial class MainWindow : Window
             var idx = i;
             var btn = new WpfButton
             {
-                Content = $"Display {i + 1}",
+                Content = Lang.T("Display {0}", i + 1),
                 Tag = i,
                 Style = i == _vm.SelectedMonitorIndex ? activeStyle : normalStyle,
                 Margin = new System.Windows.Thickness(0, 0, i < screens.Length - 1 ? 8 : 0, 0),
@@ -1245,8 +1271,8 @@ public partial class MainWindow : Window
         var button = sender as WpfButton;
         if (button != null) button.IsEnabled = false;
 
-        DiagnosticsLinkText.Text = "Saving…";
-        DiagnosticsHint.Text     = "Collecting logs and hardware details.";
+        DiagnosticsLinkText.Text = Lang.T("Saving…");
+        DiagnosticsHint.Text     = Lang.T("Collecting logs and hardware details.");
 
         string? path;
         try
@@ -1269,13 +1295,13 @@ public partial class MainWindow : Window
 
         if (path == null)
         {
-            DiagnosticsLinkText.Text = "Couldn't save diagnostics";
-            DiagnosticsHint.Text     = "The file could not be written. Check that your desktop folder is writable.";
+            DiagnosticsLinkText.Text = Lang.T("Couldn't save diagnostics");
+            DiagnosticsHint.Text     = Lang.T("The file could not be written. Check that your desktop folder is writable.");
             return;
         }
 
-        DiagnosticsLinkText.Text = "Saved to desktop";
-        DiagnosticsHint.Text     = $"Saved as {System.IO.Path.GetFileName(path)}. Attach this file to a bug report.";
+        DiagnosticsLinkText.Text = Lang.T("Saved to desktop");
+        DiagnosticsHint.Text     = Lang.T("Saved as {0}. Attach this file to a bug report.", System.IO.Path.GetFileName(path));
 
         try
         {
@@ -1329,6 +1355,7 @@ public partial class MainWindow : Window
         // than the singleton above: every panel ever opened would stay alive, and each would
         // still try to rebuild buttons on a window that has been closed.
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+        Lang.Changed -= OnLanguageChanged;
 
         base.OnClosed(e);
     }

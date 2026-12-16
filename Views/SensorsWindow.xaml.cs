@@ -36,6 +36,7 @@ public partial class SensorsWindow : Window
     {
         _vm = vm;
         InitializeComponent();
+        TextLanguage.Follow(this);
         DataContext = vm;
         App.ApplyIcon(this);
         vm.Open();

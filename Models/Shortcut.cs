@@ -44,19 +44,19 @@ public readonly record struct Shortcut(ModifierKeys Modifiers, Key Key)
         // A global hotkey with no modifier takes that key away from every application on the
         // machine. Pressing "P" would stop typing the letter P anywhere.
         if (Modifiers == ModifierKeys.None)
-            return "Add Alt, Ctrl, Shift or the Windows key — a plain key would stop working everywhere else.";
+            return Lang.T("Add Alt, Ctrl, Shift or the Windows key — a plain key would stop working everywhere else.");
 
         // Ctrl+Alt is how AltGr arrives on European keyboards, where it types the characters
         // in the third position on a key: @ on a German layout, or the accented letters on a
         // French one. Taking a Ctrl+Alt combination stops one of those being typed at all.
         if (Modifiers.HasFlag(ModifierKeys.Control) && Modifiers.HasFlag(ModifierKeys.Alt))
-            return "Ctrl+Alt is AltGr on many keyboards, and this would stop it typing that character.";
+            return Lang.T("Ctrl+Alt is AltGr on many keyboards, and this would stop it typing that character.");
 
         if (IsModifierKey(Key))
-            return "Hold the modifiers and press another key as well.";
+            return Lang.T("Hold the modifiers and press another key as well.");
 
         if (Reserved.Contains(Key) || (Modifiers.HasFlag(ModifierKeys.Windows) && WindowsOwns.Contains(Key)))
-            return "Windows keeps this combination for itself and will not pass it to Pulse.";
+            return Lang.T("Windows keeps this combination for itself and will not pass it to Pulse.");
 
         return null;
     }
@@ -258,9 +258,9 @@ public readonly record struct Shortcut(ModifierKeys Modifiers, Key Key)
     /// What the row is called in the panel.
     public static string Describe(ShortcutAction action) => action switch
     {
-        ShortcutAction.ToggleOverlay      => "Show or hide the overlay",
-        ShortcutAction.ToggleControlPanel => "Open or close the control panel",
-        ShortcutAction.ToggleCompactMode  => "Switch compact mode",
+        ShortcutAction.ToggleOverlay      => Lang.T("Show or hide the overlay"),
+        ShortcutAction.ToggleControlPanel => Lang.T("Open or close the control panel"),
+        ShortcutAction.ToggleCompactMode  => Lang.T("Switch compact mode"),
         _ => "",
     };
 }

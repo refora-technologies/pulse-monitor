@@ -204,8 +204,8 @@ MUTATIONS = [
 
     # Hide the looks until Compact is on again.
     ("Views/MainWindow.xaml",
-     '<StackPanel Margin="18,14,18,16">\n                                <TextBlock Text="Overlay look"',
-     '<StackPanel Margin="18,14,18,16" Visibility="{Binding IsCompactMode, Converter={StaticResource BoolToVis}}">\n                                <TextBlock Text="Overlay look"',
+     '<StackPanel Margin="18,14,18,16">\n                                <TextBlock Text="{v:T \'Overlay look\'}"',
+     '<StackPanel Margin="18,14,18,16" Visibility="{Binding IsCompactMode, Converter={StaticResource BoolToVis}}">\n                                <TextBlock Text="{v:T \'Overlay look\'}"',
      "the overlay's three looks are offered side by side",
      "the straight overlay out of sight"),
 

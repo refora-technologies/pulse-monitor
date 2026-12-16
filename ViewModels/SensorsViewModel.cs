@@ -114,6 +114,7 @@ public sealed class SensorsViewModel : BaseViewModel
         OnPropertyChanged(nameof(ShowInGameSwitches));
         NotifyPage();
 
+        Lang.Changed += RefreshLanguage;
         HardwareService.Instance.TreeUpdated += OnTree;
         HardwareService.Instance.SensorsUpdated += OnReadings;
         FpsService.Instance.Updated += OnFrameRate;
@@ -127,6 +128,7 @@ public sealed class SensorsViewModel : BaseViewModel
 
         _watching = false;
         HardwareService.Instance.WatchSensors(false);
+        Lang.Changed -= RefreshLanguage;
         HardwareService.Instance.TreeUpdated -= OnTree;
         HardwareService.Instance.SensorsUpdated -= OnReadings;
         FpsService.Instance.Updated -= OnFrameRate;
@@ -287,6 +289,14 @@ public sealed class SensorsViewModel : BaseViewModel
         },
     };
 
+    /// The captions at once; the headings and figures come with the next reading.
+    public override void RefreshLanguage()
+    {
+        foreach (var reading in _readings.Values) reading.RefreshLanguage();
+        foreach (var group in _groups.Values) group.BuildSections();
+        base.RefreshLanguage();
+    }
+
     private void ApplySearch()
     {
         var words = _search.Trim();
@@ -307,16 +317,7 @@ public sealed class SensorPart : BaseViewModel
     {
         Key = key;
         Kind = kind;
-        Title = kind switch
-        {
-            PartKind.Cpu     => "CPU",
-            PartKind.Memory  => "Memory",
-            PartKind.Drives  => "Drives",
-            PartKind.Network => "Network",
-            PartKind.Battery => "Battery",
-            PartKind.Games   => "Games",
-            _                => "Graphics",
-        };
+        Title = PlainTitle;
         Accent = Brush(kind switch
         {
             PartKind.Cpu     => "#A78BFA",
@@ -328,6 +329,17 @@ public sealed class SensorPart : BaseViewModel
             _                => "#FB923C",
         });
     }
+
+    private string PlainTitle => Kind switch
+    {
+        PartKind.Cpu     => Lang.T("CPU"),
+        PartKind.Memory  => Lang.T("Memory"),
+        PartKind.Drives  => Lang.T("Drives"),
+        PartKind.Network => Lang.T("Network"),
+        PartKind.Battery => Lang.T("Battery"),
+        PartKind.Games   => Lang.T("Games"),
+        _                => Lang.T("Graphics"),
+    };
 
     /// The part the sensor library's kind of hardware belongs to, or null for one the window
     /// does not show.
@@ -416,22 +428,22 @@ public sealed class SensorPart : BaseViewModel
         HasSensors  = Nodes.Any(n => n.Rows.Count > 0);
         ManyNodes   = Nodes.Count > 1;
         Asleep      = Kind == PartKind.Gpu && Nodes.Count > 0 && Nodes.All(n => n.Asleep);
-        if (Kind == PartKind.Gpu && Nodes.Count > 0) Title = ShortGpuName(Nodes[0].Name);
+        Title = Kind == PartKind.Gpu && Nodes.Count > 0 ? ShortGpuName(Nodes[0].Name) : PlainTitle;
         if (Kind == PartKind.Gpu && Nodes.Count > 0)
             Accent = Brush(Nodes[0].Type switch { "GpuIntel" => "#60A5FA", "GpuAmd" => "#F87171", _ => "#34D399" });
 
         Model = Kind switch
         {
-            PartKind.Memory => HardwareService.Instance.TotalRamGb > 0 ? $"{HardwareService.Instance.TotalRamGb:0.#} GB installed" : "",
-            PartKind.Games  => "Frame rate of the game you are playing",
+            PartKind.Memory => HardwareService.Instance.TotalRamGb > 0 ? Lang.T("{0:0.#} GB installed", HardwareService.Instance.TotalRamGb) : "",
+            PartKind.Games  => Lang.T("Frame rate of the game you are playing"),
             PartKind.Gpu    => (Nodes.Count > 0 ? Nodes[0].Name + " · " : "")
-                             + (Asleep ? "asleep, so Pulse leaves it alone"
-                                : IsActiveGpu ? "your overlay reads this one" : "not the one your overlay shows"),
+                             + (Asleep ? Lang.T("asleep, so Pulse leaves it alone")
+                                : IsActiveGpu ? Lang.T("your overlay reads this one") : Lang.T("not the one your overlay shows")),
             _               => string.Join(" · ", Nodes.Select(n => n.Name).Distinct()),
         };
 
         int count = Nodes.Sum(n => n.Rows.Count);
-        More = count > 0 ? $"{count} sensors" : "";
+        More = count > 0 ? Lang.T("{0} sensors", count) : "";
         Refresh();
     }
 
@@ -468,13 +480,13 @@ public sealed class SensorPart : BaseViewModel
 
         string value = "--", unit = "", label = "";
         IReadOnlyList<float> history = Array.Empty<float>();
-        if (Asleep) value = "asleep";
+        if (Asleep) value = Lang.T("asleep");
         else if (headReading != null) { value = headReading.Value; unit = headReading.Unit; label = headReading.Label; history = headReading.History; }
         else if (headRow != null)     { value = headRow.Now; unit = headRow.Unit; label = headRow.Name; history = headRow.History; }
         Headline = Join(value, unit);
         HeadlineHistory = history;
         HeroValue = value;
-        HeroUnit = value is "--" or "asleep" ? "" : unit;
+        HeroUnit = IsMissing(value) ? "" : unit;
         HeroLabel = label;
         HasHero = label.Length > 0 && !Asleep;
 
@@ -527,7 +539,8 @@ public sealed class SensorPart : BaseViewModel
         bool any = false;
         foreach (var r in Readings)
         {
-            r.IsVisible = all || r.Label.Contains(words, StringComparison.OrdinalIgnoreCase);
+            r.IsVisible = all || r.Label.Contains(words, StringComparison.OrdinalIgnoreCase)
+                               || r.Overlay.Definition.EnglishLabel.Contains(words, StringComparison.OrdinalIgnoreCase);
             any |= r.IsVisible;
         }
         AnyReadingShown = any;
@@ -539,10 +552,13 @@ public sealed class SensorPart : BaseViewModel
         IsVisible = all || any;
     }
 
+    /// What stands where a value would, when there is none.
+    public static bool IsMissing(string value) => value == "--" || value == Lang.T("asleep");
+
     /// "57" and "°C" as "57°C"; "3.57" and "GHz" as "3.57 GHz"; a missing value stays as it is.
     public static string Join(string value, string unit)
     {
-        if (value is "--" or "asleep" || unit.Length == 0) return value;
+        if (IsMissing(value) || unit.Length == 0) return value;
         return unit is "%" or "°C" or "°F" ? value + unit : value + " " + unit;
     }
 
@@ -644,7 +660,7 @@ public sealed class PulseReading : BaseViewModel
     private string _value = "--";
     public string Value { get => _value; private set => Set(ref _value, value); }
 
-    public bool HasValue => _value is not ("--" or "asleep");
+    public bool HasValue => !SensorPart.IsMissing(_value);
 
     private static readonly SolidColorBrush Calm = Frozen(0xEC, 0xEC, 0xF1), Warm = Frozen(0xFB, 0xBF, 0x24), Hot = Frozen(0xF8, 0x71, 0x71);
     private SolidColorBrush _valueBrush = Calm;
@@ -688,7 +704,7 @@ public sealed class PulseReading : BaseViewModel
             _          => 0,
         };
 
-        if (!value.HasValue) Value = asleep ? "asleep" : "--";
+        if (!value.HasValue) Value = asleep ? Lang.T("asleep") : "--";
         else
         {
             var settings = SettingsService.Instance.Settings;
@@ -781,18 +797,25 @@ public sealed class SensorGroup : BaseViewModel
 
     private static readonly (string Type, string Title)[] KindOrder =
     {
-        ("Temperature", "Temperatures"), ("Load", "Load"), ("Clock", "Clocks"), ("Power", "Power"),
-        ("Voltage", "Voltages"), ("Current", "Current"), ("Fan", "Fans"), ("Control", "Fan control"),
-        ("Throughput", "Throughput"), ("SmallData", "Memory"), ("Data", "Data"), ("Level", "Levels"),
-        ("Energy", "Energy"), ("Frequency", "Frequency"), ("Factor", "Factors"), ("TimeSpan", "Time"),
+        ("Temperature", Lang.N("kind of sensor", "Temperatures")), ("Load", Lang.N("kind of sensor", "Load")), ("Clock", Lang.N("kind of sensor", "Clocks")), ("Power", Lang.N("kind of sensor", "Power")),
+        ("Voltage", Lang.N("kind of sensor", "Voltages")), ("Current", Lang.N("kind of sensor", "Current")), ("Fan", Lang.N("kind of sensor", "Fans")), ("Control", Lang.N("kind of sensor", "Fan control")),
+        ("Throughput", Lang.N("kind of sensor", "Throughput")), ("SmallData", Lang.N("kind of sensor", "Memory")), ("Data", Lang.N("kind of sensor", "Data")), ("Level", Lang.N("kind of sensor", "Levels")),
+        ("Energy", Lang.N("kind of sensor", "Energy")), ("Frequency", Lang.N("kind of sensor", "Frequency")), ("Factor", Lang.N("kind of sensor", "Factors")), ("TimeSpan", Lang.N("kind of sensor", "Time")),
     };
 
-    private void BuildSections()
+    /// A kind's caption in the language in use; a kind Pulse has no caption for keeps its name.
+    private static string TitleOf(string type)
+    {
+        foreach (var (kind, title) in KindOrder) if (kind == type) return Lang.C("kind of sensor", title);
+        return type;
+    }
+
+    public void BuildSections()
     {
         Sections.Clear();
         var byType = Rows.GroupBy(r => r.Kind).ToDictionary(g => g.Key, g => g.ToList());
-        foreach (var (type, title) in KindOrder)
-            if (byType.Remove(type, out var rows)) Sections.Add(new SensorSection(title, rows));
+        foreach (var (type, _) in KindOrder)
+            if (byType.Remove(type, out var rows)) Sections.Add(new SensorSection(TitleOf(type), rows));
         foreach (var (type, rows) in byType) Sections.Add(new SensorSection(type, rows));
     }
 
@@ -804,7 +827,8 @@ public sealed class SensorGroup : BaseViewModel
         {
             // By name or by kind: "clock" finds every clock, whatever its sensor is called.
             r.IsVisible = groupMatches || r.Name.Contains(words, StringComparison.OrdinalIgnoreCase)
-                                       || r.Kind.Contains(words, StringComparison.OrdinalIgnoreCase);
+                                       || r.Kind.Contains(words, StringComparison.OrdinalIgnoreCase)
+                                       || TitleOf(r.Kind).Contains(words, StringComparison.OrdinalIgnoreCase);
             any |= r.IsVisible;
         }
         foreach (var s in Sections) s.Refresh();
@@ -892,6 +916,6 @@ public sealed class SensorLine : BaseViewModel
         History = _history.Snapshot();
 
         Reading = reading;
-        Tile = reading is null ? "" : "Pulse: " + reading.Label;
+        Tile = reading is null ? "" : Lang.T("Pulse: {0}", reading.Label);
     }
 }

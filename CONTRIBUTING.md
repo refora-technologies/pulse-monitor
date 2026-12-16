@@ -13,6 +13,8 @@ help: fixes, testing on hardware we don't have, better wording, and ideas.
 - **Test on your hardware.** Pulse reads sensors by name, and every CPU and graphics card names
   them a little differently. A diagnostics file from a machine we haven't seen is valuable even
   when everything works.
+- **Translate Pulse** into your language. It takes a text editor, nothing more:
+  [docs/TRANSLATING.md](docs/TRANSLATING.md).
 - **Send a change** as a pull request, as below.
 
 Security problems are the exception: report them privately, as [SECURITY.md](SECURITY.md)

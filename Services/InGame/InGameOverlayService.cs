@@ -6,6 +6,9 @@ using Pulse.ViewModels;
 
 namespace Pulse.Services.InGame;
 
+/// What the in-game overlay is doing, in three kinds: nothing yet, showing, or a game passed over.
+public enum StatusTone { Waiting, Showing, PassedOver }
+
 /// <summary>
 /// The in-game overlay, from Pulse's side: sends it the readings, decides which game it goes into,
 /// loads it there once, and hides the window overlay while the in-game one is drawing in the game
@@ -31,6 +34,9 @@ public sealed class InGameOverlayService : IDisposable
     /// "show Pulse in this game" instead of "turn off".
     /// </summary>
     public bool CurrentGameUnrecognised { get; private set; }
+
+    /// What the status says, for its colour in the panel: the words are in any language.
+    public StatusTone Tone { get; private set; }
 
     public event EventHandler? StatusChanged;
 
@@ -155,7 +161,7 @@ public sealed class InGameOverlayService : IDisposable
                             _loadFailed.Add(pid);
                             LogService.Warn(nameof(InGameOverlayService), $"Could not put the in-game overlay into process {pid}: {problem}.");
                             if (refused && IsRunning(pid) && _entered.Remove(pid))
-                                TurnOff(app, latest, "the game did not let Pulse in, which often means anti-cheat");
+                                TurnOff(app, latest, Lang.T("the game did not let Pulse in, which often means anti-cheat"));
                         }
                     }
                 }
@@ -187,8 +193,9 @@ public sealed class InGameOverlayService : IDisposable
             if (GameCheck.IsExclusiveFullScreen()) _exclusive.Add(pid); else _exclusive.Remove(pid);
             if (info.Verdict == Verdict.Allowed)
             {
-                SetStatus(_loadFailed.Contains(pid) ? $"Not in {info.Name}: Pulse could not add it to this game"
-                                                    : $"Getting ready in {info.Name}", null);
+                SetStatus(_loadFailed.Contains(pid) ? Lang.T("Not in {0}: Pulse could not add it to this game", info.Name)
+                                                    : Lang.T("Getting ready in {0}", info.Name), null,
+                          tone: _loadFailed.Contains(pid) ? StatusTone.PassedOver : StatusTone.Waiting);
                 return;
             }
             // A game loads DirectX a while after it starts: not yet is not "does not". The per-game
@@ -196,24 +203,26 @@ public sealed class InGameOverlayService : IDisposable
             // out of has nothing to turn off.
             bool starting = info.Verdict == Verdict.NoDirectX && _firstSeen.TryGetValue(pid, out var seen)
                             && DateTime.UtcNow - seen < TimeSpan.FromMinutes(1);
-            SetStatus(starting ? $"Waiting for {info.Name} to start" : TurnedOffText(info) ?? NotInText(info, _exclusive.Contains(pid)),
+            SetStatus(starting ? Lang.T("Waiting for {0} to start", info.Name) : TurnedOffText(info) ?? NotInText(info, _exclusive.Contains(pid)),
                       info.Verdict is Verdict.Excluded or Verdict.Unrecognised ? ExeName(info) : null,
-                      info.Verdict == Verdict.Unrecognised);
+                      info.Verdict == Verdict.Unrecognised, starting ? StatusTone.Waiting : StatusTone.PassedOver);
             return;
         }
 
         // Nothing that counts as a game in front. The game still running is spoken of, so the panel
         // opened beside it can say what happened there and offer to turn the overlay off for it.
         if (_shownGame is { } waiting)
-            SetStatus(IsExcluded(waiting, settings) ? $"Turned off for {waiting.Name}"
-                      : $"Ready for {waiting.Name}: it shows again when the game is back on screen", ExeName(waiting));
+            SetStatus(IsExcluded(waiting, settings) ? Lang.T("Turned off for {0}", waiting.Name)
+                      : Lang.T("Ready for {0}: it shows again when the game is back on screen", waiting.Name), ExeName(waiting),
+                      tone: IsExcluded(waiting, settings) ? StatusTone.PassedOver : StatusTone.Waiting);
         else if (_lastGame is { } last && IsRunning(last.Pid))
-            SetStatus(TurnedOffText(last) ?? NotInText(last, _exclusive.Contains(last.Pid)), last.Verdict == Verdict.Excluded ? ExeName(last) : null);
+            SetStatus(TurnedOffText(last) ?? NotInText(last, _exclusive.Contains(last.Pid)), last.Verdict == Verdict.Excluded ? ExeName(last) : null,
+                      tone: last.Verdict == Verdict.Allowed ? StatusTone.Waiting : StatusTone.PassedOver);
         else
         {
             _lastGame = null;
             bool stillOff = _turnedOffNote is { } note && settings.InGameExcludedGames.Contains(note.Exe, StringComparer.OrdinalIgnoreCase);
-            SetStatus(stillOff ? _turnedOffNote!.Value.Text : "Waiting for a game", null);
+            SetStatus(stillOff ? _turnedOffNote!.Value.Text : Lang.T("Waiting for a game"), null, tone: stillOff ? StatusTone.PassedOver : StatusTone.Waiting);
         }
     }
 
@@ -230,14 +239,19 @@ public sealed class InGameOverlayService : IDisposable
         bool fresh = status is { AgeMs: < 1500 };
         bool drawing = fresh && status!.Value.State == InGameLoader.State.Drawing;
         Suppress(app, drawing);
-        SetStatus(!fresh ? $"Starting in {info.Name}" : status!.Value.State switch
+        SetStatus(!fresh ? Lang.T("Starting in {0}", info.Name) : status!.Value.State switch
         {
-            InGameLoader.State.Drawing => $"Showing in {info.Name}",
-            InGameLoader.State.Hidden => $"Ready in {info.Name}",
-            InGameLoader.State.NotDirectX => $"Not in {info.Name}: it does not use DirectX 11 or 12",
-            InGameLoader.State.SwitchedOff => $"Stopped in {info.Name} after an error; the window overlay is shown",
-            _ => $"Starting in {info.Name}",
-        }, ExeName(info));
+            InGameLoader.State.Drawing => Lang.T("Showing in {0}", info.Name),
+            InGameLoader.State.Hidden => Lang.T("Ready in {0}", info.Name),
+            InGameLoader.State.NotDirectX => Lang.T("Not in {0}: it does not use DirectX 11 or 12", info.Name),
+            InGameLoader.State.SwitchedOff => Lang.T("Stopped in {0} after an error; the window overlay is shown", info.Name),
+            _ => Lang.T("Starting in {0}", info.Name),
+        }, ExeName(info), tone: !fresh ? StatusTone.Waiting : status!.Value.State switch
+        {
+            InGameLoader.State.Drawing => StatusTone.Showing,
+            InGameLoader.State.NotDirectX or InGameLoader.State.SwitchedOff => StatusTone.PassedOver,
+            _ => StatusTone.Waiting,
+        });
     }
 
     /// <summary>
@@ -249,7 +263,7 @@ public sealed class InGameOverlayService : IDisposable
     {
         Verdict.NotAGame => false,
         Verdict.NotOpenable => info.Name.Length > 0,   // named only when it looks like a game
-        Verdict.NoDirectX => info.Detail.Contains("Vulkan", StringComparison.Ordinal),
+        Verdict.NoDirectX => info.DrawsWithVulkan,
         _ => true,
     };
 
@@ -264,14 +278,14 @@ public sealed class InGameOverlayService : IDisposable
         // The window overlay is what is left for these, and exclusive full screen hides that too.
         // Nothing outside the game can draw over it, so the player is told what can be changed.
         Verdict.AntiCheat or Verdict.NotOpenable or Verdict.NoDirectX or Verdict.ThirtyTwoBit or Verdict.StoreApp when exclusive =>
-            $"Not in {info.Name}: {info.Detail}. The game's exclusive full screen can hide the window overlay too; "
-            + "choose borderless or windowed full screen in the game to see it",
-        Verdict.Excluded => $"Turned off for {info.Name}",
-        Verdict.AntiCheat or Verdict.NotOpenable => $"Not in {info.Name}: {info.Detail}, so the window overlay is shown",
-        Verdict.Unrecognised => $"Not in {info.Name}: it does not look like a game. If it is one, Pulse can show in it",
+            Lang.T("Not in {0}: {1}. The game's exclusive full screen can hide the window overlay too; "
+            + "choose borderless or windowed full screen in the game to see it", info.Name, info.Detail),
+        Verdict.Excluded => Lang.T("Turned off for {0}", info.Name),
+        Verdict.AntiCheat or Verdict.NotOpenable => Lang.T("Not in {0}: {1}, so the window overlay is shown", info.Name, info.Detail),
+        Verdict.Unrecognised => Lang.T("Not in {0}: it does not look like a game. If it is one, Pulse can show in it", info.Name),
         // Left during its few seconds' wait: it goes in once the game is back in front.
-        Verdict.Allowed => $"Getting ready in {info.Name}: it shows when you go back to the game",
-        _ => $"Not in {info.Name}: {info.Detail}",
+        Verdict.Allowed => Lang.T("Getting ready in {0}: it shows when you go back to the game", info.Name),
+        _ => Lang.T("Not in {0}: {1}", info.Name, info.Detail),
     };
 
     /// When a program started, for the wait before going in; now when Windows will not say.
@@ -302,7 +316,7 @@ public sealed class InGameOverlayService : IDisposable
             if (running && DateTime.UtcNow - at < ClosedSoon) continue;
             _entered.Remove(pid);
             if (!running && DateTime.UtcNow - at < ClosedSoon + TimeSpan.FromSeconds(2))
-                TurnOff(app, game, "it closed just after Pulse went in. If you closed it yourself, you can turn it back on");
+                TurnOff(app, game, Lang.T("it closed just after Pulse went in. If you closed it yourself, you can turn it back on"));
         }
     }
 
@@ -311,7 +325,7 @@ public sealed class InGameOverlayService : IDisposable
     {
         var exe = ExeName(game);
         if (exe.Length == 0) return;
-        _turnedOffNote = (exe, $"Turned off for {game.Name}: {why}");
+        _turnedOffNote = (exe, Lang.T("Turned off for {0}: {1}", game.Name, why));
         app.Dispatcher.Invoke(() =>
         {
             var list = SettingsService.Instance.Settings.InGameExcludedGames;
@@ -365,7 +379,7 @@ public sealed class InGameOverlayService : IDisposable
             if (found == null) continue;
 
             var info = _checked.TryGetValue(pid, out var k) ? k.Info : new GameInfo(pid, name, "", Verdict.Allowed, "");
-            _checked[pid] = (info with { Verdict = Verdict.AntiCheat, Detail = $"{found}, which started after Pulse's overlay went in" }, now);
+            _checked[pid] = (info with { Verdict = Verdict.AntiCheat, Detail = Lang.T("{0}, which started after Pulse's overlay went in", found) }, now);
             if (_shownGame?.Pid == pid) { _shownGame = null; _shownWindow = null; }
             LogService.Warn(nameof(InGameOverlayService),
                 $"Process {pid}: anti-cheat started after the in-game overlay went in. It draws nothing there from now on; the window overlay is shown.");
@@ -502,9 +516,10 @@ public sealed class InGameOverlayService : IDisposable
         app.Dispatcher.BeginInvoke(() => app.SetOverlaySuppressed(suppress));
     }
 
-    private void SetStatus(string text, string? game, bool unrecognised = false)
+    private void SetStatus(string text, string? game, bool unrecognised = false, StatusTone tone = StatusTone.Waiting)
     {
-        if (text == StatusText && game == CurrentGame && unrecognised == CurrentGameUnrecognised) return;
+        if (text == StatusText && game == CurrentGame && unrecognised == CurrentGameUnrecognised && tone == Tone) return;
+        Tone = tone;
         StatusText = text;
         CurrentGame = game;
         CurrentGameUnrecognised = unrecognised;

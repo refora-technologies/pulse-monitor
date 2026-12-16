@@ -3,7 +3,11 @@
 public class SensorTileDefinition
 {
     public string Id { get; set; } = "";
-    public string Label { get; set; } = "";
+    /// The tile's name in the language in use. Set in English, in the catalogue below.
+    public string Label { get => Lang.T(EnglishLabel); set => EnglishLabel = value; }
+
+    /// The name as the catalogue has it: for the search, which takes either.
+    public string EnglishLabel { get; private set; } = "";
     public string Unit { get; set; } = "";
     public SensorCategory Category { get; set; }
     public bool HasBar { get; set; }
@@ -23,7 +27,8 @@ public class SensorTileDefinition
     /// These describe what Pulse measures and nothing else. Naming other tools invites the
     /// reader to go and compare, and the tooltip cannot keep up with what those tools do.
     /// </remarks>
-    public string? Description { get; set; }
+    public string? Description { get => _description is null ? null : Lang.T(_description); set => _description = value; }
+    private string? _description;
 
     /// <summary>
     /// True for the tiles that show a network speed, which is the only reading the user can

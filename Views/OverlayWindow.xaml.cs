@@ -14,6 +14,7 @@ using Pulse.ViewModels;
 using WpfCursors = System.Windows.Input.Cursors;
 using WpfContextMenu = System.Windows.Controls.ContextMenu;
 using WpfMenuItem = System.Windows.Controls.MenuItem;
+using Pulse.Models;
 
 namespace Pulse.Views;
 
@@ -150,6 +151,7 @@ public partial class OverlayWindow : Window
     public OverlayWindow()
     {
         InitializeComponent();
+        TextLanguage.Follow(this);
 
         // Not in the markup: a decode that fails there is a XamlParseException, and this is the
         // first window built at startup. See App.ApplyIcon.
@@ -943,11 +945,11 @@ public partial class OverlayWindow : Window
 
         var menu = new WpfContextMenu { Style = (Style)FindResource("OverlayContextMenu") };
 
-        var controlPanelItem = new WpfMenuItem { Header = "Open Control Panel", Style = itemStyle };
+        var controlPanelItem = new WpfMenuItem { Header = Lang.T("Open Control Panel"), Style = itemStyle };
         controlPanelItem.Click += (_, _) => app.ShowControlPanel();
         menu.Items.Add(controlPanelItem);
 
-        var hideOverlayItem = new WpfMenuItem { Header = "Hide Overlay", Style = itemStyle };
+        var hideOverlayItem = new WpfMenuItem { Header = Lang.T("Hide Overlay"), Style = itemStyle };
         hideOverlayItem.Click += (_, _) => app.HideOverlay();
         menu.Items.Add(hideOverlayItem);
 
@@ -1403,7 +1405,7 @@ public partial class OverlayWindow : Window
 
             for (int i = 0; i < screens.Length; i++)
                 if (screens[i].DeviceName == screen.DeviceName)
-                    return $"Display {i + 1}";
+                    return Lang.T("Display {0}", i + 1);
 
             return "";
         }

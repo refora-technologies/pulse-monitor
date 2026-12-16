@@ -67,7 +67,7 @@ public class TileSelectionItem : BaseViewModel
     public bool IsPaused => IsSelected && !IsAvailable;
 
     /// Said on the chip, because a chosen tile missing from the overlay otherwise looks lost.
-    public string PausedTag => IsPaused ? "   PAUSED" : "";
+    public string PausedTag => IsPaused ? "   " + Lang.T("PAUSED") : "";
 
     public bool CanBeFixed => Status is TileStatus.NeedsDriver or TileStatus.DriverNotLoading;
 
@@ -79,17 +79,17 @@ public class TileSelectionItem : BaseViewModel
 
     public string StatusHint => Status switch
     {
-        TileStatus.NeedsDriver      => "Needs the sensor driver. Click to see how to turn it on.",
-        TileStatus.DriverNotLoading => "The sensor driver is installed but not running. Click for details.",
-        TileStatus.NotOnThisPc      => "Not available on this PC. Click for details.",
+        TileStatus.NeedsDriver      => Lang.T("Needs the sensor driver. Click to see how to turn it on."),
+        TileStatus.DriverNotLoading => Lang.T("The sensor driver is installed but not running. Click for details."),
+        TileStatus.NotOnThisPc      => Lang.T("Not available on this PC. Click for details."),
         _                           => Definition.Description ?? "",
     };
 
     public string AccessibleName => Status switch
     {
-        TileStatus.NeedsDriver      => $"{Definition.Label}, needs the sensor driver",
-        TileStatus.DriverNotLoading => $"{Definition.Label}, sensor driver not running",
-        TileStatus.NotOnThisPc      => $"{Definition.Label}, not available on this PC",
+        TileStatus.NeedsDriver      => Lang.T("{0}, needs the sensor driver", Definition.Label),
+        TileStatus.DriverNotLoading => Lang.T("{0}, sensor driver not running", Definition.Label),
+        TileStatus.NotOnThisPc      => Lang.T("{0}, not available on this PC", Definition.Label),
         _                           => Definition.Label,
     };
 
@@ -123,6 +123,53 @@ public class SettingsViewModel : BaseViewModel
         new(() => new SettingsViewModel(), LazyThreadSafetyMode.ExecutionAndPublication);
 
     public static SettingsViewModel Instance => LazyInstance.Value;
+
+    // ── Language ────────────────────────────────────────────────────────────────────
+
+    public IReadOnlyList<LanguageItem> Languages { get; } =
+        Lang.Choices.Select(c => new LanguageItem(c.Code, c.Name)).Prepend(new LanguageItem(Lang.Automatic, "")).ToList();
+
+    /// Nothing to choose while English is all there is.
+    public bool HasLanguages => Languages.Count > 2;
+
+    /// The language chosen. A code Pulse has no language for, left by another version, shows as
+    /// English, which is what it gets.
+    public LanguageItem SelectedLanguage
+    {
+        get
+        {
+            var chosen = SettingsService.Instance.Settings.Language;
+            return Languages.FirstOrDefault(l => l.Code.Equals(chosen, StringComparison.OrdinalIgnoreCase))
+                ?? Languages.First(l => l.Code == Lang.English);
+        }
+        set
+        {
+            if (value is null || value == SelectedLanguage) return;
+            SettingsService.Instance.Settings.Language = value.Code;
+            SettingsService.Instance.Save();
+            Lang.Use(value.Code, SystemLanguage);
+            OnPropertyChanged();
+        }
+    }
+
+    /// The language of Windows itself, for this person.
+    public static string SystemLanguage { get; } = System.Globalization.CultureInfo.CurrentUICulture.Name;
+
+    public override void RefreshLanguage()
+    {
+        foreach (var item in Languages) item.RefreshLanguage();
+        foreach (var tile in AllTiles.Concat(InGameTiles)) tile.RefreshLanguage();
+        foreach (var row in ShortcutRows) row.RefreshLanguage();
+        RefreshGpuChoices();
+
+        // Said once, in the language there was. An update on offer is said again in the new one;
+        // anything else was about a moment that has passed.
+        UpdateStatus = _pendingUpdate is { } update && !IsDownloading ? Lang.T("{0} is available", update.DisplayVersion) : "";
+        base.RefreshLanguage();
+
+        // The reasons under the shortcuts come from registering them.
+        HotkeyService.Instance.Apply();
+    }
 
     public ObservableCollection<TileSelectionItem> AllTiles { get; } = new();
 
@@ -638,11 +685,12 @@ public class SettingsViewModel : BaseViewModel
     {
         get
         {
-            var text = InGameStatusText;
-            if (text.StartsWith("Showing", StringComparison.Ordinal)) return "Good";
-            if (text.StartsWith("Not in", StringComparison.Ordinal) || text.StartsWith("Stopped", StringComparison.Ordinal)
-                || text.StartsWith("Turned off", StringComparison.Ordinal)) return "Warn";
-            return "Idle";
+            return Services.InGame.InGameOverlayService.Instance.Tone switch
+            {
+                Services.InGame.StatusTone.Showing    => "Good",
+                Services.InGame.StatusTone.PassedOver => "Warn",
+                _                                     => "Idle",
+            };
         }
     }
 
@@ -653,12 +701,12 @@ public class SettingsViewModel : BaseViewModel
     /// A game Pulse did not recognise as one: the button offers to show Pulse in it instead.
     private static bool InGameGameUnrecognised => Services.InGame.InGameOverlayService.Instance.CurrentGameUnrecognised;
 
-    public string InGameExcludeText => InGameGameUnrecognised ? "Show Pulse in this game"
-                                     : IsInGameGameExcluded ? "Turn back on for this game" : "Turn off for this game";
+    public string InGameExcludeText => InGameGameUnrecognised ? Lang.T("Show Pulse in this game")
+                                     : IsInGameGameExcluded ? Lang.T("Turn back on for this game") : Lang.T("Turn off for this game");
 
     public string InGameGameButtonTip => InGameGameUnrecognised
-        ? "Pulse shows only in programs that look like games. Say this one is, and Pulse remembers it. It still stays out of games with anti-cheat."
-        : "For a game that does not get on with overlays. Pulse remembers it, and shows the window overlay there instead.";
+        ? Lang.T("Pulse shows only in programs that look like games. Say this one is, and Pulse remembers it. It still stays out of games with anti-cheat.")
+        : Lang.T("For a game that does not get on with overlays. Pulse remembers it, and shows the window overlay there instead.");
 
     /// For a game that misbehaves with any overlay: off for that game only, remembered. For a
     /// game Pulse did not recognise: the player says it is one, also remembered.
@@ -756,7 +804,7 @@ public class SettingsViewModel : BaseViewModel
             foreach (var other in ShortcutRows)
             {
                 if (other.Action == action || other.Binding != shortcut) continue;
-                return $"{shortcut} is already set to “{other.Label.ToLowerInvariant()}”.";
+                return Lang.T("{0} is already set to “{1}”.", shortcut, other.Label.ToLowerInvariant());
             }
         }
 
@@ -1077,8 +1125,8 @@ public class SettingsViewModel : BaseViewModel
     /// multi-monitor setup.
     public string PositionHintText =>
         OverlayDisplayLabel.Length > 0
-            ? $"Across the room the overlay has on {OverlayDisplayLabel}: 50 % is the middle, 0 and 100 % put it against the edges"
-            : "Across the room the overlay has: 50 % is the middle, 0 and 100 % put it against the edges";
+            ? Lang.T("Across the room the overlay has on {0}: 50 % is the middle, 0 and 100 % put it against the edges", OverlayDisplayLabel)
+            : Lang.T("Across the room the overlay has: 50 % is the middle, 0 and 100 % put it against the edges");
 
     /// Stores wherever the overlay currently sits, ending a drag.
     public void CommitOverlayPosition()
@@ -1279,7 +1327,7 @@ public class SettingsViewModel : BaseViewModel
         // is nothing for "automatic" to decide, and offering it beside a single GPU reads as two
         // options that do the same thing.
         if (available.Count > 1)
-            choices.Add(new GpuChoice { Id = "", Label = "Automatic", Detail = "Picks the discrete GPU" });
+            choices.Add(new GpuChoice { Id = "", Label = Lang.T("Automatic"), Detail = Lang.T("Picks the discrete GPU") });
 
         foreach (var gpu in available)
         {
@@ -1287,7 +1335,7 @@ public class SettingsViewModel : BaseViewModel
             {
                 Id     = gpu.Id,
                 Label  = gpu.Name,
-                Detail = gpu.IsDiscrete ? "Discrete" : "Integrated",
+                Detail = gpu.IsDiscrete ? Lang.T("Discrete") : Lang.T("Integrated"),
             });
         }
 
@@ -1309,29 +1357,29 @@ public class SettingsViewModel : BaseViewModel
             var active = HardwareService.Instance.ActiveGpuName;
 
             if (active.Length == 0)
-                return "Auto picks the GPU with dedicated video memory, which is the discrete one on a laptop.";
+                return Lang.T("Auto picks the GPU with dedicated video memory, which is the discrete one on a laptop.");
 
             // Automatic is reading the built-in graphics because the card is asleep. Said so,
             // or it looks as if Auto picked the wrong one.
             if (HardwareService.Instance.CoveringFor is { Length: > 0 } sleeping && (SelectedGpuId ?? "").Length == 0)
-                return $"Currently reading {active}, because {sleeping} is asleep. "
-                     + "Auto goes back to it as soon as it wakes.";
+                return Lang.T("Currently reading {0}, because {1} is asleep. "
+                     + "Auto goes back to it as soon as it wakes.", active, sleeping);
 
             // Pinned to something that is not here. Worth saying out loud, because the
             // dropdown is showing a different adapter than the one they chose and the reason
             // is not otherwise visible.
             var pinned = SelectedGpuId ?? "";
             if (pinned.Length > 0 && !AvailableGpus.Any(g => g.Id == pinned))
-                return $"Currently reading {active}. The GPU you selected is not available right now, "
+                return Lang.T("Currently reading {0}. The GPU you selected is not available right now, "
                      + "so Pulse is using what is left. Your choice is kept and it goes back "
-                     + "as soon as that GPU returns.";
+                     + "as soon as that GPU returns.", active);
 
             if (AvailableGpus.Count <= 1)
-                return $"Currently reading {active}. It is the only graphics adapter available right now; "
-                     + "if another comes back, Pulse picks it up on its own.";
+                return Lang.T("Currently reading {0}. It is the only graphics adapter available right now; "
+                     + "if another comes back, Pulse picks it up on its own.", active);
 
-            return $"Currently reading {active}. Auto picks the GPU with dedicated video memory, "
-                 + "which is the discrete one on a laptop.";
+            return Lang.T("Currently reading {0}. Auto picks the GPU with dedicated video memory, "
+                 + "which is the discrete one on a laptop.", active);
         }
     }
 
@@ -1424,7 +1472,7 @@ public class SettingsViewModel : BaseViewModel
         if (_isCheckingUpdate) return null;
 
         IsCheckingUpdate = true;
-        if (manual) UpdateStatus = "Checking for updates…";
+        if (manual) UpdateStatus = Lang.T("Checking for updates…");
 
         var (success, info) = await UpdateService.CheckForUpdateAsync();
 
@@ -1440,14 +1488,14 @@ public class SettingsViewModel : BaseViewModel
             _pendingUpdate     = info;
             BannerVersion      = info.DisplayVersion;
             IsUpdateAvailable  = true;
-            UpdateStatus       = $"{info.DisplayVersion} is available";
+            UpdateStatus       = Lang.T("{0} is available", info.DisplayVersion);
             OnPropertyChanged(nameof(ShowUpdateBanner));
         }
         else if (success)
         {
             IsUpdateAvailable = false;
             OnPropertyChanged(nameof(ShowUpdateBanner));
-            if (manual) UpdateStatus = "You're on the latest version";
+            if (manual) UpdateStatus = Lang.T("You're on the latest version");
         }
         else
         {
@@ -1455,7 +1503,7 @@ public class SettingsViewModel : BaseViewModel
             // update flag as if GitHub had said there was none, which with one check per launch
             // was harmless and with retries would hide an update a later failed attempt had no
             // right to take back.
-            if (manual) UpdateStatus = "Couldn't check for updates — try again later";
+            if (manual) UpdateStatus = Lang.T("Couldn't check for updates — try again later");
         }
 
         return success;
@@ -1471,10 +1519,10 @@ public class SettingsViewModel : BaseViewModel
     public bool HasSaveWarning => SettingsService.Instance.LastSaveFailed || SettingsService.Instance.Settings.ReadFailed;
 
     public string SaveWarning => SettingsService.Instance.Settings.ReadFailed
-        ? "Pulse couldn't read your saved preferences when it started, so it's using the defaults "
-        + "for now and won't write over the saved ones. Restart Pulse to get them back."
-        : "Your preferences can't be saved to disk, so changes will be lost when Pulse closes. "
-        + "Check that there is free space and that Pulse is allowed to write to your AppData folder.";
+        ? Lang.T("Pulse couldn't read your saved preferences when it started, so it's using the defaults "
+        + "for now and won't write over the saved ones. Restart Pulse to get them back.")
+        : Lang.T("Your preferences can't be saved to disk, so changes will be lost when Pulse closes. "
+        + "Check that there is free space and that Pulse is allowed to write to your AppData folder.");
 
     public UpdateInfo? PendingUpdate => _pendingUpdate;
 
@@ -1509,12 +1557,12 @@ public class SettingsViewModel : BaseViewModel
 
         IsDownloading = true;
         DownloadProgress = 0;
-        UpdateStatus = "Downloading…";
+        UpdateStatus = Lang.T("Downloading…");
 
         var progress = new Progress<int>(p =>
         {
             DownloadProgress = p;
-            UpdateStatus = p >= 100 ? "Starting installer…" : $"Downloading… {p}%";
+            UpdateStatus = p >= 100 ? Lang.T("Starting installer…") : Lang.T("Downloading… {0}%", p);
         });
 
         // Replaced rather than reused, so a cancelled download does not stop the next attempt.
@@ -1539,35 +1587,35 @@ public class SettingsViewModel : BaseViewModel
         switch (status)
         {
             case UpdateDownloadStatus.Success:
-                UpdateStatus = "Starting installer…";
+                UpdateStatus = Lang.T("Starting installer…");
                 System.Windows.Application.Current.Shutdown();
                 break;
             case UpdateDownloadStatus.VerificationFailed:
                 IsDownloading = false;
-                UpdateStatus = "Update failed verification — download blocked for your safety";
+                UpdateStatus = Lang.T("Update failed verification — download blocked for your safety");
                 break;
             case UpdateDownloadStatus.VerificationUnavailable:
                 IsDownloading = false;
-                UpdateStatus = "Can't verify this update yet — download it manually from the release page";
+                UpdateStatus = Lang.T("Can't verify this update yet — download it manually from the release page");
                 break;
             case UpdateDownloadStatus.LocationNotSecurable:
                 IsDownloading = false;
-                UpdateStatus = "Can't secure the download folder — install manually from the release page";
+                UpdateStatus = Lang.T("Can't secure the download folder — install manually from the release page");
                 break;
 
             case UpdateDownloadStatus.Stalled:
                 IsDownloading = false;
-                UpdateStatus = "The download stopped responding — check your connection and try again";
+                UpdateStatus = Lang.T("The download stopped responding — check your connection and try again");
                 break;
 
             case UpdateDownloadStatus.Cancelled:
                 IsDownloading = false;
                 DownloadProgress = 0;
-                UpdateStatus = $"{_pendingUpdate.DisplayVersion} is available";
+                UpdateStatus = Lang.T("{0} is available", _pendingUpdate.DisplayVersion);
                 break;
             default:
                 IsDownloading = false;
-                UpdateStatus = "Download failed — click Update Now to retry";
+                UpdateStatus = Lang.T("Download failed — click Update Now to retry");
                 break;
         }
     }
@@ -1611,6 +1659,7 @@ public class SettingsViewModel : BaseViewModel
         _inGameOwnTiles        = settings.InGameOwnTiles;
 
         BuildShortcutRows();
+        Lang.Changed += RefreshLanguage;
 
         // A combination can be claimed by another program between one launch and the next, so
         // the reason is refreshed whenever registration is attempted, not only when the user
@@ -1726,15 +1775,15 @@ public class SettingsViewModel : BaseViewModel
 
             return _installOutcome switch
             {
-                SensorDriver.InstallOutcome.Working      => "Driver installed",
-                SensorDriver.InstallOutcome.NeedsRestart => "Restart Windows to finish",
-                SensorDriver.InstallOutcome.Failed       => "The driver didn't install",
+                SensorDriver.InstallOutcome.Working      => Lang.T("Driver installed"),
+                SensorDriver.InstallOutcome.NeedsRestart => Lang.T("Restart Windows to finish"),
+                SensorDriver.InstallOutcome.Failed       => Lang.T("The driver didn't install"),
                 _ => t.Status switch
                 {
-                    TileStatus.NeedsDriver      => $"{t.Definition.Label} needs the sensor driver",
-                    TileStatus.DriverNotLoading => "The sensor driver isn't running",
-                    TileStatus.NotOnThisPc      => $"{t.Definition.Label} isn't available on this PC",
-                    _                           => $"{t.Definition.Label} is ready",
+                    TileStatus.NeedsDriver      => Lang.T("{0} needs the sensor driver", t.Definition.Label),
+                    TileStatus.DriverNotLoading => Lang.T("The sensor driver isn't running"),
+                    TileStatus.NotOnThisPc      => Lang.T("{0} isn't available on this PC", t.Definition.Label),
+                    _                           => Lang.T("{0} is ready", t.Definition.Label),
                 },
             };
         }
@@ -1753,28 +1802,28 @@ public class SettingsViewModel : BaseViewModel
             return _installOutcome switch
             {
                 SensorDriver.InstallOutcome.Working =>
-                    $"{label} is on." + (others.Length > 0 ? $" {others} are ready too, whenever you want them." : ""),
+                    Lang.T("{0} is on.", label) + (others.Length > 0 ? " " + Lang.T("{0} are ready too, whenever you want them.", others) : ""),
 
                 SensorDriver.InstallOutcome.NeedsRestart =>
-                    $"The driver is installed, and Windows will start it after a restart. {label} will turn on by itself then.",
+                    Lang.T("The driver is installed, and Windows will start it after a restart. {0} will turn on by itself then.", label),
 
                 SensorDriver.InstallOutcome.Failed => _installDetail,
 
                 _ => t.Status switch
                 {
                     TileStatus.NeedsDriver =>
-                        "Pulse reads this straight from the processor, which needs a small driver called PawnIO. "
-                      + "It isn't installed on this PC."
-                      + (others.Length > 0 ? $" Installing it also turns on {others}." : "")
-                      + (SensorDriver.Instance.CanInstall ? "" : " The driver's installer isn't in Pulse's folder. Reinstalling Pulse puts it back."),
+                        Lang.T("Pulse reads this straight from the processor, which needs a small driver called PawnIO. "
+                      + "It isn't installed on this PC.")
+                      + (others.Length > 0 ? " " + Lang.T("Installing it also turns on {0}.", others) : "")
+                      + (SensorDriver.Instance.CanInstall ? "" : " " + Lang.T("The driver's installer isn't in Pulse's folder. Reinstalling Pulse puts it back.")),
 
                     TileStatus.DriverNotLoading =>
-                        $"PawnIO is installed, but Windows isn't running it, so {label} has nothing to read. Restarting "
+                        Lang.T("PawnIO is installed, but Windows isn't running it, so {0} has nothing to read. Restarting "
                       + "Windows usually fixes this, especially straight after installing. If it keeps happening, "
-                      + "something on this PC is stopping it from loading. FACEIT's anti-cheat is known to do this.",
+                      + "something on this PC is stopping it from loading. FACEIT's anti-cheat is known to do this.", label),
 
                     TileStatus.NotOnThisPc =>
-                        "Windows reports no battery in this PC, so there's nothing to read. On a laptop this tile shows the charge left.",
+                        Lang.T("Windows reports no battery in this PC, so there's nothing to read. On a laptop this tile shows the charge left."),
 
                     _ => "",
                 },
@@ -1788,10 +1837,10 @@ public class SettingsViewModel : BaseViewModel
         && _installOutcome is null or SensorDriver.InstallOutcome.Failed;
 
     public string FaceitNote => FaceitInstalled
-        ? "FACEIT is installed on this PC. FACEIT's anti-cheat won't start while this driver is installed. "
-        + "You can remove the driver any time from Windows Settings, Apps, where it's listed as PawnIO."
-        : "FACEIT's anti-cheat won't start while this driver is installed. You can remove it any time "
-        + "from Windows Settings, Apps, where it's listed as PawnIO.";
+        ? Lang.T("FACEIT is installed on this PC. FACEIT's anti-cheat won't start while this driver is installed. "
+        + "You can remove the driver any time from Windows Settings, Apps, where it's listed as PawnIO.")
+        : Lang.T("FACEIT's anti-cheat won't start while this driver is installed. You can remove it any time "
+        + "from Windows Settings, Apps, where it's listed as PawnIO.");
 
     public bool ShowPrimaryAction =>
         !DriverBusy
@@ -1800,14 +1849,14 @@ public class SettingsViewModel : BaseViewModel
         && _installOutcome is null or SensorDriver.InstallOutcome.Failed;
 
     public string PrimaryActionText =>
-        _installOutcome == SensorDriver.InstallOutcome.Failed ? "Try again"
-      : ExplainedTile?.Status == TileStatus.DriverNotLoading  ? "Reinstall driver"
-      : "Install driver";
+        _installOutcome == SensorDriver.InstallOutcome.Failed ? Lang.T("Try again")
+      : ExplainedTile?.Status == TileStatus.DriverNotLoading  ? Lang.T("Reinstall driver")
+      : Lang.T("Install driver");
 
     public string SecondaryActionText =>
-        _installOutcome is SensorDriver.InstallOutcome.Working or SensorDriver.InstallOutcome.NeedsRestart ? "Done"
-      : ExplainedTile is { CanBeFixed: true } ? "Not now"
-      : "Got it";
+        _installOutcome is SensorDriver.InstallOutcome.Working or SensorDriver.InstallOutcome.NeedsRestart ? Lang.T("Done")
+      : ExplainedTile is { CanBeFixed: true } ? Lang.T("Not now")
+      : Lang.T("Got it");
 
     public bool InstallSucceeded => _installOutcome == SensorDriver.InstallOutcome.Working;
 
@@ -1850,12 +1899,7 @@ public class SettingsViewModel : BaseViewModel
                             .Select(t => KeepTogether(t.Definition.Label))
                             .ToList();
 
-        return names.Count switch
-        {
-            0 => "",
-            1 => names[0],
-            _ => string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1],
-        };
+        return Lang.List(names);
     }
 
     /// <summary>
@@ -2106,4 +2150,15 @@ public class SettingsViewModel : BaseViewModel
         OnPropertyChanged(nameof(OverlayPosition));
         OnPropertyChanged(nameof(IsDragEnabled));
     }
+}
+
+/// One language in the panel's list: its own name for itself, or Automatic.
+public sealed class LanguageItem : BaseViewModel
+{
+    private readonly string _name;
+    public LanguageItem(string code, string name) => (Code, _name) = (code, name);
+
+    public string Code { get; }
+    public string Label  => Code == Lang.Automatic ? Lang.T("Automatic") : _name;
+    public string Detail => Code == Lang.Automatic ? Lang.T("The same as Windows, where Pulse has it") : "";
 }

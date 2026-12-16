@@ -109,7 +109,7 @@ public class HotkeyService : IDisposable
         {
             foreach (var action in AllActions)
                 if (settings.ShortcutFor(action).IsSet)
-                    failures[action] = "Shortcuts could not be set up on this system.";
+                    failures[action] = Lang.T("Shortcuts could not be set up on this system.");
 
             // Nearly always temporary, and it used to be permanent for the session. The
             // listener is a WPF window, so it needs the same native library the overlay does,
@@ -143,8 +143,8 @@ public class HotkeyService : IDisposable
             // a shortcut that silently does nothing is the reason people distrust this feature.
             int error = Marshal.GetLastWin32Error();
             failures[action] = error == 1409
-                ? $"{shortcut} is already used by another program."
-                : $"Windows would not accept {shortcut} (error {error}).";
+                ? Lang.T("{0} is already used by another program.", shortcut)
+                : Lang.T("Windows would not accept {0} (error {1}).", shortcut, error);
 
             LogService.Warn(nameof(HotkeyService),
                 $"Could not register {shortcut} for {action}: Win32 error {error}.");

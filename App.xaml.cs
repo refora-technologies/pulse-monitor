@@ -5,6 +5,7 @@ using Pulse.ViewModels;
 using Pulse.Views;
 
 using WinApplication = System.Windows.Application;
+using Pulse.Models;
 
 namespace Pulse;
 
@@ -84,6 +85,11 @@ public partial class App : WinApplication
         // fault, a forced termination — leaves any trace at all.
         InstallCrashReporting();
         Services.LogService.BeginSession(Services.UpdateService.CurrentVersionLabel);
+
+        // Before any window or message: everything after this is said in the user's language.
+        Lang.Load(System.IO.Path.Combine(Services.DataFolder.Root, "languages"));
+        Lang.Use(SettingsService.Instance.Settings.Language, SettingsViewModel.SystemLanguage);
+        Lang.Changed += () => { UpdateTrayMenu(); };
 
         StartShowUiListener();
 
@@ -321,8 +327,8 @@ public partial class App : WinApplication
                 && SettingsViewModel.Instance.BannerVersion != _announcedVersion)
             {
                 _announcedVersion = SettingsViewModel.Instance.BannerVersion;
-                _trayIcon?.ShowBalloonTip(6000, "Pulse update available",
-                    $"{SettingsViewModel.Instance.BannerVersion} is ready to download. Open the control panel to update.",
+                _trayIcon?.ShowBalloonTip(6000, Lang.T("Pulse update available"),
+                    Lang.T("{0} is ready to download. Open the control panel to update.", SettingsViewModel.Instance.BannerVersion),
                     System.Windows.Forms.ToolTipIcon.Info);
             }
         }
@@ -485,10 +491,14 @@ public partial class App : WinApplication
         if (IsOverlayVisible) HideOverlay(); else ShowOverlay();
     }
 
+    private System.Windows.Forms.ToolStripItem? _openPanelItem, _exitItem;
+
     private void UpdateTrayMenu()
     {
         if (_overlayToggleItem != null)
-            _overlayToggleItem.Text = IsOverlayVisible ? "Hide Overlay" : "Show Overlay";
+            _overlayToggleItem.Text = IsOverlayVisible ? Lang.T("Hide Overlay") : Lang.T("Show Overlay");
+        if (_openPanelItem != null) _openPanelItem.Text = Lang.T("Open Control Panel");
+        if (_exitItem != null) _exitItem.Text = Lang.T("Exit Pulse");
     }
 
     private void UpdateMainWindowButton()
@@ -528,7 +538,7 @@ public partial class App : WinApplication
         // moment one appears. Hardcoding "Hide Overlay" meant that when the overlay failed to
         // build, the label nobody had corrected was also the wrong one.
         _overlayToggleItem = new System.Windows.Forms.ToolStripMenuItem(
-            IsOverlayVisible ? "Hide Overlay" : "Show Overlay", null, (_, _) => ToggleOverlay());
+            IsOverlayVisible ? Lang.T("Hide Overlay") : Lang.T("Show Overlay"), null, (_, _) => ToggleOverlay());
 
         var menu = new System.Windows.Forms.ContextMenuStrip
         {
@@ -538,10 +548,10 @@ public partial class App : WinApplication
             Font            = new System.Drawing.Font("Segoe UI", 9F),
             ShowImageMargin = false,
         };
-        menu.Items.Add("Open Control Panel", null, (_, _) => ShowControlPanel());
+        _openPanelItem = menu.Items.Add(Lang.T("Open Control Panel"), null, (_, _) => ShowControlPanel());
         menu.Items.Add(_overlayToggleItem);
         menu.Items.Add("-");
-        menu.Items.Add("Exit Pulse", null, (_, _) => ExitApp());
+        _exitItem = menu.Items.Add(Lang.T("Exit Pulse"), null, (_, _) => ExitApp());
 
         _trayIcon.ContextMenuStrip = menu;
         _trayIcon.DoubleClick     += (_, _) => ShowControlPanel();

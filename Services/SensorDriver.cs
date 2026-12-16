@@ -96,7 +96,7 @@ public sealed class SensorDriver
     public async Task<(InstallOutcome Outcome, string Detail)> InstallAsync()
     {
         if (!CanInstall)
-            return (InstallOutcome.Failed, "The driver installer is not in Pulse's folder. Reinstalling Pulse puts it back.");
+            return (InstallOutcome.Failed, Lang.T("The driver installer is not in Pulse's folder. Reinstalling Pulse puts it back."));
 
         LogService.Info(nameof(SensorDriver), "Installing the sensor driver, asked for from the tile chooser.");
 
@@ -110,7 +110,7 @@ public sealed class SensorDriver
             });
 
             if (process == null)
-                return (InstallOutcome.Failed, "Windows would not start the driver installer.");
+                return (InstallOutcome.Failed, Lang.T("Windows would not start the driver installer."));
 
             // Generous. It installs one small driver and normally takes a few seconds, but a
             // scanner inspecting a kernel driver on its way in can hold it far longer.
@@ -123,7 +123,7 @@ public sealed class SensorDriver
             {
                 LogService.Warn(nameof(SensorDriver), "The driver installer was still running after three minutes; leaving it be.");
                 Refresh();
-                return (InstallOutcome.Failed, "The driver installer is taking far longer than it should. It may still finish on its own.");
+                return (InstallOutcome.Failed, Lang.T("The driver installer is taking far longer than it should. It may still finish on its own."));
             }
 
             code = process.ExitCode;
@@ -131,7 +131,7 @@ public sealed class SensorDriver
         catch (Exception ex)
         {
             LogService.Error(nameof(SensorDriver), "Starting the driver installer failed", ex);
-            return (InstallOutcome.Failed, "Windows would not start the driver installer: " + ex.Message);
+            return (InstallOutcome.Failed, Lang.T("Windows would not start the driver installer: {0}", ex.Message));
         }
 
         Refresh();
@@ -142,7 +142,7 @@ public sealed class SensorDriver
             DriverState.Running    => (InstallOutcome.Working, ""),
             DriverState.NotRunning => (InstallOutcome.NeedsRestart, ""),
             _ when code == 3010    => (InstallOutcome.NeedsRestart, ""),
-            _                      => (InstallOutcome.Failed, $"Its installer stopped with code {code}. The details are in Pulse's log."),
+            _                      => (InstallOutcome.Failed, Lang.T("Its installer stopped with code {0}. The details are in Pulse's log.", code)),
         };
     }
 

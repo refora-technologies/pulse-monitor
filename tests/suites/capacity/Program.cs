@@ -465,7 +465,7 @@ class Program
 
         var vm = FindSource("ViewModels/OverlayViewModel.cs");
         Check("the tile says the reading is the die's",
-              vm != null && vm.Contains("=> \"GPU Die Temp\""),
+              vm != null && vm.Contains("=> Lang.T(\"GPU Die Temp\")"),
               "two identical numbers with no explanation read as a bug");
 
         Check("and only when the graphics really are part of the processor",
@@ -691,7 +691,7 @@ class Program
         // The name on screen.
         var vm = FindSource("ViewModels/OverlayViewModel.cs");
         Check("the tile is named for what it shows",
-              vm != null && vm.Contains("=> \"GPU Memory\""),
+              vm != null && vm.Contains("=> Lang.T(\"GPU Memory\")"),
               "Task Manager calls own and borrowed together GPU memory; the tile follows");
 
         Check("only tiles whose reading changed meaning are renamed",
