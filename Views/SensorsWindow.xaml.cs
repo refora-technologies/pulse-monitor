@@ -73,6 +73,33 @@ public partial class SensorsWindow : Window
         PartScroll.ScrollToTop();
     }
 
+    // ── What used the connection (the Network page) ────────────────────────
+
+    private void NetworkPeriod_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is System.Windows.Controls.Button { CommandParameter: string period })
+            _vm.NetworkUse.Period = Enum.Parse<NetworkPeriod>(period);
+    }
+
+    private void NetworkRow_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is NetworkRow row) _vm.NetworkUse.Choose(row);
+    }
+
+    private void NetworkMore_Click(object sender, RoutedEventArgs e) =>
+        _vm.NetworkUse.ShowMore(apps: sender is System.Windows.Controls.Button { CommandParameter: "Apps" });
+
+    private void NetworkAll_Click(object sender, RoutedEventArgs e) => _vm.NetworkUse.ChooseAll();
+
+    private void NetworkClear_Click(object sender, RoutedEventArgs e) => _vm.NetworkUse.Clear();
+
+    private void NetworkBars_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is not NetworkBars bars) return;
+        bars.Pointed -= _vm.NetworkUse.PointAt;     // loaded again each time the page is shown
+        bars.Pointed += _vm.NetworkUse.PointAt;
+    }
+
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
         // Ctrl+F searches, as everywhere; Escape clears the search, then goes back to the overview.

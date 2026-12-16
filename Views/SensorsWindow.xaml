@@ -1,4 +1,4 @@
-﻿<Window x:Class="Pulse.Views.SensorsWindow"
+<Window x:Class="Pulse.Views.SensorsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:v="clr-namespace:Pulse.Views"
@@ -282,6 +282,216 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
+        <!-- ═══ NETWORK USE ═══ which apps used the connection, and where the data went -->
+        <Style x:Key="PeriodBtn" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{StaticResource Text2}"/>
+            <Setter Property="FontFamily" Value="{StaticResource Jakarta}"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="MinHeight" Value="28"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="6" Padding="12,0" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Text1}"/>
+                            </Trigger>
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource Raised2}"/>
+                                <Setter Property="Foreground" Value="{StaticResource Text1}"/>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- Words that do something: "Show 12 more", "Clear history". -->
+        <Style x:Key="QuietBtn" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{StaticResource Text3}"/>
+            <Setter Property="FontFamily" Value="{StaticResource Jakarta}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="MinHeight" Value="28"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Text1}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- One app or place: a click narrows the rest of the page to it, another lets go. -->
+        <DataTemplate x:Key="NetworkRowTemplate">
+            <Button Click="NetworkRow_Click" Cursor="Hand" FocusVisualStyle="{StaticResource FocusRing}"
+                    AutomationProperties.Name="{Binding Name}" ToolTip="{Binding Name}">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Row" CornerRadius="6" Background="Transparent" Padding="8,6,8,5">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="72"/>
+                                    <ColumnDefinition Width="72"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="20"/>
+                                    <RowDefinition Height="5"/>
+                                </Grid.RowDefinitions>
+                                <DockPanel VerticalAlignment="Center">
+                                    <!-- The program's own icon, or a plain sign in its place, so every name starts on one line. -->
+                                    <Grid x:Name="IconSpace" Width="16" Height="16" Margin="0,0,9,0">
+                                        <TextBlock Text="{Binding Glyph}" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource Text3}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <Image Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                    </Grid>
+                                    <TextBlock TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
+                                        <Run Text="{Binding Name, Mode=OneWay}" FontSize="12" Foreground="{StaticResource Text1}"/>
+                                        <Run Text="{Binding Detail, Mode=OneWay}" FontSize="10.5" Foreground="{StaticResource Text3}"/>
+                                    </TextBlock>
+                                </DockPanel>
+                                <TextBlock Grid.Column="1" Text="{Binding DownText}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Text1}"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="2" Text="{Binding UpText}" FontSize="12" Foreground="{StaticResource Text2}"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                <Grid Grid.Row="1" Grid.ColumnSpan="3" VerticalAlignment="Bottom" Height="2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="{Binding Filled}"/>
+                                        <ColumnDefinition Width="{Binding Rest}"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.ColumnSpan="2" Background="{StaticResource LineSoft}" CornerRadius="1"/>
+                                    <Border x:Name="Share" Background="{StaticResource Quiet}" CornerRadius="1"/>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsApp}" Value="False">
+                                <Setter TargetName="IconSpace" Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="#191920"/>
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsChosen}" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="{StaticResource Raised2}"/>
+                                <Setter TargetName="Share" Property="Background" Value="{StaticResource Accent}"/>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </DataTemplate>
+
+        <DataTemplate x:Key="NetworkUsePanel">
+            <StackPanel Margin="0,0,8,24">
+                <DockPanel Margin="0,0,0,10">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <TextBlock Text="{v:T 'Counted and kept on this PC only'}" FontSize="10.5" Foreground="{StaticResource Text3}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <CheckBox Style="{StaticResource MiniToggle}" IsChecked="{Binding IsOn, Mode=TwoWay}"
+                                  AutomationProperties.Name="{v:T 'Count network use by app'}"/>
+                    </StackPanel>
+                    <TextBlock Text="{v:T 'WHAT USED YOUR CONNECTION'}" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                </DockPanel>
+
+                <Border CornerRadius="10" Background="{StaticResource Raised}" Padding="20,16,20,16">
+                    <StackPanel>
+                        <DockPanel>
+                            <Border DockPanel.Dock="Right" CornerRadius="8" Background="{StaticResource Inset}" Padding="2" VerticalAlignment="Top">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Style="{StaticResource PeriodBtn}" Tag="{Binding IsNow}" CommandParameter="Now" Click="NetworkPeriod_Click" Content="{v:T 'Now'}"/>
+                                    <Button Style="{StaticResource PeriodBtn}" Tag="{Binding IsToday}" CommandParameter="Today" Click="NetworkPeriod_Click" Content="{v:T 'Today'}"/>
+                                    <Button Style="{StaticResource PeriodBtn}" Tag="{Binding IsWeek}" CommandParameter="Week" Click="NetworkPeriod_Click" Content="{v:T '7 days'}"/>
+                                    <Button Style="{StaticResource PeriodBtn}" Tag="{Binding IsMonth}" CommandParameter="Month" Click="NetworkPeriod_Click" Content="{v:T '30 days'}"/>
+                                </StackPanel>
+                            </Border>
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding When}" FontSize="12" FontWeight="Medium" Foreground="{StaticResource Text2}" VerticalAlignment="Center"/>
+                                    <Button Style="{StaticResource QuietBtn}" Click="NetworkAll_Click" Margin="10,-6,0,-6" Padding="0" ToolTip="{v:T 'Show everything again'}"
+                                            Visibility="{Binding HasChoice, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock><Run Text="{Binding Choice, Mode=OneWay}" Foreground="{StaticResource Accent}"/><Run Text="  ✕"/></TextBlock>
+                                    </Button>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <StackPanel MinWidth="130" Margin="0,0,24,0">
+                                        <TextBlock Text="{Binding Down}" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Text1}"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border Width="8" Height="8" CornerRadius="2" Background="{StaticResource Accent}" Margin="0,1,6,0"/>
+                                            <TextBlock Text="{v:T 'Received'}" FontSize="11" Foreground="{StaticResource Text3}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Up}" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Text1}"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border Width="8" Height="8" CornerRadius="2" Background="#22D3EE" Margin="0,1,6,0"/>
+                                            <TextBlock Text="{v:T 'Sent'}" FontSize="11" Foreground="{StaticResource Text3}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource Text2}" Margin="0,22,0,10"
+                                   Visibility="{Binding HasMessage, Converter={StaticResource BoolToVis}}"/>
+
+                        <StackPanel Visibility="{Binding HasMessage, Converter={StaticResource InverseBoolToVis}}">
+                            <Grid Margin="0,36,0,0">
+                                <local:NetworkBars Height="110" Bars="{Binding Bars}" Loaded="NetworkBars_Loaded"/>
+                                <TextBlock Text="{Binding Top}" FontSize="10" Foreground="{StaticResource Text3}" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                           Margin="0,-15,0,0" IsHitTestVisible="False"/>
+                            </Grid>
+                            <Grid Margin="0,5,0,18">
+                                <TextBlock Text="{Binding Start}" FontSize="10" Foreground="{StaticResource Text3}"/>
+                                <TextBlock Text="{Binding Middle}" FontSize="10" Foreground="{StaticResource Text3}" HorizontalAlignment="Center"/>
+                                <TextBlock Text="{Binding End}" FontSize="10" Foreground="{StaticResource Text3}" HorizontalAlignment="Right"/>
+                            </Grid>
+
+                            <Grid Margin="-8,0,-8,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="24"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <Grid Margin="8,0,8,4">
+                                        <TextBlock Text="{v:T 'APPS'}" Style="{StaticResource ColumnHead}" HorizontalAlignment="Left"/>
+                                        <TextBlock Text="{v:T 'RECEIVED'}" Style="{StaticResource ColumnHead}" Margin="0,0,72,0"/>
+                                        <TextBlock Text="{v:T 'SENT'}" Style="{StaticResource ColumnHead}"/>
+                                    </Grid>
+                                    <ItemsControl ItemsSource="{Binding Apps}" ItemTemplate="{StaticResource NetworkRowTemplate}"/>
+                                    <Button Style="{StaticResource QuietBtn}" Content="{Binding MoreApps}" CommandParameter="Apps" Click="NetworkMore_Click" Padding="8,0" HorizontalAlignment="Left"
+                                            Visibility="{Binding HasMoreApps, Converter={StaticResource BoolToVis}}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <Grid Margin="8,0,8,4">
+                                        <TextBlock Text="{v:T 'PLACES'}" Style="{StaticResource ColumnHead}" HorizontalAlignment="Left"/>
+                                        <TextBlock Text="{v:T 'RECEIVED'}" Style="{StaticResource ColumnHead}" Margin="0,0,72,0"/>
+                                        <TextBlock Text="{v:T 'SENT'}" Style="{StaticResource ColumnHead}"/>
+                                    </Grid>
+                                    <ItemsControl ItemsSource="{Binding Places}" ItemTemplate="{StaticResource NetworkRowTemplate}"/>
+                                    <Button Style="{StaticResource QuietBtn}" Content="{Binding MorePlaces}" CommandParameter="Places" Click="NetworkMore_Click" Padding="8,0" HorizontalAlignment="Left"
+                                            Visibility="{Binding HasMorePlaces, Converter={StaticResource BoolToVis}}"/>
+                                </StackPanel>
+                            </Grid>
+                            <Button Style="{StaticResource QuietBtn}" Content="{Binding ClearText}" Click="NetworkClear_Click" HorizontalAlignment="Right" Margin="0,8,0,-6" Padding="0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </DataTemplate>
+
         <!-- ═══ A PART'S PAGE ═══ -->
         <DataTemplate x:Key="PartPage">
             <StackPanel Margin="32,24,30,12">
@@ -324,6 +534,20 @@
                         </Grid>
                     </Grid>
                 </Border>
+
+                <!-- On the Network page, what the connection was used for. -->
+                <ContentControl Content="{Binding NetworkUse}" ContentTemplate="{StaticResource NetworkUsePanel}" Focusable="False">
+                    <ContentControl.Style>
+                        <Style TargetType="ContentControl">
+                            <Setter Property="Visibility" Value="{Binding DataContext.ShowPart, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding NetworkUse}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ContentControl.Style>
+                </ContentControl>
 
                 <!-- Pulse's readings for this part, each with its switches. -->
                 <StackPanel>

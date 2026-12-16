@@ -1,0 +1,409 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Net;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using Pulse.Models;
+using Pulse.Models.Network;
+using Pulse.Services;
+
+namespace Pulse.ViewModels;
+
+public enum NetworkPeriod { Now, Today, Week, Month }
+
+/// <summary>
+/// The Network page's own part: which apps used the connection, where the data went and how much,
+/// right now or over today, a week or a month.
+/// </summary>
+/// <remarks>
+/// Works only while its page is on show. Reading a day's file and adding it up happens off the
+/// interface's thread, and a result that arrives after another was asked for is dropped.
+/// </remarks>
+public sealed class NetworkUseViewModel : BaseViewModel
+{
+    /// Rows in each list until "Show more".
+    private const int Short = 8, Long = 60;
+
+    private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
+    private readonly DispatcherTimer _again;
+    private readonly Queue<NetworkReading> _recent = new();
+    private bool _watching;
+    private int _asked;
+
+    public NetworkUseViewModel()
+    {
+        _again = new DispatcherTimer(DispatcherPriority.Background, _dispatcher) { Interval = TimeSpan.FromSeconds(15) };
+        _again.Tick += (_, _) => { if (Period != NetworkPeriod.Now) Refresh(); };
+    }
+
+    /// On while the page is on screen, off when it is not.
+    public bool Watching
+    {
+        get => _watching;
+        set
+        {
+            if (_watching == value) return;
+            _watching = value;
+            if (value)
+            {
+                NetworkUseService.Instance.Updated += OnUpdated;
+                _again.Start();
+                Refresh();
+            }
+            else
+            {
+                NetworkUseService.Instance.Updated -= OnUpdated;
+                _again.Stop();
+                _recent.Clear();
+            }
+        }
+    }
+
+    // ── What is asked for ──────────────────────────────────────────────────
+
+    private NetworkPeriod _period = NetworkPeriod.Today;
+    public NetworkPeriod Period
+    {
+        get => _period;
+        set
+        {
+            if (!Set(ref _period, value)) return;
+            foreach (var name in new[] { nameof(IsNow), nameof(IsToday), nameof(IsWeek), nameof(IsMonth) }) OnPropertyChanged(name);
+            Refresh();
+        }
+    }
+    public bool IsNow => Period == NetworkPeriod.Now;
+    public bool IsToday => Period == NetworkPeriod.Today;
+    public bool IsWeek => Period == NetworkPeriod.Week;
+    public bool IsMonth => Period == NetworkPeriod.Month;
+
+    private string? _app, _place;
+    private bool _allApps, _allPlaces;
+
+    /// Chooses a row, or lets go of it when it is the one chosen.
+    public void Choose(NetworkRow row)
+    {
+        if (row.IsApp) _app = _app == row.Key ? null : row.Key;
+        else _place = _place == row.Key ? null : row.Key;
+        Refresh();
+    }
+
+    public void ChooseAll() { _app = _place = null; Refresh(); }
+
+    public void ShowMore(bool apps)
+    {
+        if (apps) _allApps = !_allApps; else _allPlaces = !_allPlaces;
+        Refresh();
+    }
+
+    /// Counting itself, kept in settings.
+    public bool IsOn
+    {
+        get => SettingsService.Instance.Settings.CountNetworkUse;
+        set
+        {
+            if (IsOn == value) return;
+            SettingsService.Instance.Settings.CountNetworkUse = value;
+            SettingsService.Instance.Save();
+            OnPropertyChanged();
+            _recent.Clear();
+            Refresh();
+        }
+    }
+
+    // ── What is shown ──────────────────────────────────────────────────────
+
+    private string _down = "", _up = "", _when = "", _message = "", _top = "", _start = "", _middle = "", _end = "", _choice = "";
+    public string Down { get => _down; private set => Set(ref _down, value); }
+    public string Up { get => _up; private set => Set(ref _up, value); }
+
+    /// What the two amounts cover: the period, or the bar under the mouse.
+    public string When { get => _when; private set => Set(ref _when, value); }
+
+    /// Why there is nothing to show, or empty.
+    public string Message { get => _message; private set { if (Set(ref _message, value)) OnPropertyChanged(nameof(HasMessage)); } }
+    public bool HasMessage => Message.Length > 0;
+
+    public string Top { get => _top; private set => Set(ref _top, value); }
+    public string Start { get => _start; private set => Set(ref _start, value); }
+    public string Middle { get => _middle; private set => Set(ref _middle, value); }
+    public string End { get => _end; private set => Set(ref _end, value); }
+
+    /// The app or place the page is narrowed to, or empty.
+    public string Choice { get => _choice; private set { if (Set(ref _choice, value)) OnPropertyChanged(nameof(HasChoice)); } }
+    public bool HasChoice => Choice.Length > 0;
+
+    private IReadOnlyList<(long Down, long Up)> _bars = Array.Empty<(long, long)>();
+    public IReadOnlyList<(long Down, long Up)> Bars { get => _bars; private set => Set(ref _bars, value); }
+
+    private IReadOnlyList<NetworkRow> _apps = Array.Empty<NetworkRow>(), _places = Array.Empty<NetworkRow>();
+    public IReadOnlyList<NetworkRow> Apps { get => _apps; private set => Set(ref _apps, value); }
+    public IReadOnlyList<NetworkRow> Places { get => _places; private set => Set(ref _places, value); }
+
+    private string _moreApps = "", _morePlaces = "";
+    public string MoreApps { get => _moreApps; private set { if (Set(ref _moreApps, value)) OnPropertyChanged(nameof(HasMoreApps)); } }
+    public string MorePlaces { get => _morePlaces; private set { if (Set(ref _morePlaces, value)) OnPropertyChanged(nameof(HasMorePlaces)); } }
+    public bool HasMoreApps => MoreApps.Length > 0;
+    public bool HasMorePlaces => MorePlaces.Length > 0;
+
+    private (string Down, string Up, string When) _whole;
+    private DateTime _from;
+    private TimeSpan _step;
+
+    /// The mouse is on a bar, or on none (-1): its time and amounts stand where the totals are.
+    public void PointAt(int bar)
+    {
+        if (bar < 0 || bar >= Bars.Count) { (Down, Up, When) = _whole; return; }
+        var (down, up) = Bars[bar];
+        Down = Text(down); Up = Text(up);
+        if (Period == NetworkPeriod.Now) { When = _whole.When; return; }
+        var at = _from + _step * bar;
+        When = _step >= TimeSpan.FromDays(1)
+            ? at.ToString("ddd d MMM", CultureInfo.CurrentCulture)
+            : at.ToString(Period == NetworkPeriod.Today ? "t" : "ddd d MMM, t", CultureInfo.CurrentCulture) + " – " + (at + _step).ToString("t", CultureInfo.CurrentCulture);
+    }
+
+    private string Text(long amount) => Period == NetworkPeriod.Now
+        ? NetworkText.Speed(amount, SettingsService.Instance.Settings.NetworkUnitBits)
+        : NetworkText.Amount(amount);
+
+    private void OnUpdated(NetworkReading reading) => _dispatcher.BeginInvoke(() =>
+    {
+        if (!_watching) return;
+        _recent.Enqueue(reading);
+        while (_recent.Count > 30) _recent.Dequeue();
+        if (Period == NetworkPeriod.Now || HasMessage) Refresh();
+    });
+
+    public override void RefreshLanguage() { base.RefreshLanguage(); Refresh(); }
+
+    private void Refresh()
+    {
+        if (!_watching) return;
+        int asked = ++_asked;
+        var period = Period; var app = _app; var place = _place;
+        var recent = _recent.ToList();
+
+        Task.Run(() =>
+        {
+            var found = period == NetworkPeriod.Now ? Now(recent, app, place) : Past(period, app, place);
+            return found with { Apps = Rows(found.Summary.Apps, true, app, period), Places = Rows(found.Summary.Places, false, place, period) };
+        }).ContinueWith(task =>
+        {
+            if (asked != _asked || !_watching) return;
+            if (task.IsFaulted)
+            {
+                LogService.Warn(nameof(NetworkUseViewModel), $"Network use could not be shown: {task.Exception!.InnerException?.GetType().Name}");
+                return;
+            }
+            Show(task.Result, period);
+        }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.FromCurrentSynchronizationContext());
+    }
+
+    private sealed record Found(NetworkSummary Summary, DateTime From, TimeSpan Step, bool Any, List<NetworkRow> Apps, List<NetworkRow> Places);
+
+    private static Found Past(NetworkPeriod period, string? app, string? place)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Now); var midnight = today.ToDateTime(TimeOnly.MinValue);
+        var (from, step, bars) = period switch
+        {
+            NetworkPeriod.Today => (midnight, TimeSpan.FromMinutes(30), 48),
+            NetworkPeriod.Week  => (midnight.AddDays(-6), TimeSpan.FromHours(6), 28),
+            _                   => (midnight.AddDays(-29), TimeSpan.FromDays(1), 30),
+        };
+        var history = NetworkUseService.Instance.History;
+        var days = history.Days().Where(d => d >= DateOnly.FromDateTime(from) && d <= today).Select(d => (d, history.Read(d))).ToList();
+        var summary = NetworkSummary.Of(days, from, step, bars, app, place);
+        return new Found(summary, from, step, days.Any(d => d.Item2.Count > 0), new(), new());
+    }
+
+    /// The last minute, as speeds. The lists are the last few readings together, so a program that
+    /// sends now and then does not jump in and out of them.
+    private static Found Now(List<NetworkReading> recent, string? app, string? place)
+    {
+        var day = DateOnly.MinValue; var start = day.ToDateTime(TimeOnly.MinValue); var minute = TimeSpan.FromMinutes(1);
+        var bars = new (long, long)[30]; int at = 30 - recent.Count;
+        foreach (var r in recent)
+        {
+            var one = NetworkSummary.Of(new[] { (day, Uses(new[] { r })) }, start, minute, 1, app, place);
+            bars[at++] = (PerSecond(one.Down, r.Milliseconds), PerSecond(one.Up, r.Milliseconds));
+        }
+        var last = recent.TakeLast(3).ToList(); long ms = Math.Max(1, last.Sum(r => r.Milliseconds));
+        var all = NetworkSummary.Of(new[] { (day, Uses(last)) }, start, minute, 1, app, place);
+        return new Found(all.AsSpeeds(ms, bars), default, default, recent.Count > 0, new(), new());
+
+        static List<MinuteUse> Uses(IEnumerable<NetworkReading> from) => from.SelectMany(r => r.Uses).Select(u => new MinuteUse(0, u.App, u.Place, u.Down, u.Up)).ToList();
+        static long PerSecond(long bytes, long ms) => bytes * 1000 / Math.Max(1, ms);
+    }
+
+    private void Show(Found found, NetworkPeriod period)
+    {
+        var s = found.Summary;
+        _from = found.From; _step = found.Step;
+        Bars = s.Bars;
+
+        _whole = (Text(s.Down), Text(s.Up), period switch
+        {
+            NetworkPeriod.Now   => Lang.T("Right now"),
+            NetworkPeriod.Today => Lang.T("Today"),
+            NetworkPeriod.Week  => Lang.T("Last 7 days"),
+            _                   => Lang.T("Last 30 days"),
+        });
+        (Down, Up, When) = _whole;
+
+        long top = s.Bars.Count == 0 ? 0 : s.Bars.Max(b => b.Down + b.Up);
+        Top = top > 0 ? Text(top) : "";
+        (Start, Middle, End) = period switch
+        {
+            NetworkPeriod.Now   => (Lang.T("A minute ago"), "", Lang.T("Now")),
+            NetworkPeriod.Today => (At(0, "t"), At(24, "t"), At(48, "t")),
+            NetworkPeriod.Week  => (At(0, "ddd d"), At(12, "ddd d"), At(24, "ddd d")),
+            _                   => (At(0, "d MMM"), At(15, "d MMM"), At(29, "d MMM")),
+        };
+        string At(int bar, string format) => (_from + _step * bar).ToString(format, CultureInfo.CurrentCulture);
+
+        Apps = found.Apps.Take(_allApps ? Long : Short).ToList();
+        Places = found.Places.Take(_allPlaces ? Long : Short).ToList();
+        MoreApps = More(found.Apps.Count, _allApps);
+        MorePlaces = More(found.Places.Count, _allPlaces);
+        Choice = string.Join(" · ", new[] { found.Apps.FirstOrDefault(a => a.IsChosen)?.Name, found.Places.FirstOrDefault(p => p.IsChosen)?.Name }.Where(n => n is not null));
+
+        Message = !IsOn && !found.Any ? Lang.T("Switch this on to see which apps use your connection, where the data goes, and how much. It's counted and kept on this PC only.")
+                : found.Any ? ""
+                : NetworkUseService.Instance.IsRefused ? Lang.T("Windows didn't let Pulse count network use. Pulse tries again every minute, and the reason is in its log.")
+                : NetworkUseService.Instance.Latest is null ? Lang.T("Waiting for the first numbers. They come with the sensor readings.")
+                : Lang.T("Nothing has used the network yet.");
+    }
+
+    private static string More(int count, bool all) =>
+        count <= Short ? "" : all ? Lang.T("Show fewer") : Lang.T("Show {0} more", Math.Min(count, Long) - Short);
+
+    private static List<NetworkRow> Rows(IReadOnlyList<NetworkRank> ranks, bool apps, string? chosen, NetworkPeriod period)
+    {
+        long most = ranks.Count == 0 ? 0 : ranks.Max(r => r.Total);
+        return ranks.Take(Long).Select(r =>
+        {
+            var (name, detail, icon) = apps ? NetworkNames.App(r.File) : NetworkNames.Place(r.Name);
+            return new NetworkRow(r.Name, apps, name, detail, icon, r.Down, r.Up, most == 0 ? 0 : (double)r.Total / most, string.Equals(r.Name, chosen, StringComparison.OrdinalIgnoreCase), period == NetworkPeriod.Now);
+        }).ToList();
+    }
+
+    // ── Clearing ───────────────────────────────────────────────────────────
+
+    private bool _sure;
+    private DispatcherTimer? _unsure;
+
+    /// "Clear history", and once pressed, what a second press will do.
+    public string ClearText => _sure ? Lang.T("Press again to delete it all") : Lang.T("Clear history");
+
+    /// Deletes on the second press within a few seconds; one press by mistake deletes nothing.
+    public void Clear()
+    {
+        _unsure?.Stop();
+        if (_sure)
+        {
+            try { NetworkUseService.Instance.History.Clear(); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                LogService.Warn(nameof(NetworkUseViewModel), $"The network history could not be cleared: {ex.GetType().Name}");
+            }
+            _app = _place = null;
+            Refresh();
+        }
+        else
+        {
+            _unsure = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
+            _unsure.Tick += (_, _) => { _unsure!.Stop(); _sure = false; OnPropertyChanged(nameof(ClearText)); };
+            _unsure.Start();
+        }
+        _sure = !_sure;
+        OnPropertyChanged(nameof(ClearText));
+    }
+}
+
+/// One app or place in the Network page's lists.
+public sealed record NetworkRow(string Key, bool IsApp, string Name, string Detail, ImageSource? Icon, long Down, long Up, double Share, bool IsChosen, bool Speeds)
+{
+    /// Stands in for a missing icon: a gear for Windows and its services, a window for a program.
+    public string Glyph => Icon is not null ? "" : Key == ProcessNames.Windows || Key.Contains('|') ? "\uE713" : "\uE737";
+
+    private string Text(long n) => Speeds ? NetworkText.Speed(n, SettingsService.Instance.Settings.NetworkUnitBits) : NetworkText.Amount(n);
+    public string DownText => Text(Down);
+    public string UpText => Text(Up);
+
+    /// The bar behind the row: its share of the largest one's amount.
+    public GridLength Filled => new(Math.Clamp(Share, 0, 1), GridUnitType.Star);
+    public GridLength Rest => new(1 - Math.Clamp(Share, 0, 1), GridUnitType.Star);
+}
+
+/// <summary>
+/// What an app or a place is called on the page, and an app's icon. Read from the program's own
+/// file once and remembered.
+/// </summary>
+internal static class NetworkNames
+{
+    private static readonly ConcurrentDictionary<string, (string Name, string Detail, ImageSource? Icon)> Known = new(StringComparer.OrdinalIgnoreCase);
+
+    public static (string Name, string Detail, ImageSource? Icon) App(string file)
+    {
+        if (file == ProcessNames.Unknown) return (Lang.T("Programs that have closed"), "", null);
+        if (file == ProcessNames.Windows) return ("Windows", Lang.T("file sharing and Windows itself"), null);
+
+        int bar = file.IndexOf('|');
+        if (bar > 0) return (Known.GetOrAdd(file, f => (ServiceName(f[(bar + 1)..]), "", null)).Name, Lang.T("Windows service"), null);
+        return Known.GetOrAdd(file, Read);
+    }
+
+    public static (string Name, string Detail, ImageSource? Icon) Place(string place) => place switch
+    {
+        ""                          => (Lang.T("Everywhere else"), "", null),
+        NetworkWatcher.LocalNetwork => (Lang.T("Your own network"), "", null),
+        _ => (place, IPAddress.TryParse(place, out _) ? Lang.T("address with no name") : "", null),
+    };
+
+    private static (string, string, ImageSource?) Read(string file)
+    {
+        string exe = Path.GetFileName(file), name = Path.GetFileNameWithoutExtension(file);
+        ImageSource? icon = null;
+        try
+        {
+            if (File.Exists(file))
+            {
+                if (FileVersionInfo.GetVersionInfo(file).FileDescription?.Trim() is { Length: > 0 and < 60 } described) name = described;
+                using var image = System.Drawing.Icon.ExtractAssociatedIcon(file);
+                if (image is not null)
+                {
+                    icon = Imaging.CreateBitmapSourceFromHIcon(image.Handle, Int32Rect.Empty, BitmapSizeOptions.FromWidthAndHeight(32, 32));
+                    icon.Freeze();
+                }
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or ExternalException)
+        {
+            // Uninstalled since, or not ours to read: its file name says enough.
+        }
+        return (name, exe, icon);
+    }
+
+    private static string ServiceName(string service)
+    {
+        var manager = OpenSCManagerW(null, null, 1);
+        if (manager == 0) return service;
+        try
+        {
+            var text = new char[512]; uint length = (uint)text.Length;
+            return GetServiceDisplayNameW(manager, service, text, ref length) ? new string(text, 0, (int)length) : service;
+        }
+        finally { CloseServiceHandle(manager); }
+    }
+
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] private static extern nint OpenSCManagerW(string? machine, string? database, uint access);
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] private static extern bool GetServiceDisplayNameW(nint manager, string service, [Out] char[] name, ref uint length);
+    [DllImport("advapi32.dll")] private static extern bool CloseServiceHandle(nint handle);
+}

@@ -43,6 +43,7 @@ public sealed unsafe class NetworkWatcher : IDisposable
     private Thread? _reader;
     private long _takenAt;
     private volatile bool _stopping;
+    private string? _refused;
 
     public NetworkWatcher(Action<string, string> log) => _log = log;
 
@@ -75,12 +76,15 @@ public sealed unsafe class NetworkWatcher : IDisposable
             _takenAt = AwakeClock.Milliseconds;
             Listen(SessionName, realTime: true);
             IsRunning = true;
+            _refused = null;
             _log("info", "Network use is being counted.");
             return true;
         }
         catch (Exception ex) when (ex is Win32Exception or NetworkInformationException)
         {
-            _log("warn", $"Network use cannot be counted: {ex.Message}");
+            // Once for each reason, as the host tries again every minute.
+            if (_refused != ex.Message) _log("warn", $"Network use cannot be counted: {ex.Message}");
+            _refused = ex.Message;
             Stop();
             return false;
         }

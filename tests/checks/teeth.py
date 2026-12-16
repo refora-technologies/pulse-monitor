@@ -294,6 +294,34 @@ MUTATIONS = [
      "sleep changes are logged only for a graphics card",
      "926 log lines of built-in graphics dipping, one morning, burying everything else"),
 
+    # Say which program in the log, and it goes out with the next bug report.
+    ("Services/NetworkWatcher.cs",
+     """$"Reading network events ended: error {error}.\"""",
+     """$"Reading network events ended: error {error} after {_processes.Find(4)}.\"""",
+     "network use is never named in the log",
+     "programs and sites written to a file people attach to public bug reports"),
+
+    # Forget the folder, and uninstalling leaves a record of what the connection was used for.
+    ("setup.iss",
+     'Type: filesandordirs; Name: "{userappdata}\\Refora\\Pulse\\network"\n',
+     "",
+     "uninstalling deletes the record of network use",
+     "a month of sites and programs left behind on a PC Pulse is gone from"),
+
+    # Hide it without stopping it.
+    ("Services/NetworkUseService.cs",
+     "        HardwareService.Instance.CountNetwork(settings.CountNetworkUse);\n",
+     "",
+     "switching network use off stops the counting itself",
+     "a switch that says off while the counting goes on"),
+
+    # Let an exception out to Windows.
+    ("Services/NetworkWatcher.cs",
+     "        catch\n        {\n            // One event that could not be read is one event not counted.\n        }\n",
+     "        finally { }\n",
+     "nothing escapes the network event callback",
+     "one odd event ending the sensor host, over and over"),
+
     # Refresh the hardware while describing it, and a diagnostics click wakes a sleeping card.
     ("Services/SensorReader.cs",
      "        void Walk(IHardware hw, int depth)\n        {\n",

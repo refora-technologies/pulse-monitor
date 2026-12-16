@@ -468,6 +468,89 @@ msgstr ""
 msgid "It opens again by itself when this is done"
 msgstr ""
 
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Right now"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+#: Views/SensorsWindow.xaml
+msgid "Today"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Last 7 days"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Last 30 days"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "A minute ago"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+#: Views/SensorsWindow.xaml
+msgid "Now"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Switch this on to see which apps use your connection, where the data goes, and how much. It's counted and kept on this PC only."
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Windows didn't let Pulse count network use. Pulse tries again every minute, and the reason is in its log."
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Waiting for the first numbers. They come with the sensor readings."
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Nothing has used the network yet."
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Show fewer"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Show {0} more"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Press again to delete it all"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Clear history"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Programs that have closed"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "file sharing and Windows itself"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Windows service"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Everywhere else"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Your own network"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "address with no name"
+msgstr ""
+
 #: ViewModels/OverlayViewModel.cs
 msgid "GPU Memory"
 msgstr ""
@@ -1577,6 +1660,54 @@ msgstr ""
 
 #: Views/SensorsWindow.xaml
 msgid "Not on this PC"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Counted and kept on this PC only"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Count network use by app"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "WHAT USED YOUR CONNECTION"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "7 days"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "30 days"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Show everything again"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Received"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Sent"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "APPS"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "RECEIVED"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "SENT"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "PLACES"
 msgstr ""
 
 #: Views/SensorsWindow.xaml

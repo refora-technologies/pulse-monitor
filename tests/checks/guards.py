@@ -1222,6 +1222,53 @@ def hardening_guards(src):
               "a cramped panel that scrolls beats one with its buttons off screen")
 
 
+def network_use_guards(src):
+    """Which programs used the network and where is private, so it has one home and one way out."""
+    print("\nnetwork use")
+
+    watcher = src.text("Services/NetworkWatcher.cs") or ""
+    service = src.text("Services/NetworkUseService.cs") or ""
+    texts = [
+        watcher, service,
+        src.text("Services/ProcessNames.cs") or "",
+        src.text("ViewModels/NetworkUseViewModel.cs") or "",
+        src.text("Models/Network/NetworkHistory.cs") or "",
+        src.text("Models/Network/NetworkReading.cs") or "",
+        src.text("Models/Network/PlaceNames.cs") or "",
+        src.text("Models/Network/NetworkTally.cs") or "",
+        src.text("Models/Network/NetworkSummary.cs") or "",
+    ]
+
+    # Every value put into a log line by these files must be one of these: an error, or a count.
+    # A program's path or a site's name in the log would go out with the next bug report.
+    allowed = {"error", "lost", "ex.Message", "ex.GetType().Name", "task.Exception!.InnerException?.GetType().Name"}
+    said = [v for t in texts for line in t.splitlines() if "_log(" in line or "LogService." in line
+            for v in re.findall(r"(?<!\{)\{([^{}]+)\}", line)]
+    check("network use is never named in the log", bool(watcher) and set(said) <= allowed,
+          ", ".join(sorted(set(said) - allowed)) or "only errors and counts")
+
+    log = src.text("Services/LogService.cs") or ""
+    check("the diagnostics file does not read the record of network use",
+          bool(log) and "NetworkUse" not in log and "NetworkHistory" not in log and '"network"' not in log,
+          "sites and programs attached to a public bug report")
+
+    iss = src.text("setup.iss") or ""
+    check("uninstalling deletes the record of network use",
+          'Type: filesandordirs; Name: "{userappdata}\\Refora\\Pulse\\network"' in iss
+          and "stop PulseNetwork -ets" in iss,
+          "what someone used their connection for, left on a PC Pulse is gone from")
+
+    check("switching network use off stops the counting itself",
+          "HardwareService.Instance.CountNetwork(settings.CountNetworkUse);" in service
+          and "if (!_on) return;" in service and "if (!count) network.Stop();" in (src.text("Services/SensorHost.cs") or ""),
+          "a switch that only hides what is still being recorded")
+
+    # An exception out of the callback Windows makes for each event ends the process.
+    callback = watcher[watcher.find("private static void OnEvent("):watcher.find("// ── Windows' event tracing")]
+    check("nothing escapes the network event callback", "try" in callback and re.search(r"\n        catch\n", callback) is not None,
+          "one odd event ending the sensor host")
+
+
 def stability_132_guards(src):
     """The 1.3.2 fixes that are about wiring rather than behaviour a test can drive."""
     print("\n1.3.2 stability")
@@ -1414,6 +1461,7 @@ def main():
     hardening_guards(src)
     diagnosis_guards(src)
     stability_132_guards(src)
+    network_use_guards(src)
 
     passed = sum(1 for _, ok in results if ok)
     failed = len(results) - passed

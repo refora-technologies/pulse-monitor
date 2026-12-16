@@ -26,6 +26,9 @@ public sealed class NetworkUseService : IDisposable
     /// The last traffic received, and when. Null until the first, and again once turned off.
     public NetworkReading? Latest { get; private set; }
 
+    /// Windows would not let the sensor host count it. The host keeps trying.
+    public bool IsRefused { get; private set; }
+
     /// Raised on the thread that reads from the sensor host, once per reading.
     public event Action<NetworkReading>? Updated;
 
@@ -51,7 +54,7 @@ public sealed class NetworkUseService : IDisposable
             if (History.KeepDays != settings.NetworkKeepDays) { History.KeepDays = settings.NetworkKeepDays; _tidied = default; }
             if (_on == settings.CountNetworkUse) return;
             _on = settings.CountNetworkUse;
-            if (!_on) { History.Flush(); Latest = null; }
+            if (!_on) { History.Flush(); Latest = null; IsRefused = false; }
         }
         HardwareService.Instance.CountNetwork(settings.CountNetworkUse);
     }
@@ -61,6 +64,9 @@ public sealed class NetworkUseService : IDisposable
         lock (_gate)
         {
             if (!_on) return;       // one already on its way when it was turned off
+            IsRefused = !reading.IsCounted;
+            if (IsRefused) { Latest = null; return; }
+
             var now = DateTime.Now;
             History.Add(reading, now);
             Latest = reading;

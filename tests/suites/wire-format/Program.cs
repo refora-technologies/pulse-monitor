@@ -424,6 +424,12 @@ class Program
 
         var interval = (string)_cmd.GetMethod("Interval")!.Invoke(null, new object[] { 0.5 })!;
         var subsys   = (string)_cmd.GetMethod("Subsystems")!.Invoke(null, new object[] { "Cpu,Gpu" })!;
+        (string Cmd, double Seconds, string Text)? Net(string l) => ((string, double, string)?)_cmd.GetMethod("TryParse")!.Invoke(null, new object[] { l });
+        var netOn  = Net((string)_cmd.GetMethod("CountNetwork")!.Invoke(null, new object[] { true })!);
+        var netOff = Net((string)_cmd.GetMethod("CountNetwork")!.Invoke(null, new object[] { false })!);
+        Check("counting network use is switched on and off by its own command",
+              netOn is { } n1 && n1.Cmd == "network" && n1.Text == "on" && netOff is { } n2 && n2.Cmd == "network" && n2.Text == "off");
+
         var rescan   = (string)_cmd.GetMethod("RescanHardware")!.Invoke(null, null)!;
 
         var parse = _cmd.GetMethod("TryParse")!;

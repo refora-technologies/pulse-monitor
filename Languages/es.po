@@ -468,6 +468,89 @@ msgstr "Actualizando Pulse"
 msgid "It opens again by itself when this is done"
 msgstr "Se abrirá de nuevo por sí solo al terminar"
 
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Right now"
+msgstr "Ahora mismo"
+
+#: ViewModels/NetworkUseViewModel.cs
+#: Views/SensorsWindow.xaml
+msgid "Today"
+msgstr "Hoy"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Last 7 days"
+msgstr "Últimos 7 días"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Last 30 days"
+msgstr "Últimos 30 días"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "A minute ago"
+msgstr "Hace un minuto"
+
+#: ViewModels/NetworkUseViewModel.cs
+#: Views/SensorsWindow.xaml
+msgid "Now"
+msgstr "Ahora"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Switch this on to see which apps use your connection, where the data goes, and how much. It's counted and kept on this PC only."
+msgstr "Actívalo para ver qué aplicaciones usan tu conexión, adónde van los datos y cuántos son. Se cuenta y se guarda solo en este equipo."
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Windows didn't let Pulse count network use. Pulse tries again every minute, and the reason is in its log."
+msgstr "Windows no permitió que Pulse contara el uso de la red. Pulse lo intenta de nuevo cada minuto, y el motivo está en su registro."
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Waiting for the first numbers. They come with the sensor readings."
+msgstr "Esperando los primeros datos. Llegan con las lecturas de los sensores."
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Nothing has used the network yet."
+msgstr "Nada ha usado la red todavía."
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Show fewer"
+msgstr "Mostrar menos"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Show {0} more"
+msgstr "Mostrar {0} más"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Press again to delete it all"
+msgstr "Pulsa otra vez para borrarlo todo"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Clear history"
+msgstr "Borrar historial"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Programs that have closed"
+msgstr "Programas ya cerrados"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "file sharing and Windows itself"
+msgstr "archivos compartidos y el propio Windows"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Windows service"
+msgstr "servicio de Windows"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Everywhere else"
+msgstr "Otros sitios"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Your own network"
+msgstr "Tu propia red"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "address with no name"
+msgstr "dirección sin nombre"
+
 #: ViewModels/OverlayViewModel.cs
 msgid "GPU Memory"
 msgstr "Memoria GPU"
@@ -1578,6 +1661,54 @@ msgstr "En el juego"
 #: Views/SensorsWindow.xaml
 msgid "Not on this PC"
 msgstr "No está en este PC"
+
+#: Views/SensorsWindow.xaml
+msgid "Counted and kept on this PC only"
+msgstr "Se cuenta y se guarda solo en este equipo"
+
+#: Views/SensorsWindow.xaml
+msgid "Count network use by app"
+msgstr "Contar el uso de la red por aplicación"
+
+#: Views/SensorsWindow.xaml
+msgid "WHAT USED YOUR CONNECTION"
+msgstr "QUÉ USÓ TU CONEXIÓN"
+
+#: Views/SensorsWindow.xaml
+msgid "7 days"
+msgstr "7 días"
+
+#: Views/SensorsWindow.xaml
+msgid "30 days"
+msgstr "30 días"
+
+#: Views/SensorsWindow.xaml
+msgid "Show everything again"
+msgstr "Mostrar todo otra vez"
+
+#: Views/SensorsWindow.xaml
+msgid "Received"
+msgstr "Recibido"
+
+#: Views/SensorsWindow.xaml
+msgid "Sent"
+msgstr "Enviado"
+
+#: Views/SensorsWindow.xaml
+msgid "APPS"
+msgstr "APLICACIONES"
+
+#: Views/SensorsWindow.xaml
+msgid "RECEIVED"
+msgstr "RECIBIDO"
+
+#: Views/SensorsWindow.xaml
+msgid "SENT"
+msgstr "ENVIADO"
+
+#: Views/SensorsWindow.xaml
+msgid "PLACES"
+msgstr "SITIOS"
 
 #: Views/SensorsWindow.xaml
 msgid "Last minute"

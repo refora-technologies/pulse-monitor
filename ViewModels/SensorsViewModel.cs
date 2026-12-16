@@ -89,8 +89,12 @@ public sealed class SensorsViewModel : BaseViewModel
         NotifyPage();
     }
 
+    /// Which apps used the connection and where it went, for the Network page.
+    public NetworkUseViewModel NetworkUse { get; } = new();
+
     private void NotifyPage()
     {
+        NetworkUse.Watching = _watching && ShowPart && SelectedPart?.Kind == PartKind.Network;
         OnPropertyChanged(nameof(ShowOverview));
         OnPropertyChanged(nameof(ShowPart));
         OnPropertyChanged(nameof(OverviewSelected));
@@ -127,6 +131,7 @@ public sealed class SensorsViewModel : BaseViewModel
         IsOpen = false;
 
         _watching = false;
+        NetworkUse.Watching = false;
         HardwareService.Instance.WatchSensors(false);
         Lang.Changed -= RefreshLanguage;
         HardwareService.Instance.TreeUpdated -= OnTree;
@@ -141,6 +146,7 @@ public sealed class SensorsViewModel : BaseViewModel
         if (!IsOpen || !_watching) return;
         _watching = false;
         HardwareService.Instance.WatchSensors(false);
+        NotifyPage();
     }
 
     public void Resume()
@@ -148,6 +154,7 @@ public sealed class SensorsViewModel : BaseViewModel
         if (!IsOpen || _watching) return;
         _watching = true;
         HardwareService.Instance.WatchSensors(true);
+        NotifyPage();
     }
 
     // ── Pulse's readings ──────────────────────────────────────────────────────────────
@@ -255,7 +262,7 @@ public sealed class SensorsViewModel : BaseViewModel
             // no battery on a desktop.
             if (nodes.Count == 0 && !readings.Any(r => r.IsAvailable)) continue;
 
-            if (!_parts.TryGetValue(key, out var part)) _parts[key] = part = new SensorPart(key, kind);
+            if (!_parts.TryGetValue(key, out var part)) _parts[key] = part = new SensorPart(key, kind) { NetworkUse = kind == PartKind.Network ? NetworkUse : null };
             part.Update(nodes, readings, key == gpuOfReadings);
             wanted.Add(part);
         }
@@ -294,6 +301,7 @@ public sealed class SensorsViewModel : BaseViewModel
     {
         foreach (var reading in _readings.Values) reading.RefreshLanguage();
         foreach (var group in _groups.Values) group.BuildSections();
+        NetworkUse.RefreshLanguage();
         base.RefreshLanguage();
     }
 
@@ -312,6 +320,9 @@ public sealed class SensorPart : BaseViewModel
 {
     public string Key { get; }
     public PartKind Kind { get; }
+
+    /// What used the connection, on the Network part only.
+    public NetworkUseViewModel? NetworkUse { get; init; }
 
     public SensorPart(string key, PartKind kind)
     {

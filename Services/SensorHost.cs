@@ -117,6 +117,8 @@ public static class SensorHost
         // What each program sends and receives, when Pulse asks for it.
         bool? newNetwork = ReadOption(args, "--network=") == "on";
         using var network = new NetworkWatcher(Log);
+        bool wantNetwork = false;
+        long networkTriedAt = 0;
 
         // The Sensors page: on while Pulse keeps asking, off after TreeLapseMs without a word.
         bool treeOn = false;
@@ -253,8 +255,15 @@ public static class SensorHost
                 countNetwork = newNetwork; newNetwork = null;
             }
 
-            if (countNetwork == true) network.Start();
-            else if (countNetwork == false) network.Stop();
+            if (countNetwork is { } count) { wantNetwork = count; networkTriedAt = 0; if (!count) network.Stop(); }
+
+            // Tried again every minute: what refuses it, such as every trace session Windows
+            // allows being in use, can pass.
+            if (wantNetwork && !network.IsRunning && (networkTriedAt == 0 || pollStarted - networkTriedAt >= 60_000))
+            {
+                networkTriedAt = Math.Max(1, pollStarted);
+                network.Start();
+            }
 
             // Every few seconds rather than every poll: asking DXGI is cheap but not free, and
             // a card being switched off is not something anyone does twice a second.
@@ -303,7 +312,8 @@ public static class SensorHost
                 catch (Exception ex) { Log("warn", $"The sensor tree could not be built: {ex.GetType().Name}"); }
             }
 
-            var networkLine = network.IsRunning ? NetworkLine.Write(network.Take()) : null;
+            var networkLine = network.IsRunning ? NetworkLine.Write(network.Take())
+                            : wantNetwork ? NetworkLine.Write(NetworkReading.NotCounted) : null;
 
             var line = SensorProtocol.Serialize(snapshot);
             if (line != null || report != null || treeLine != null || networkLine != null)

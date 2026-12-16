@@ -17,6 +17,11 @@ public sealed class NetworkReading
     /// How long this covers, for turning amounts into speeds.
     public long Milliseconds { get; init; }
     public List<NetworkUse> Uses { get; init; } = new();
+
+    /// Sent in place of a reading when Windows would not let the traffic be counted, so the page
+    /// can say so instead of looking as if nothing used the network.
+    public static readonly NetworkReading NotCounted = new();
+    [JsonIgnore] public bool IsCounted => Milliseconds > 0;
 }
 
 /// <summary>

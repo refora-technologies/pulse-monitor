@@ -134,6 +134,8 @@ class Program
         Check("cut short anywhere, it is refused and never throws", Enumerable.Range(0, line.Length - 2).All(n => NetworkLine.TryRead(line[..n]) is null or { Uses.Count: 0 }));
         Check("rows pointing nowhere are dropped", NetworkLine.TryRead(NetworkLine.Prefix + "{\"ms\":1,\"a\":[\"x\"],\"p\":[\"y\"],\"u\":[[0,0,1,1],[5,0,1,1],[0,-1,1,1],[0,0,-5,1],[0],null]}")!.Uses.Count == 1);
 
+        Check("\"not allowed to count\" is not the same as \"nothing was used\"", NetworkLine.TryRead(NetworkLine.Write(NetworkReading.NotCounted)) is { IsCounted: false } && back.IsCounted);
+
         var many = new NetworkReading { Milliseconds = 1, Uses = Enumerable.Range(0, 3000).Select(i => new NetworkUse(i % 2 == 0 ? "a" : "b", $"p{i}", i, 1)).ToList() };
         back = NetworkLine.TryRead(NetworkLine.Write(many));
         Check("a crowded reading is folded, with nothing lost", back!.Uses.Count <= NetworkLine.MaxRows + 2 && back.Uses.Sum(u => u.Down) == many.Uses.Sum(u => u.Down) && back.Uses.Sum(u => u.Up) == 3000, $"{back.Uses.Count} rows, {NetworkLine.Write(many)!.Length / 1024} KB");
@@ -281,7 +283,7 @@ class Program
         var week = NetworkSummary.Of(days, midnight.AddDays(-6), TimeSpan.FromHours(6), 28);
         Check("a week reaches back over midnight", week.Down == 10150 && week.Bars[23] == (1000, 100) && week.Bars[24] == (9070, 7));
         string K(string f) => NetworkSummary.AppKey(f);
-        Check("an app that updated itself is still one app", K(@"C:\Users\x\Discord\app-1.0.9163\Discord.exe") == @"C:\Users\x\Discord\Discord.exe" && K(@"C:\P\WindowsApps\Spotify_1.2.3.0_x64__z\Spotify.exe") == K(@"C:\P\WindowsApps\Spotify_1.9.0.0_x64__z\Spotify.exe") && K(@"C:\P\Edge\130.0.1.2\msedge.exe") == @"C:\P\Edge\msedge.exe");
+        Check("an app that updated itself is still one app", K(@"C:\Apps\Discord\app-1.0.9163\Discord.exe") == @"C:\Apps\Discord\Discord.exe" && K(@"C:\P\WindowsApps\Spotify_1.2.3.0_x64__z\Spotify.exe") == K(@"C:\P\WindowsApps\Spotify_1.9.0.0_x64__z\Spotify.exe") && K(@"C:\P\Edge\130.0.1.2\msedge.exe") == @"C:\P\Edge\msedge.exe");
         Check("and two apps stay two", K(@"C:\Python311\python.exe") != K(@"C:\Python313\python.exe") && K(@"C:\Games\Portal 2\a.exe") == @"C:\Games\Portal 2\a.exe");
         var versions = NetworkSummary.Of(new[] { (today, new List<MinuteUse> { new(1, @"C:\D\app-1.0\d.exe", "x", 1, 0), new(2, @"C:\D\app-1.1\d.exe", "x", 2, 0) }) }, midnight, hour, 24);
         Check("shown once, with the file it is now", versions.Apps is [{ Down: 3, File: @"C:\D\app-1.1\d.exe" }]);
