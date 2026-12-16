@@ -31,18 +31,28 @@ internal static class InGameLoader
     /// <summary>
     /// Loads the overlay into the game. Returns null on success, or what went wrong.
     /// </summary>
-    public static string? Load(int pid)
+    /// <param name="refused">The game, or what protects it, kept the overlay out: it is not to be
+    /// tried again. False when the trouble is on Pulse's side.</param>
+    public static string? Load(int pid, out bool refused)
     {
+        refused = false;
         var dll = DllPath;
         if (!File.Exists(dll)) return "the in-game part is missing from Pulse's folder";
 
         IntPtr process = OpenProcess(PROCESS_CREATE_THREAD | PROCESS_QUERY_INFORMATION | PROCESS_VM_OPERATION |
                                      PROCESS_VM_WRITE | PROCESS_VM_READ, false, pid);
+        refused = true;
         if (process == IntPtr.Zero) return $"Windows would not let Pulse open it ({Marshal.GetLastWin32Error()})";
 
         IntPtr remote = IntPtr.Zero;
+        bool pathInUse = false;
         try
         {
+            // A program can tell Windows to let only signed libraries in. Trying anyway puts a
+            // Windows error message on the player's screen and leaves the load waiting behind it.
+            if (GetProcessMitigationPolicy(process, ProcessSignaturePolicy, out uint signedOnly, (UIntPtr)sizeof(uint)) && (signedOnly & 3) != 0)
+                return "it lets only signed libraries in";
+
             var bytes = Encoding.Unicode.GetBytes(dll + "\0");
             remote = VirtualAllocEx(process, IntPtr.Zero, (UIntPtr)bytes.Length, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
             if (remote == IntPtr.Zero || !WriteProcessMemory(process, remote, bytes, (UIntPtr)bytes.Length, out _))
@@ -55,15 +65,23 @@ internal static class InGameLoader
             if (thread == IntPtr.Zero) return $"could not start the load ({Marshal.GetLastWin32Error()})";
             try
             {
-                if (WaitForSingleObject(thread, 10_000) != 0) return "the game did not finish loading it in 10 seconds";
+                if (WaitForSingleObject(thread, 10_000) != 0)
+                {
+                    // The load may still go ahead, and reads the path when it does. The path stays
+                    // in the game, a few hundred bytes: taking it away from under a load that was
+                    // only slow would crash the game.
+                    pathInUse = true;
+                    return "the game did not finish loading it in 10 seconds";
+                }
                 GetExitCodeThread(thread, out uint loaded);
+                refused = loaded == 0;
                 return loaded != 0 ? null : "the game refused to load it";
             }
             finally { CloseHandle(thread); }
         }
         finally
         {
-            if (remote != IntPtr.Zero) VirtualFreeEx(process, remote, UIntPtr.Zero, MEM_RELEASE);
+            if (remote != IntPtr.Zero && !pathInUse) VirtualFreeEx(process, remote, UIntPtr.Zero, MEM_RELEASE);
             CloseHandle(process);
         }
     }
@@ -107,7 +125,9 @@ internal static class InGameLoader
                        PROCESS_VM_WRITE = 0x0020, PROCESS_VM_READ = 0x0010;
     private const uint MEM_COMMIT = 0x1000, MEM_RESERVE = 0x2000, MEM_RELEASE = 0x8000, PAGE_READWRITE = 0x04, FILE_MAP_READ = 0x0004;
 
+    private const int ProcessSignaturePolicy = 8;   // bit 0: only Microsoft's, bit 1: only the Store's
     [DllImport("kernel32.dll", SetLastError = true)] private static extern IntPtr OpenProcess(uint access, bool inherit, int pid);
+    [DllImport("kernel32.dll", SetLastError = true)] private static extern bool GetProcessMitigationPolicy(IntPtr process, int policy, out uint flags, UIntPtr size);
     [DllImport("kernel32.dll", SetLastError = true)] private static extern IntPtr VirtualAllocEx(IntPtr process, IntPtr address, UIntPtr size, uint type, uint protect);
     [DllImport("kernel32.dll", SetLastError = true)] private static extern bool VirtualFreeEx(IntPtr process, IntPtr address, UIntPtr size, uint type);
     [DllImport("kernel32.dll", SetLastError = true)] private static extern bool WriteProcessMemory(IntPtr process, IntPtr address, byte[] buffer, UIntPtr size, out UIntPtr written);

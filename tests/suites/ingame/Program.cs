@@ -42,6 +42,7 @@ class Program
         AntiCheatRules();
         NotGames();
         LooksLikeAGame();
+        ProtectedGamesAreNamed();
         WindowOverlayPlace();
         ReadingOrder();
         SettingsAreRepaired();
@@ -56,15 +57,17 @@ class Program
 
     // ── the block ────────────────────────────────────────────────────────────────
 
-    static string Header()
+    static string Header() => Source(@"InGame\src\pulse_ingame_shared.h");
+
+    static string Source(string relative)
     {
-        // The suite runs from its own folder; the header is in the repository's InGame\src.
+        // The suite runs from its own folder; the sources are above it, in the repository.
         foreach (var start in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
         {
             var dir = new DirectoryInfo(start);
             while (dir != null)
             {
-                var path = Path.Combine(dir.FullName, "InGame", "src", "pulse_ingame_shared.h");
+                var path = Path.Combine(dir.FullName, relative);
                 if (File.Exists(path)) return File.ReadAllText(path);
                 dir = dir.Parent;
             }
@@ -288,6 +291,15 @@ class Program
             Check("a known anti-cheat game by name, with nothing on disk", FindAntiCheat("VALORANT-Win64-Shipping", clean) != null);
             Check("BloodStrike, whose anti-cheat leaves no file by name", FindAntiCheat("BloodStrike", clean) != null);
             Check("Counter-Strike 2", FindAntiCheat("cs2", clean) != null);
+            // A studio's own anti-cheat, named after the game: the overlay tried to go into that one.
+            var own = Game("OwnNamed", "SL-AC.dll");
+            Check("a studio's own anti-cheat, \"SL-AC.dll\", is found", FindAntiCheat("OwnNamed-Win64-Shipping", own) != null);
+            var means = T("Pulse.Services.InGame.GameCheck").GetMethod("MeansAntiCheat", Any)!;
+            bool Means(string n) => (bool)means.Invoke(null, new object[] { n })!;
+            foreach (var n in new[] { "Game_AC_x64.sys", "game-ac64.dll", "BlackCipher64.aes", "ucldr_game_gl.exe", "EXENS.dll" })
+                Check($"{n} means anti-cheat", Means(n));
+            foreach (var n in new[] { "AC_Origins.exe", "ACShadows.exe", "steam_api64.dll", "mac.dll", "lilac.dll", "save-ac.dat", "ac", "hvac-control.dll" })
+                Check($"{n} does not", !Means(n));
             Check("ordinary libraries are not mistaken for anti-cheat",
                   FindAntiCheat("CleanGame-Win64-Shipping", clean, "d3d11.dll", "dxgi.dll", "xinput1_4.dll", "steam_api64.dll",
                                 "nvapi64.dll", "amd_ags_x64.dll", "GFSDK_Aftermath_Lib.x64.dll", "bink2w64.dll", "fmod.dll") == null);
@@ -337,7 +349,83 @@ class Program
     }
 
     // A program must look like a game before the overlay goes in: something games have and other
-    // programs do not. Anything else is left alone, without being listed anywhere.
+    // programs do not. Anything else is left alone, without being listed anywhere. A game with
+    // BattlEye does not let itself be opened, and the panel said "Waiting for a game" while it
+    // was being played. The path is asked for with the least access instead, and a game whose
+    // folder shows anti-cheat is named and never opened.
+    static void ProtectedGamesAreNamed()
+    {
+        Console.WriteLine();
+        Console.WriteLine("Games that cannot be opened:");
+        var check = T("Pulse.Services.InGame.GameCheck");
+        var own = (string)check.GetMethod("ImagePath", Any)!.Invoke(null, new object[] { Environment.ProcessId })!;
+        Check("a program's path, with the least access", string.Equals(own, Environment.ProcessPath, StringComparison.OrdinalIgnoreCase), own);
+        Check("no such program: nothing", (string)check.GetMethod("ImagePath", Any)!.Invoke(null, new object[] { 0 })! == "");
+
+        var gameInfo = T("Pulse.Services.InGame.GameInfo");
+        var verdict = T("Pulse.Services.InGame.Verdict");
+        var service = T("Pulse.Services.InGame.InGameOverlayService");
+        object Info(string name, string v) =>
+            Activator.CreateInstance(gameInfo, 1, name, "", Enum.Parse(verdict, v), "it is protected")!;
+        bool IsAGame(object info) => (bool)service.GetMethod("IsAGame", Any)!.Invoke(null, new[] { info })!;
+        Check("a protected game is spoken of", IsAGame(Info("Some Game", "NotOpenable")));
+        Check("a protected program that is not a game is not", !IsAGame(Info("", "NotOpenable")));
+        string Say(string v, bool exclusive) =>
+            (string)service.GetMethod("NotInText", Any)!.Invoke(null, new object[] { Info("Some Game", v), exclusive })!;
+        var text = Say("NotOpenable", false);
+        Check("and the panel says why", text == "Not in Some Game: it is protected, so the window overlay is shown", text);
+
+        // Exclusive full screen hides the window overlay as well, so it must not say that it is shown.
+        foreach (var v in new[] { "AntiCheat", "NotOpenable", "NoDirectX", "ThirtyTwoBit", "StoreApp" })
+            Check($"in exclusive full screen it says what to change ({v})",
+                  Say(v, true).Contains("borderless") && !Say(v, true).Contains("is shown"), Say(v, true));
+        Check("a game it can go into needs no such advice", !Say("Allowed", true).Contains("borderless"));
+        Check("asking Windows about exclusive full screen works here",
+              check.GetMethod("IsExclusiveFullScreen", Any)!.Invoke(null, null) is bool);
+
+        // A real program in a game library folder with BattlEye beside it, started and looked at.
+        var root = Path.Combine(Path.GetTempPath(), "pulse-protected-" + Guid.NewGuid().ToString("N")[..8]);
+        var dir = Path.Combine(root, "steamapps", "common", "Some Game");
+        Directory.CreateDirectory(Path.Combine(dir, "BattlEye"));
+        var exe = Path.Combine(dir, "SomeGame.exe");
+        File.Copy(Path.Combine(Environment.SystemDirectory, "PING.EXE"), exe);
+        using var game = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, "-n 30 127.0.0.1")
+                         { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true })!;
+        try
+        {
+            var found = check.GetMethods(Any).Single(m => m.Name == "Check" && m.GetParameters().Length == 2)
+                             .Invoke(null, new object[] { game.Id, Array.Empty<string>() })!;
+            var v = gameInfo.GetProperty("Verdict")!.GetValue(found)!.ToString();
+            Check("anti-cheat in its folder is enough, before any graphics", v == "AntiCheat", $"{v}: {gameInfo.GetProperty("Detail")!.GetValue(found)}");
+        }
+        finally
+        {
+            game.Kill(); game.WaitForExit();
+            Directory.Delete(root, true);
+        }
+
+        // A game that refuses the overlay, or closes as it goes in, is left alone from then on.
+        var svc = Source("Services/InGame/InGameOverlayService.cs");
+        Check("a refusal turns the overlay off for that game",
+              svc.Contains("if (refused && IsRunning(pid) && _entered.Remove(pid))") && svc.Contains("InGameLoader.Load(pid, out refused)"));
+        Check("and so does closing just after it went in",
+              svc.Contains("_entered[pid] = (latest, DateTime.UtcNow);") && svc.Contains("WatchEnteredGames(app);"));
+        var loader = Source("Services/InGame/InGameLoader.cs");
+        Check("a slow load keeps its path: freeing it could crash the game",
+              loader.Contains("pathInUse = true;") && loader.Contains("remote != IntPtr.Zero && !pathInUse"));
+        Check("a game that lets only signed libraries in is not tried",
+              loader.IndexOf("it lets only signed libraries in", StringComparison.Ordinal) is > 0 and var asked
+              && asked < loader.IndexOf("CreateRemoteThread(process", StringComparison.Ordinal));
+        Check("trouble on Pulse's side does not",
+              Source("Services/InGame/InGameLoader.cs").IndexOf("the in-game part is missing", StringComparison.Ordinal)
+              < Source("Services/InGame/InGameLoader.cs").IndexOf("refused = true;", StringComparison.Ordinal));
+
+        var source = Source("Services/InGame/GameCheck.cs");
+        int outside = source.IndexOf("new GameInfo(pid, name, path, Verdict.AntiCheat, outside)", StringComparison.Ordinal);
+        int opened = source.IndexOf("var modules = LoadedModuleNames(process);", StringComparison.Ordinal);
+        Check("the folder is judged before the program is opened", outside > 0 && outside < opened && !source.Contains("MainModule"));
+    }
+
     static void LooksLikeAGame()
     {
         var method = T("Pulse.Services.InGame.GameCheck").GetMethod("GameSignal", Any)!;

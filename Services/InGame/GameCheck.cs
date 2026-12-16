@@ -37,8 +37,12 @@ internal readonly record struct GameInfo(int Pid, string Name, string Path, Verd
 /// not-a-game list stays as a backstop for programs known to look like games.
 /// </remarks>
 /// <remarks>
-/// Looking is all this does: the program's path, the names of the libraries it has loaded, and
-/// the files in its folder. Nothing here reads or changes the program's memory.
+/// Looking is all this does: the program's path, the files in its folder, and the names of the
+/// libraries it has loaded. Nothing here changes the program.
+///
+/// The path and the folder come first, because they need nothing from the program itself. The
+/// libraries are listed by opening the program for reading, which anti-cheat watches for, so a
+/// game whose folder already shows anti-cheat is never opened at all.
 /// </remarks>
 internal static class GameCheck
 {
@@ -100,7 +104,22 @@ internal static class GameCheck
         "ace-base", "ace-core", "sguard", "gameguard", "npgg", "xigncode", "x3.xem", "mhyprot", "faceit", "vanguard",
         "punkbuster", "pbcl", "pbsv", "eaanticheat", "javelin", "ricochet", "nprotect", "hackshield", "neac", "tenprotect", "tp3helper",
         "denuvo-anticheat", "equ8", "wellbia",
+        "blackcipher", "blackcall",               // Nexon Game Security
+        "uncheater", "ucldr", "zksvc", "zakynthos", "crackproof", "exens",
     };
+
+    /// <summary>
+    /// Whether a file, folder or library name means anti-cheat: one of the marks, or a program
+    /// file named "...-AC", as studios call their own ("SL-AC.dll" in SCP: Secret Laboratory,
+    /// which the marks alone missed, so the overlay tried to go into that game). Only as the last
+    /// part of the name, and only for program files, so a game's initials do not count.
+    /// </summary>
+    internal static bool MeansAntiCheat(string name) =>
+        AntiCheatMarks.Any(mark => name.Contains(mark, StringComparison.OrdinalIgnoreCase)) || OwnAntiCheat.IsMatch(name);
+
+    private static readonly System.Text.RegularExpressions.Regex OwnAntiCheat =
+        new(@"[-_]ac([-_]?(x?64|x?86|32))?\.(dll|exe|sys)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase
+            | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     /// <summary>
     /// The verdict for the program with this process id.
@@ -117,7 +136,8 @@ internal static class GameCheck
         try
         {
             process = Process.GetProcessById(pid);
-            path = process.MainModule?.FileName ?? "";
+            path = ImagePath(pid);
+            if (path.Length == 0) return new GameInfo(pid, "", "", Verdict.NotOpenable, "Windows does not let Pulse look at it");
             name = DisplayName(path, process.ProcessName);
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
@@ -137,11 +157,24 @@ internal static class GameCheck
             if (IsElectronApp(path))
                 return new GameInfo(pid, name, path, Verdict.NotAGame, "not a game");
 
+            // What can be told without opening it. Only for what looks like a game from outside:
+            // a tool beside a downloaded anti-cheat installer is not a game with anti-cheat.
+            bool gameFromOutside = GameSignal(process.ProcessName, path, new HashSet<string>(), CoversItsScreen(window)) != null;
+            if (gameFromOutside && FindAntiCheat(process.ProcessName, path, new HashSet<string>()) is { } outside)
+                return new GameInfo(pid, name, path, Verdict.AntiCheat, outside);
+
             // A program that does not draw with DirectX 11 or 12 is not judged any further: an
             // archiver or a chat app is not a game, and calling it one with anti-cheat only
             // confuses. One that draws with Vulkan is a game the overlay cannot go into yet, and
             // is said so.
             var modules = LoadedModuleNames(process);
+
+            // Every running program has libraries, so none means it does not let itself be looked
+            // at. A game that does that is named, so the panel does not go on waiting for a game
+            // while one is being played; anything else is left unnamed.
+            if (modules.Count == 0)
+                return new GameInfo(pid, gameFromOutside ? name : "", path, Verdict.NotOpenable, "it is protected");
+
             bool dxgi = modules.Contains("dxgi.dll"), d3d = modules.Contains("d3d11.dll") || modules.Contains("d3d12.dll");
             if (!dxgi || !d3d)
                 return modules.Contains("vulkan-1.dll")
@@ -251,6 +284,18 @@ internal static class GameCheck
         return r.Left <= m.Left && r.Top <= m.Top && r.Right >= m.Right && r.Bottom >= m.Bottom;
     }
 
+    /// <summary>
+    /// Whether the program in front has the screen to itself (Direct3D exclusive full screen).
+    /// Windows then shows the game's picture directly and no other window can be seen, even one
+    /// in front of it. Measured with a game that asks for it: the overlay was above the game in
+    /// the window order and not on the screen, and back as soon as the game ran borderless.
+    /// </summary>
+    internal static bool IsExclusiveFullScreen() =>
+        SHQueryUserNotificationState(out int state) == 0 && state == QUNS_RUNNING_D3D_FULL_SCREEN;
+
+    private const int QUNS_RUNNING_D3D_FULL_SCREEN = 3;
+    [DllImport("shell32.dll")] private static extern int SHQueryUserNotificationState(out int state);
+
     private const int GWL_STYLE = -16;
     private const uint WS_CAPTION = 0x00C00000, MONITOR_DEFAULTTONEAREST = 2;
 
@@ -271,9 +316,7 @@ internal static class GameCheck
         if (AntiCheatGames.Contains(processName)) return "it uses anti-cheat";
 
         foreach (var module in modules)
-            foreach (var mark in AntiCheatMarks)
-                if (module.Contains(mark, StringComparison.OrdinalIgnoreCase))
-                    return $"anti-cheat is loaded in it ({module})";
+            if (MeansAntiCheat(module)) return $"anti-cheat is loaded in it ({module})";
 
         // The game's folder, and up to three above it: engines put the executable in
         // Binaries\Win64 while the anti-cheat sits at the game's root. Never into a folder shared
@@ -332,8 +375,7 @@ internal static class GameCheck
             foreach (var entry in Directory.EnumerateFileSystemEntries(dir))
             {
                 var entryName = System.IO.Path.GetFileName(entry);
-                foreach (var mark in AntiCheatMarks)
-                    if (entryName.Contains(mark, StringComparison.OrdinalIgnoreCase)) return entryName;
+                if (MeansAntiCheat(entryName)) return entryName;
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }  // a folder that cannot be listed has nothing to find in it
@@ -358,6 +400,30 @@ internal static class GameCheck
         catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }  // protected or gone: an empty list, and the checks after this decide
         return names;
     }
+
+    /// <summary>
+    /// Where a program's executable is, or "" when Windows will not say. Asked for with the least
+    /// access Windows has, which protected games allow and which cannot read their memory.
+    /// </summary>
+    internal static string ImagePath(int pid)
+    {
+        IntPtr process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid);
+        if (process == IntPtr.Zero) return "";
+        try
+        {
+            var path = new char[32768];
+            uint length = (uint)path.Length;
+            return QueryFullProcessImageNameW(process, 0, path, ref length) ? new string(path, 0, (int)length) : "";
+        }
+        finally { CloseHandle(process); }
+    }
+
+    private const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
+
+    [DllImport("kernel32.dll", SetLastError = true)] private static extern IntPtr OpenProcess(uint access, bool inherit, int pid);
+    [DllImport("kernel32.dll", SetLastError = true)] private static extern bool CloseHandle(IntPtr handle);
+    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern bool QueryFullProcessImageNameW(IntPtr process, uint flags, [Out] char[] path, ref uint length);
 
     private static bool Is64Bit(Process process)
     {
