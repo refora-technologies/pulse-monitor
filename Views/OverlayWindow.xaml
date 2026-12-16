@@ -80,6 +80,7 @@
          the panel on screen. Every position described that invisible box, and dragging
          into a corner left a 6px gap that could not be closed. -->
     <Border x:Name="DragBorder" Padding="0" TextElement.FontFamily="{StaticResource Jakarta}">
+        <views:WholePixels x:Name="Whole">
         <Grid>
         <!-- Scaled content lives in its own Grid so the resize grip below (a sibling,
              outside this transform) stays a constant, easily-grabbable size regardless
@@ -339,9 +340,11 @@
                                     <views:PowerGlyph Power="{Binding Power}" Level="{Binding Value}" LevelBrush="{Binding ValueBrush}"
                                                       Height="10" Margin="0,0,6,0" VerticalAlignment="Center"
                                                       Visibility="{Binding ShowsPower, Converter={StaticResource BoolToVis}}"/>
-                                    <TextBlock Text="{Binding DisplayValue}" FontSize="12" FontWeight="Bold"
-                                               Foreground="{Binding ValueBrush}" VerticalAlignment="Center"
-                                               Visibility="{Binding ShowsCoreBars, Converter={StaticResource InverseBoolToVis}}"/>
+                                    <!-- Each number keeps its place on the line, beside its unit. -->
+                                    <views:SteadyWidth Visibility="{Binding ShowsCoreBars, Converter={StaticResource InverseBoolToVis}}">
+                                        <TextBlock Text="{Binding DisplayValue}" FontSize="12" FontWeight="Bold"
+                                                   Foreground="{Binding ValueBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </views:SteadyWidth>
                                     <views:CoreBars Loads="{Binding CoreLoads}" BarWidth="3" Height="12" VerticalAlignment="Center"
                                                     Visibility="{Binding ShowsCoreBars, Converter={StaticResource BoolToVis}}"/>
                                     <TextBlock Text="{Binding DisplayUnit}" FontSize="10" Foreground="#8E8AB0" FontWeight="Medium"
@@ -380,5 +383,6 @@
             </Thumb.Template>
         </Thumb>
         </Grid>
+        </views:WholePixels>
     </Border>
 </Window>

@@ -165,6 +165,8 @@ public partial class OverlayWindow : Window
         SizeChanged += OnOverlaySizeChanged;
         SettingsService.Instance.SettingsChanged += OnSettingsChanged;
         _vm.PropertyChanged += OnViewModelPropertyChanged;
+        _vm.ActiveTiles.CollectionChanged += OnTilesChanged;
+        Lang.Changed += SizeAfresh;
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
     }
 
@@ -865,6 +867,7 @@ public partial class OverlayWindow : Window
                   : CompactPanel.Visibility == Visibility.Visible ? CompactPanel : NormalPanel;
         var before = shown.FlareRoom;
         NormalPanel.Flush = CompactPanel.Flush = BarPanel.Flush = flush;
+        Whole.LetGo();
         UpdateLayout();
         var after = shown.FlareRoom;
         if (hwnd == IntPtr.Zero || !GetWindowRect(hwnd, out var b)) return true;
@@ -1021,6 +1024,27 @@ public partial class OverlayWindow : Window
         NormalPanel.Visibility  = compact ? Visibility.Collapsed : Visibility.Visible;
         CompactPanel.Visibility = compact && !bar ? Visibility.Visible : Visibility.Collapsed;
         BarPanel.Visibility     = bar ? Visibility.Visible : Visibility.Collapsed;
+        SizeAfresh();
+    }
+
+    private void OnTilesChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) => SizeAfresh();
+
+    /// What the overlay shows, or how, has changed, so the width it held for the numbers of
+    /// before means nothing now.
+    private void SizeAfresh()
+    {
+        Whole.LetGo();
+        LetGoInside(BarPanel);
+
+        static void LetGoInside(DependencyObject parent)
+        {
+            for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                var child = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
+                (child as SteadyWidth)?.LetGo();
+                LetGoInside(child);
+            }
+        }
     }
 
     /// The straight line did not fit on its screen last time it was placed.
@@ -1037,6 +1061,8 @@ public partial class OverlayWindow : Window
             }
             if (e.PropertyName == nameof(OverlayViewModel.IsDragEnabled))
                 ApplyDragState();
+            if (e.PropertyName == nameof(OverlayViewModel.OverlayScale))
+                SizeAfresh();
         });
     }
 
@@ -1106,6 +1132,7 @@ public partial class OverlayWindow : Window
         // panel meets the edge take a little room.
         var (ax, ay) = Services.InGame.InGameOverlayService.WindowOverlayAnchor(settings);
         var flush = Flush(ax, ay);
+        if (NormalPanel.Flush != flush) Whole.LetGo();   // the curves take their room on other sides
         NormalPanel.Flush = CompactPanel.Flush = BarPanel.Flush = flush;
 
         // Force layout first: SizeToContent is frozen while hidden, and a stale size would
@@ -1464,6 +1491,7 @@ public partial class OverlayWindow : Window
 
     private void OnSettingsChanged(object? sender, EventArgs e)
     {
+        Dispatcher.Invoke(SizeAfresh);   // units and maximums change how wide a value is
         Dispatcher.Invoke(() =>
         {
             // Opacity is deliberately not assigned here. The window binds it to the view
@@ -1519,6 +1547,8 @@ public partial class OverlayWindow : Window
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
 
         SettingsService.Instance.SettingsChanged -= OnSettingsChanged;
+        _vm.ActiveTiles.CollectionChanged -= OnTilesChanged;
+        Lang.Changed -= SizeAfresh;
         _vm.PropertyChanged -= OnViewModelPropertyChanged;
     }
 }

@@ -50,6 +50,7 @@ class Program
         BatteryIsWhatWindowsSays();
         CoresAreNotThreads();
         OverlayIsPulledOntoNearEdges();
+        OverlayFillsWholePixelsAndHoldsStill();
         EveryTileExplainsItself();
 
         Console.WriteLine($"\n{_pass} passed, {_fail} failed");
@@ -1006,6 +1007,42 @@ class Program
     // They also stopped naming other tools. A tooltip that says "the same as Afterburner"
     // invites the reader to go and check, and it cannot stay true: those tools change, and we
     // do not control what they measure. Describing what Pulse does needs no such maintenance.
+    // -- no line of background between the overlay and the screen's edge ------------------
+    //
+    // The window is a whole number of pixels, the panel was drawn a fraction narrower, and the
+    // rest showed as a line at the edge, coming and going as the numbers changed width.
+    static void OverlayFillsWholePixelsAndHoldsStill()
+    {
+        Console.WriteLine();
+        Console.WriteLine("The overlay fills whole pixels and holds still:");
+        var round = _asm.GetType("Pulse.Views.WholePixels")!.GetMethod("RoundUp", BindingFlags.NonPublic | BindingFlags.Static)!;
+        double Up(double size, double scale) => (double)round.Invoke(null, new object[] { size, scale })!;
+        Check("801.26 wide becomes 802", Up(801.26, 1.0) == 802, $"{Up(801.26, 1.0)}");
+        Check("a whole number stays as it is, a hair over it too", Up(802, 1.0) == 802 && Up(802.0000001, 1.0) == 802);
+        Check("at 125 % scaling it is whole in screen pixels", Math.Abs(Up(100.3, 1.25) * 1.25 - 126) < 1e-9, $"{Up(100.3, 1.25) * 1.25}");
+        Check("and at 150 %", Math.Abs(Up(100.3, 1.5) * 1.5 - 151) < 1e-9);
+
+        object held = null;
+        var steady = new System.Threading.Thread(() => held = Activator.CreateInstance(_asm.GetType("Pulse.Views.SteadyWidth")!));
+        steady.SetApartmentState(System.Threading.ApartmentState.STA);
+        steady.Start(); steady.Join();
+        var hold = held.GetType().GetMethod("Hold", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        var start = new DateTime(2026, 1, 1);
+        double At(double width, double seconds) => (double)hold.Invoke(held, new object[] { width, start.AddSeconds(seconds) })!;
+        Check("more room is taken at once", At(100, 0) == 100 && At(120, 1) == 120);
+        Check("and kept while the numbers go up and down", At(100, 2) == 120 && At(110, 20) == 120 && At(90, 30) == 120);
+        Check("until it has not been needed for half a minute, and then down to what was", At(95, 31) == 110, "110 was the widest since");
+        Check("needing it again starts the half minute over", At(110, 40) == 110 && At(90, 69) == 110 && At(90, 70) == 90);
+
+        var xaml = FindSource("Views/OverlayWindow.xaml") ?? "";
+        Check("the whole overlay is inside it", xaml.Contains("<views:WholePixels x:Name=\"Whole\">"));
+        var code = FindSource("Views/OverlayWindow.xaml.cs") ?? "";
+        Check("other tiles, another look, size or language start it afresh",
+              code.Contains("ActiveTiles.CollectionChanged += OnTilesChanged;") && code.Contains("Lang.Changed += SizeAfresh;")
+              && code.Contains("nameof(OverlayViewModel.OverlayScale))\n                SizeAfresh();".Replace("\n", Environment.NewLine))
+              || code.Replace("\r\n", "\n").Contains("nameof(OverlayViewModel.OverlayScale))\n                SizeAfresh();"));
+    }
+
     static void EveryTileExplainsItself()
     {
         Console.WriteLine();
