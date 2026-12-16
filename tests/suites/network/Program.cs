@@ -37,7 +37,7 @@ class Program
     static int Main()
     {
         Console.WriteLine("Network use\n");
-        Events(); Addresses(); Tally(); Names(); Line(); History(); Damage(); Tidy(); Cost();
+        Events(); Addresses(); Tally(); Names(); Line(); History(); Damage(); Tidy(); Summary(); Texts(); Cost();
         Console.WriteLine($"\n{_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
     }
@@ -254,6 +254,49 @@ class Program
             Check("a shorter time takes effect", h.Days().SequenceEqual(new[] { today }));
         }
         finally { if (Directory.Exists(folder)) Directory.Delete(folder, true); }
+    }
+
+    static void Summary()
+    {
+        Console.WriteLine("\nWhat the page shows:");
+        var today = new DateOnly(2026, 12, 16); var yesterday = today.AddDays(-1);
+        var days = new[]
+        {
+            (yesterday, new List<MinuteUse> { new(23 * 60 + 59, "a", "x.com", 1000, 100) }),
+            (today, new List<MinuteUse> { new(0, "a", "x.com", 10, 1), new(59, "A", "y.com", 20, 2), new(60, "b", "x.com", 40, 4), new(61, "b", "", 9000, 0), new(1439, "c", "z.com", 80, 8) }),
+        };
+        var midnight = today.ToDateTime(TimeOnly.MinValue); var hour = TimeSpan.FromHours(1);
+        var s = NetworkSummary.Of(days, midnight, hour, 24);
+        Check("only the time asked for is counted", s.Down == 9150 && s.Up == 15);
+        Check("each amount is in its own bar, first and last minute too", s.Bars.Count == 24 && s.Bars[0] == (30, 3) && s.Bars[1] == (9040, 4) && s.Bars[23] == (80, 8) && s.Bars.Sum(b => b.Down) == s.Down);
+        Check("apps largest first, one app however its path is written", s.Apps.Select(a => a.Name.ToLower()).SequenceEqual(new[] { "b", "c", "a" }) && s.Apps[2].Down == 30);
+        Check("everywhere else goes last, however large", s.Places[^1].Name == "" && s.Places[^1].Down == 9000 && s.Places[0].Name == "z.com");
+
+        var one = NetworkSummary.Of(days, midnight, hour, 24, app: "B");
+        Check("one app: its places, its amounts, and still every app to choose from", one.Down == 9040 && one.Places.Count == 2 && one.Apps.Count == 3);
+        one = NetworkSummary.Of(days, midnight, hour, 24, place: "x.com");
+        Check("one place: the apps that used it, and still every place", one.Down == 50 && one.Apps.Count == 2 && one.Places.Count == 4);
+        one = NetworkSummary.Of(days, midnight, hour, 24, app: "a", place: "x.com");
+        Check("both: only where they meet", one.Down == 10 && one.Apps.Single(a => a.Name == "a").Down == 10 && one.Places.Single(p => p.Name == "x.com").Down == 10);
+        var week = NetworkSummary.Of(days, midnight.AddDays(-6), TimeSpan.FromHours(6), 28);
+        Check("a week reaches back over midnight", week.Down == 10150 && week.Bars[23] == (1000, 100) && week.Bars[24] == (9070, 7));
+        string K(string f) => NetworkSummary.AppKey(f);
+        Check("an app that updated itself is still one app", K(@"C:\Users\x\Discord\app-1.0.9163\Discord.exe") == @"C:\Users\x\Discord\Discord.exe" && K(@"C:\P\WindowsApps\Spotify_1.2.3.0_x64__z\Spotify.exe") == K(@"C:\P\WindowsApps\Spotify_1.9.0.0_x64__z\Spotify.exe") && K(@"C:\P\Edge\130.0.1.2\msedge.exe") == @"C:\P\Edge\msedge.exe");
+        Check("and two apps stay two", K(@"C:\Python311\python.exe") != K(@"C:\Python313\python.exe") && K(@"C:\Games\Portal 2\a.exe") == @"C:\Games\Portal 2\a.exe");
+        var versions = NetworkSummary.Of(new[] { (today, new List<MinuteUse> { new(1, @"C:\D\app-1.0\d.exe", "x", 1, 0), new(2, @"C:\D\app-1.1\d.exe", "x", 2, 0) }) }, midnight, hour, 24);
+        Check("shown once, with the file it is now", versions.Apps is [{ Down: 3, File: @"C:\D\app-1.1\d.exe" }]);
+        Check("nothing recorded is zeros, not a failure", NetworkSummary.Of(Array.Empty<(DateOnly, List<MinuteUse>)>(), midnight, hour, 24) is { Down: 0, Apps.Count: 0, Bars.Count: 24 });
+    }
+
+    static void Texts()
+    {
+        Console.WriteLine("\nNumbers as text:");
+        System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
+        string A(long n) => NetworkText.Amount(n);
+        Check("amounts", A(0) == "0 KB" && A(5) == "1 KB" && A(1536) == "1.50 KB" && A(15 << 20) == "15.0 MB" && A(500 << 20) == "500 MB" && A(5L << 30) == "5.00 GB" && A(3L << 40) == "3.00 TB", A(1536));
+        Check("never a thousand of one unit", A(1023L << 10) == "1.00 MB" && A(1023L << 20) == "1.00 GB", A(1023L << 10));
+        Check("speeds in bytes", NetworkText.Speed(0, false) == "0.00 KB/s" && NetworkText.Speed(1.5 * 1048576, false) == "1.50 MB/s" && NetworkText.Speed(200 * 1024, false) == "200 KB/s");
+        Check("and in bits, as internet plans count them", NetworkText.Speed(12_500_000, true) == "100 Mbps" && NetworkText.Speed(1000, true) == "8.00 Kbps");
     }
 
     static void Cost()
