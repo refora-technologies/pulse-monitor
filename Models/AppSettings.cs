@@ -143,6 +143,13 @@ public partial class AppSettings
     /// </remarks>
     public bool NetworkUnitBits { get; set; } = false;
 
+    /// Count what each program sends and receives, and where, for the Network page. Kept on this
+    /// PC only (Services/NetworkUseService.cs). Off stops the counting, not only the showing.
+    public bool CountNetworkUse { get; set; } = true;
+
+    /// How many days of it are kept.
+    public int NetworkKeepDays { get; set; } = 90;
+
     /// LibreHardwareMonitor identifier of the GPU to monitor. Empty means auto-detect.
     public string SelectedGpuId { get; set; } = "";
 

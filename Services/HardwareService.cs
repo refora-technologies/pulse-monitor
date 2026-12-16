@@ -2,6 +2,7 @@
 using System.Globalization;
 using System.Text;
 using System.Windows.Threading;
+using Pulse.Models.Network;
 
 namespace Pulse.Services;
 
@@ -225,6 +226,19 @@ public class HardwareService : IDisposable
                 Send(SensorCommand.SensorTree(false));
             }
         }
+    }
+
+    /// What was sent and received since the last reading. Raised on the thread reading from the
+    /// sensor host, not the interface's: most of the time only the history is listening.
+    public event Action<NetworkReading>? NetworkUsed;
+
+    private volatile bool _countNetwork;
+
+    /// Has the host count network use, or stop. Passed on to every host started later too.
+    public void CountNetwork(bool on)
+    {
+        _countNetwork = on;
+        Send(SensorCommand.CountNetwork(on));
     }
 
     /// Raised when the GPU being read changes, or why: Automatic going to the built-in
@@ -616,6 +630,7 @@ public class HardwareService : IDisposable
             info.ArgumentList.Add(SensorHost.Argument);
             info.ArgumentList.Add($"--subsystems={subsystems}");
             info.ArgumentList.Add($"--gpu={gpu}");
+            info.ArgumentList.Add($"--network={(_countNetwork ? "on" : "off")}");
             info.ArgumentList.Add($"--interval={PollingIntervalSeconds.ToString(CultureInfo.InvariantCulture)}");
 
             try
@@ -727,6 +742,12 @@ public class HardwareService : IDisposable
                 if (SensorTreeLine.TryRead(line) is { } tree)
                 {
                     Raise(() => TreeUpdated?.Invoke(this, tree));
+                    continue;
+                }
+
+                if (NetworkLine.TryRead(line) is { } used)
+                {
+                    NetworkUsed?.Invoke(used);
                     continue;
                 }
 

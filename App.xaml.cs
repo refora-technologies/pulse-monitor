@@ -151,6 +151,7 @@ public partial class App : WinApplication
         _ = HardwareService.Instance;
         _ = OverlayViewModel.Instance;
         _ = SettingsViewModel.Instance;
+        NetworkUseService.Instance.Start();
 
         // After the view models, because a shortcut arriving before they exist would build one
         // from the message pump. Registered here rather than lazily so a combination claimed by
@@ -712,6 +713,7 @@ public partial class App : WinApplication
         // it failing, and the panel already reports a save that cannot be written.
         try { ViewModels.SettingsViewModel.Instance.FlushPendingSave(); } catch { }
         _trayIcon?.Dispose();
+        NetworkUseService.Instance.Dispose();
         HardwareService.Instance.Dispose();
         FpsService.Instance.Dispose();
         Services.InGame.InGameOverlayService.Instance.Dispose();
@@ -799,6 +801,7 @@ public partial class App : WinApplication
     {
         if (!_initialized) return;
         HardwareService.Instance.NoteWindowsEnding();
+        NetworkUseService.Instance.Flush();
         LogService.NoteWindowsEnding(e.Reason == Microsoft.Win32.SessionEndReasons.Logoff
             ? "signing out" : "shutting down or restarting");
 
@@ -822,6 +825,7 @@ public partial class App : WinApplication
         // --stop_existing_session, silently killing the running instance's frame capture.
         if (_initialized)
         {
+            try { NetworkUseService.Instance.Dispose(); } catch { }
             try { HardwareService.Instance.Dispose(); } catch { }
             try { FpsService.Instance.Dispose(); } catch { }
             try { HotkeyService.Instance.Dispose(); } catch { }

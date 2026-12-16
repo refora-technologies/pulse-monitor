@@ -224,6 +224,9 @@ public static class SensorCommand
     public const string Tree          = "tree";
     public const long   TreeLapseMs   = 10_000;
 
+    /// "on" to count what each program sends and receives, "off" to stop (NetworkWatcher).
+    public const string Network       = "network";
+
     /// <summary>
     /// The start of the host's answer to <see cref="Describe"/>: this, a space, and the report
     /// as one JSON string.
@@ -276,6 +279,9 @@ public static class SensorCommand
 
     public static string SensorTree(bool on) =>
         Line(new { cmd = Tree, flags = on ? "on" : "off" });
+
+    public static string CountNetwork(bool on) =>
+        Line(new { cmd = Network, flags = on ? "on" : "off" });
 
     public static string RescanHardware() =>
         Line(new { cmd = Rescan });

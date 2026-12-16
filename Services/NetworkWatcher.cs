@@ -48,6 +48,9 @@ public sealed unsafe class NetworkWatcher : IDisposable
 
     public bool IsRunning { get; private set; }
 
+    /// Events Windows had to drop so far, so their traffic was not counted. Zero is normal.
+    internal uint EventsLost { get { Control(_session, null, 0, out uint lost); return lost; } }
+
     /// Starts watching. False, with the reason logged, when Windows does not allow it.
     public bool Start()
     {
@@ -111,7 +114,11 @@ public sealed unsafe class NetworkWatcher : IDisposable
     {
         _stopping = true;
         NetworkChange.NetworkAddressChanged -= OnAddressesChanged;
-        if (_session != 0) Control(_session, null, StopSession);
+        if (_session != 0)
+        {
+            Control(_session, null, StopSession, out uint lost);
+            if (lost > 0) _log("warn", $"{lost} network events were not read in time; that traffic was not counted.");
+        }
         _session = 0;
         if (_trace != InvalidTrace) CloseTrace(_trace);
         _trace = InvalidTrace;
@@ -237,7 +244,10 @@ public sealed unsafe class NetworkWatcher : IDisposable
         return error;
     }
 
-    internal static uint Control(ulong session, string? name, uint code)
+    internal static uint Control(ulong session, string? name, uint code) => Control(session, name, code, out _);
+
+    /// Also how many events Windows dropped because nobody read them in time.
+    private static uint Control(ulong session, string? name, uint code, out uint lost)
     {
         const int Room = 1024;
         byte* memory = stackalloc byte[sizeof(TraceProperties) + Room * 2];
@@ -246,7 +256,10 @@ public sealed unsafe class NetworkWatcher : IDisposable
         p->Size             = (uint)(sizeof(TraceProperties) + Room * 2);
         p->LoggerNameOffset = (uint)sizeof(TraceProperties);
         p->FileNameOffset   = (uint)(sizeof(TraceProperties) + Room);
-        fixed (char* n = name) return ControlTraceW(session, n, p, code);
+        uint error;
+        fixed (char* n = name) error = ControlTraceW(session, n, p, code);
+        lost = error == 0 ? p->EventsLost + p->RealTimeBuffersLost : 0;
+        return error;
     }
 
     /// Turns a provider on for these events only, so the rest are never made.

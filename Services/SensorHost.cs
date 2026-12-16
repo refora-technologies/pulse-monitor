@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Text;
+using Pulse.Models.Network;
 
 namespace Pulse.Services;
 
@@ -113,6 +114,10 @@ public static class SensorHost
         string? newGpu = null;
         bool gpuPending = false, rescanPending = false, describePending = false;
 
+        // What each program sends and receives, when Pulse asks for it.
+        bool? newNetwork = ReadOption(args, "--network=") == "on";
+        using var network = new NetworkWatcher(Log);
+
         // The Sensors page: on while Pulse keeps asking, off after TreeLapseMs without a word.
         bool treeOn = false;
         long treeAskedAt = 0;
@@ -170,6 +175,10 @@ public static class SensorHost
                                 if (treeOn && !wasOn) nudge.Set();   // the page wants something to show now
                                 break;
 
+                            case SensorCommand.Network:
+                                newNetwork = command.Value.Text == "on";
+                                break;
+
                             case SensorCommand.Quit:
                                 stop.Set();
                                 return;
@@ -215,6 +224,7 @@ public static class SensorHost
         {
             var pollStarted = Environment.TickCount64;
             bool rescan = false;
+            bool? countNetwork;
 
             if (!reader.IsReady && pollStarted - lastOpenRetry >= OpenRetryMs)
             {
@@ -240,7 +250,11 @@ public static class SensorHost
                 if (want != opened) { opened = want; reader.SetSubsystems(opened); }
                 if (gpuPending)                      { reader.SetSelectedGpu(newGpu); gpuPending = false; }
                 if (rescanPending)                   { rescan = true; rescanPending = false; }
+                countNetwork = newNetwork; newNetwork = null;
             }
+
+            if (countNetwork == true) network.Start();
+            else if (countNetwork == false) network.Stop();
 
             // Every few seconds rather than every poll: asking DXGI is cheap but not free, and
             // a card being switched off is not something anyone does twice a second.
@@ -289,14 +303,17 @@ public static class SensorHost
                 catch (Exception ex) { Log("warn", $"The sensor tree could not be built: {ex.GetType().Name}"); }
             }
 
+            var networkLine = network.IsRunning ? NetworkLine.Write(network.Take()) : null;
+
             var line = SensorProtocol.Serialize(snapshot);
-            if (line != null || report != null || treeLine != null)
+            if (line != null || report != null || treeLine != null || networkLine != null)
             {
                 try
                 {
                     if (line != null)     stdout.Write(line);
                     if (report != null)   stdout.Write(report);
                     if (treeLine != null) stdout.Write(treeLine);
+                    if (networkLine != null) stdout.Write(networkLine);
                     stdout.Flush();
                 }
                 catch (Exception ex)

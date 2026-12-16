@@ -1,0 +1,84 @@
+using System.IO;
+using Pulse.Models.Network;
+
+namespace Pulse.Services;
+
+/// <summary>
+/// What this PC used the network for: asks the sensor host to count it, keeps the history, and
+/// hands the latest to the Network page.
+/// </summary>
+/// <remarks>
+/// The history names programs and sites, so it stays in one folder on this PC, is never sent
+/// anywhere, and is never written to Pulse's log or its diagnostics file. Turning it off stops the
+/// counting itself, not only the showing.
+/// </remarks>
+public sealed class NetworkUseService : IDisposable
+{
+    private static readonly Lazy<NetworkUseService> LazyInstance = new(() => new NetworkUseService());
+    public static NetworkUseService Instance => LazyInstance.Value;
+
+    private readonly object _gate = new();
+    private bool _on, _started;
+    private DateOnly _tidied;
+
+    public NetworkHistory History { get; } = new(Path.Combine(DataFolder.Root, "network"));
+
+    /// The last traffic received, and when. Null until the first, and again once turned off.
+    public NetworkReading? Latest { get; private set; }
+
+    /// Raised on the thread that reads from the sensor host, once per reading.
+    public event Action<NetworkReading>? Updated;
+
+    public void Start()
+    {
+        lock (_gate)
+        {
+            if (_started) return;
+            _started = true;
+        }
+        HardwareService.Instance.NetworkUsed += OnUsed;
+        SettingsService.Instance.SettingsChanged += OnSettings;
+        Apply();
+    }
+
+    private void OnSettings(object? sender, EventArgs e) => Apply();
+
+    private void Apply()
+    {
+        var settings = SettingsService.Instance.Settings;
+        lock (_gate)
+        {
+            if (History.KeepDays != settings.NetworkKeepDays) { History.KeepDays = settings.NetworkKeepDays; _tidied = default; }
+            if (_on == settings.CountNetworkUse) return;
+            _on = settings.CountNetworkUse;
+            if (!_on) { History.Flush(); Latest = null; }
+        }
+        HardwareService.Instance.CountNetwork(settings.CountNetworkUse);
+    }
+
+    private void OnUsed(NetworkReading reading)
+    {
+        lock (_gate)
+        {
+            if (!_on) return;       // one already on its way when it was turned off
+            var now = DateTime.Now;
+            History.Add(reading, now);
+            Latest = reading;
+
+            var today = DateOnly.FromDateTime(now);
+            if (_tidied != today) { _tidied = today; History.Tidy(today); }
+        }
+        Updated?.Invoke(reading);
+    }
+
+    /// Writes the last minute. Windows ending the session does not wait for an orderly close.
+    public void Flush() => History.Flush();
+
+    public void Dispose()
+    {
+        if (!_started) return;
+        HardwareService.Instance.NetworkUsed -= OnUsed;
+        SettingsService.Instance.SettingsChanged -= OnSettings;
+        History.Flush();
+    }
+}

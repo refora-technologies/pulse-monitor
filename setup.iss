@@ -174,6 +174,8 @@ Type: filesandordirs; Name: "{localappdata}\Temp\Pulse-update-*"
 ; shortcuts: work the user did, which they expect to find waiting if they install again.
 ; A log is our evidence, not their property, and it goes when we do.
 Type: filesandordirs; Name: "{userappdata}\Refora\Pulse\logs"
+; Which programs used the network and where: nobody expects that to stay behind.
+Type: filesandordirs; Name: "{userappdata}\Refora\Pulse\network"
 
 [Code]
 var
@@ -789,7 +791,8 @@ begin
   Result := RebootWanted and not Updating;   { an update never restarts anyone's PC }
 end;
 
-{ Stops the frame capture trace session, which outlives every process that touched it.
+{ Stops Pulse's trace sessions, which outlive every process that touched them: frame capture,
+  as below, and the one that counts network use.
 
   Pulse names its session PulseMonitor and reuses that one name, so a killed PresentMon leaves
   at most one behind and the next launch takes it over. After an uninstall there is no next
@@ -804,6 +807,8 @@ var
   ResultCode: Integer;
 begin
   Exec(ExpandConstant('{sys}\logman.exe'), 'stop PulseMonitor -ets',
+       '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec(ExpandConstant('{sys}\logman.exe'), 'stop PulseNetwork -ets',
        '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
