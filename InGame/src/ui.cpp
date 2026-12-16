@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "imgui.h"
+#include "imgui_internal.h"   // ImTextCharFromUtf8
 
 namespace pulse_ingame {
 namespace {
@@ -311,6 +312,79 @@ bool LoadFonts() {
     return all;
 }
 
+// ── other writing systems ───────────────────────────────────────────────────────
+// Plus Jakarta Sans has the Latin letters only, and Pulse's names for its readings can be in any
+// language. A writing system's letters come from the font Windows itself uses for it, added when a
+// reading first needs it: most players never do, and a game should not carry what is not drawn.
+// The file is mapped, not read in, so of its 15 to 20 MB only the few letters used take memory.
+enum Script { Other, Han, Kana, Hangul, ScriptCount };
+constexpr struct { const char* medium; const char* bold; } kScriptFonts[ScriptCount] = {
+    {"segoeui.ttf", "segoeuib.ttf"},      // Cyrillic, Greek, Vietnamese...
+    {"msyh.ttc", "msyhbd.ttc"},           // Chinese
+    {"YuGothM.ttc", "YuGothB.ttc"},       // Japanese, its Chinese characters included
+    {"malgun.ttf", "malgunbd.ttf"},       // Korean
+};
+
+struct MappedFile { HANDLE mapping; void* data; };
+std::vector<MappedFile> g_fontFiles;      // kept until the fonts are gone, as ImGui reads from them
+bool g_scriptLoaded[ScriptCount] = {};
+
+void AddWindowsFont(ImFont* to, const char* name) {
+    char path[MAX_PATH];
+    UINT n = GetWindowsDirectoryA(path, MAX_PATH);
+    if (!to || n == 0 || n > MAX_PATH - 40) return;
+    std::snprintf(path + n, sizeof path - n, "\\Fonts\\%s", name);
+    HANDLE file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (file == INVALID_HANDLE_VALUE) { Log("Windows' font %s is not on this PC", name); return; }
+    LARGE_INTEGER size{};
+    GetFileSizeEx(file, &size);
+    HANDLE mapping = size.QuadPart > 0 && size.QuadPart < 64ll << 20 ? CreateFileMappingA(file, nullptr, PAGE_READONLY, 0, 0, nullptr) : nullptr;
+    CloseHandle(file);
+    void* data = mapping ? MapViewOfFile(mapping, FILE_MAP_READ, 0, 0, 0) : nullptr;
+    if (!data) { if (mapping) CloseHandle(mapping); return; }
+    g_fontFiles.push_back({mapping, data});
+
+    ImFontConfig config;
+    config.MergeMode = true;
+    config.DstFont = to;
+    config.FontDataOwnedByAtlas = false;
+    if (!ImGui::GetIO().Fonts->AddFontFromMemoryTTF(data, (int)size.QuadPart, 16.0f, &config)) Log("%s could not be used", name);
+}
+
+// Which writing systems a text needs beyond Plus Jakarta Sans. The signs Pulse itself uses, such
+// as the degree sign, are below U+0250 and in the font.
+void ScriptsIn(const char* text, int length, bool (&needed)[ScriptCount]) {
+    for (const char* end = text + strnlen(text, length); text < end;) {
+        unsigned int c = 0;
+        text += std::max(1, ImTextCharFromUtf8(&c, text, end));
+        if (c < 0x0250 || (c >= 0x2000 && c < 0x2070)) continue;
+        if ((c >= 0x1100 && c < 0x1200) || (c >= 0x3130 && c < 0x3190) || (c >= 0xAC00 && c < 0xD7B0)) needed[Hangul] = true;
+        else if (c >= 0x3040 && c < 0x3100) needed[Kana] = true;
+        else if (c >= 0x2E80 && c < 0x10000 && !(c >= 0xE000 && c < 0xF900)) needed[Han] = true;
+        else needed[Other] = true;
+    }
+}
+
+// Called before a frame is begun, while the fonts may still be changed.
+void AddMissingFonts(const Block& b) {
+    bool needed[ScriptCount] = {};
+    for (uint32_t i = 0; i < b.tileCount && i < kMaxTiles; ++i) {
+        const Tile& t = b.tiles[i];
+        ScriptsIn(t.label, sizeof t.label, needed);
+        ScriptsIn(t.value, sizeof t.value, needed);
+        ScriptsIn(t.unit, sizeof t.unit, needed);
+    }
+    // The first font with a letter draws it. Segoe UI first, as the Japanese and Chinese fonts
+    // have Russian letters too, each as wide as a Chinese character; then Japanese before
+    // Chinese, for the characters the two write differently.
+    for (Script s : {Other, Kana, Hangul, Han}) {
+        if (!needed[s] || g_scriptLoaded[s]) continue;
+        g_scriptLoaded[s] = true;   // tried once, found or not
+        AddWindowsFont(g_medium, kScriptFonts[s].medium);
+        if (g_bold != g_medium) AddWindowsFont(g_bold, kScriptFonts[s].bold);
+    }
+}
+
 // Whether there is anything to draw this frame, asked before any of the drawing work: with the
 // overlay switched off, turned off for this game, another game's turn, or Pulse closed, a game
 // pays next to nothing for having it inside. No buffer is taken, no ImGui frame built, nothing is
@@ -328,14 +402,17 @@ void BuildOverlay(float width, float height, float pixelsPerDip) {
     ImGuiIO& io = ImGui::GetIO();
     io.DisplaySize = ImVec2(width, height);
     io.DeltaTime = 1.0f / 60.0f;  // nothing animates; ImGui only needs a positive step
+
+    Block b;
+    bool read = ReadBlock(b);
+    if (read) AddMissingFonts(b);
     ImGui::NewFrame();
 
     // Nothing is drawn without Pulse's readings, or while the player has it turned off or hidden:
     // a player should never see stale numbers or a message meant for us. Only in the game Pulse
     // names, the one in front: a game in the background, or one the player turned it off for,
     // leaves the window overlay to show instead, so there are never two.
-    Block b;
-    bool draw = ReadBlock(b) && b.enabled && b.tileCount > 0 &&
+    bool draw = read && b.enabled && b.tileCount > 0 &&
                 (b.targetPid == 0 || b.targetPid == GetCurrentProcessId());
     ReportStatus(draw ? Drawing : Hidden);
     if (draw) {
@@ -388,6 +465,9 @@ void SetUpImGui() {
 void ShutDownImGui() {
     if (ImGui::GetCurrentContext()) ImGui::DestroyContext();
     g_medium = g_bold = nullptr;
+    for (auto& f : g_fontFiles) { UnmapViewOfFile(f.data); CloseHandle(f.mapping); }
+    g_fontFiles.clear();
+    std::fill(std::begin(g_scriptLoaded), std::end(g_scriptLoaded), false);
 }
 
 }  // namespace pulse_ingame
