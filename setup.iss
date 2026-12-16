@@ -123,10 +123,15 @@ Source: "Resources\PresentMon\PresentMon-2.5.1-x64.exe"; DestDir: "{app}\Resourc
 ; loaded into a game when the player turns the in-game overlay on.
 Source: "publish\ingame\*"; DestDir: "{app}\ingame"; Flags: ignoreversion recursesubdirs createallsubdirs
 
+; Only for setup itself, in its temporary folder: the window an update shows (MakeUpdateWindow).
+Source: "Resources\Installer\update-*.png"; Flags: dontcopy
+Source: "Resources\Fonts\PlusJakartaSans-Bold.ttf"; Flags: dontcopy
+Source: "Resources\Fonts\PlusJakartaSans-Medium.ttf"; Flags: dontcopy
+
 [Icons]
 Name: "{group}\Pulse"; Filename: "{app}\Pulse.exe"; IconFilename: "{app}\Pulse.exe"
 Name: "{group}\Uninstall Pulse"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\Pulse"; Filename: "{app}\Pulse.exe"; IconFilename: "{app}\Pulse.exe"; Tasks: desktopicon
+Name: "{autodesktop}\Pulse"; Filename: "{app}\Pulse.exe"; IconFilename: "{app}\Pulse.exe"; Tasks: desktopicon; Check: DesktopIconWanted
 
 [Run]
 ; The sensor driver and the startup task are not here any more. [Run] ignores what a program
@@ -134,7 +139,7 @@ Name: "{autodesktop}\Pulse"; Filename: "{app}\Pulse.exe"; IconFilename: "{app}\P
 ; refused looked exactly like one that worked, and setup finished saying everything was fine
 ; while every reading in Pulse would show "--". Both are run from [Code] instead, where the
 ; exit code can be looked at and said out loud. See InstallStep below.
-Filename: "{app}\Pulse.exe"; Description: "Launch Pulse"; Flags: nowait postinstall skipifsilent runascurrentuser
+Filename: "{app}\Pulse.exe"; Description: "Launch Pulse"; Flags: nowait postinstall skipifsilent runascurrentuser; Check: NotUpdating
 
 [UninstallRun]
 ; Only remove the startup task if it actually points at *this* install. Every version shares
@@ -171,6 +176,228 @@ Type: filesandordirs; Name: "{localappdata}\Temp\Pulse-update-*"
 Type: filesandordirs; Name: "{userappdata}\Refora\Pulse\logs"
 
 [Code]
+var
+  { Pulse itself started this, to update itself. }
+  Updating: Boolean;
+
+  { Set once every file is in place; an update that ends without it did not finish. }
+  FilesInstalled: Boolean;
+
+  { The page last passed over; see PassOverPage. }
+  PassedOver: Integer;
+
+  { The filled part of the update window's bar, and its full width. }
+  BarFill: TBitmapImage;
+  BarWidth: Integer;
+
+const
+  { Where Windows lists this installation; the AppId above with Inno Setup's ending. }
+  InstalledAppKey = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{B8F3E2A4-9D1C-4F7E-A5B2-3C8D6E9F1A2B}_is1';
+
+{ ── Updates started from inside Pulse ─────────────────────────────────────────────────────
+
+  Someone who clicks Update Now has Pulse already: they accepted the licence and made their
+  choices when they installed it. So an update asks nothing. It shows its progress, and opens
+  Pulse again at the end. Installing Pulse for the first time, or by running the installer
+  yourself, is the full wizard as always. }
+function IsPulseUpdating(): Boolean;
+begin
+  Result := Updating;
+end;
+
+function NotUpdating(): Boolean;
+begin
+  Result := not Updating;
+end;
+
+{ Where Pulse is installed now, or '' when it is not. The app folder constant is not known yet
+  when setup starts, nor when it ends early. }
+function InstalledPulse(): String;
+var
+  Folder: String;
+begin
+  Result := '';
+  if RegQueryStringValue(HKEY_LOCAL_MACHINE_64, InstalledAppKey, 'InstallLocation', Folder) then
+    if FileExists(AddBackslash(Folder) + 'Pulse.exe') then
+      Result := AddBackslash(Folder) + 'Pulse.exe';
+end;
+
+{ Pulse says so with a switch from 1.3.8 on, together with /SILENT. Versions before that start
+  the installer with nothing, and are told by the folder they download it to. For those the
+  wizard is there but passes over its own pages, below: setup cannot start itself again with
+  the switches, because it keeps its own file locked while it runs. }
+function InitializeSetup(): Boolean;
+begin
+  Updating := (InstalledPulse() <> '') and
+              ((ExpandConstant('{param:pulseupdate|0}') = '1') or
+               (Pos('\PULSE-UPDATE-', Uppercase(ExpandConstant('{srcexe}'))) > 0));
+  Result := True;
+end;
+
+{ No licence, notices, folder or options: all of that was settled when Pulse was installed. }
+function ShouldSkipPage(PageID: Integer): Boolean;
+begin
+  Result := Updating;
+end;
+
+{ The first page and the last cannot be skipped, so Next and Finish are pressed for them, once
+  each. Put in the queue rather than pressed at once: this is called from inside the press that
+  led here, and a press within a press is not finished properly. One press too many is worse than
+  one too few: it lands on the step that follows, and installed everything twice. }
+function PostMessage(Window: HWND; Message: LongWord; W, L: Longint): Boolean;
+  external 'PostMessageW@user32.dll stdcall';
+
+procedure PassOverPage(CurPageID: Integer);
+begin
+  if not Updating or WizardSilent() or (CurPageID = PassedOver) then
+    exit;
+  if (CurPageID = wpWelcome) or (CurPageID = wpFinished) then
+  begin
+    PassedOver := CurPageID;
+    PostMessage(WizardForm.Handle, $0111, 0, WizardForm.NextButton.Handle);   { WM_COMMAND: clicked }
+  end;
+end;
+
+{ ── The window an update shows ────────────────────────────────────────────────────────────
+
+  Small, in Pulse's own colours and letters, with nothing to press: the logo, what is going on
+  and how far it is. It covers the whole wizard, which goes on underneath as always, so every
+  step and every error is still Inno Setup's. The pictures are drawn by
+  Resources\Installer\make-images.py, whose measures the numbers here are. }
+function AddFontResource(FileName: String; Flags: LongWord; Reserved: Longint): Integer;
+  external 'AddFontResourceExW@gdi32.dll stdcall';
+function SetWindowLook(Window: HWND; What: Integer; var Value: Integer; Size: Integer): Integer;
+  external 'DwmSetWindowAttribute@dwmapi.dll stdcall delayload';
+
+procedure ShowDone(Percent: Integer);
+begin
+  if BarFill = nil then
+    exit;
+  if Percent > 100 then
+    Percent := 100;
+  BarFill.Width := (BarWidth * Percent) div 100;
+  BarFill.Visible := Percent > 0;
+  WizardForm.Update;
+end;
+
+{ One of the pictures, at the scaling nearest above the screen's. }
+function UpdatePicture(const Name: String): String;
+var
+  Percent: Integer;
+begin
+  Percent := (ScaleX(400) * 100) div 400;
+  if Percent <= 100 then
+    Percent := 100
+  else if Percent <= 125 then
+    Percent := 125
+  else if Percent <= 150 then
+    Percent := 150
+  else
+    Percent := 200;
+  Result := Name + '-' + IntToStr(Percent) + '.png';
+  ExtractTemporaryFile(Result);
+  Result := ExpandConstant('{tmp}\') + Result;
+end;
+
+procedure AddLine(Cover: TPanel; const Text, FontName: String; Size, Colour, Top, Height: Integer);
+var
+  Line: TLabel;
+begin
+  Line := TLabel.Create(WizardForm);
+  Line.Parent := Cover;
+  Line.StyleElements := [];
+  Line.AutoSize := False;
+  Line.Alignment := taCenter;
+  Line.SetBounds(ScaleX(16), ScaleY(Top), ScaleX(368), ScaleY(Height));
+  Line.Color := $180A0C;
+  Line.Font.Name := FontName;
+  Line.Font.Size := Size;
+  Line.Font.Color := Colour;
+  Line.Caption := Text;
+end;
+
+procedure MakeUpdateWindow();
+var
+  Cover: TPanel;
+  Back: TBitmapImage;
+  Round: Integer;
+begin
+  ExtractTemporaryFile('PlusJakartaSans-Bold.ttf');
+  ExtractTemporaryFile('PlusJakartaSans-Medium.ttf');
+  AddFontResource(ExpandConstant('{tmp}\PlusJakartaSans-Bold.ttf'), $10, 0);
+  AddFontResource(ExpandConstant('{tmp}\PlusJakartaSans-Medium.ttf'), $10, 0);
+
+  WizardForm.Caption := 'Pulse';
+  WizardForm.BorderStyle := bsNone;
+  WizardForm.ClientWidth := ScaleX(400);
+  WizardForm.ClientHeight := ScaleY(240);
+  WizardForm.Position := poScreenCenter;
+
+  Cover := TPanel.Create(WizardForm);
+  Cover.Parent := WizardForm;
+  Cover.BevelOuter := bvNone;
+  Cover.SetBounds(0, 0, WizardForm.ClientWidth, WizardForm.ClientHeight);
+  Cover.BringToFront;
+
+  Back := TBitmapImage.Create(WizardForm);
+  Back.Parent := Cover;
+  Back.Stretch := True;
+  Back.SetBounds(0, 0, Cover.Width, Cover.Height);
+  Back.PngImage.LoadFromFile(UpdatePicture('update'));
+
+  { In the language Pulse is in, which says it when it starts the update. }
+  AddLine(Cover, ExpandConstant('{param:pulsetitle|Updating Pulse}'), 'Plus Jakarta Sans', 13, $FCF2F4, 124, 32);
+  AddLine(Cover, ExpandConstant('{param:pulsenote|It opens again by itself when this is done}'), 'Plus Jakarta Sans Medium', 9, $CEA4A9, 158, 28);
+
+  BarWidth := ScaleX(304);
+  BarFill := TBitmapImage.Create(WizardForm);
+  BarFill.Parent := Cover;
+  BarFill.SetBounds(ScaleX(48), ScaleY(196), 0, ScaleY(6));
+  BarFill.PngImage.LoadFromFile(UpdatePicture('update-bar'));
+  BarFill.Visible := False;
+
+  { Rounded corners where Windows draws them, from Windows 11 on; elsewhere this does nothing. }
+  Round := 2;
+  try
+    SetWindowLook(WizardForm.Handle, 33, Round, 4);
+  except
+  end;
+end;
+
+procedure InitializeWizard();
+begin
+  if Updating then
+    MakeUpdateWindow();
+end;
+
+{ The bar: closing Pulse is its first tenth, the files most of it, the driver the rest. }
+procedure CurInstallProgressChanged(CurProgress, MaxProgress: Integer);
+begin
+  if MaxProgress > 0 then
+    ShowDone(10 + Round((CurProgress * 80.0) / MaxProgress));
+end;
+
+{ An update that did not finish must not leave someone with no Pulse on screen. The Pulse that
+  is there opens again, told why, and says so itself: a message from here would be closed by
+  Windows at once, as setup is already ending. }
+procedure DeinitializeSetup();
+var
+  Pulse: String;
+  Code: Integer;
+begin
+  if not Updating or FilesInstalled then
+    exit;
+  Pulse := InstalledPulse();
+  if Pulse <> '' then
+    Exec(Pulse, '--update-failed', '', SW_SHOWNORMAL, ewNoWait, Code);
+end;
+
+{ An update puts back no desktop icon that has been deleted since Pulse was installed. }
+function DesktopIconWanted(): Boolean;
+begin
+  Result := not IsPulseUpdating() or FileExists(ExpandConstant('{autodesktop}\Pulse.lnk'));
+end;
+
 { True when the PulseMonitor scheduled task runs an exe from the folder being uninstalled.
 
   /V /FO LIST is used rather than /XML on purpose: /XML emits UTF-16, which does not survive
@@ -314,7 +541,25 @@ end;
 { Runs after the wizard and Restart Manager have done their work but before any file is
   written, which is the only point where clearing the orphan actually helps. }
 function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Waited: Integer;
 begin
+  { The Pulse that started this update is closing itself, which takes a moment: it saves its
+    settings and lets go of the sensor driver. Given ten seconds, then closed. }
+  if IsPulseUpdating() then
+  begin
+    Waited := 0;
+    while CheckForMutexes('Global\PulseMonitor_SingleInstance') and (Waited < 20) do
+    begin
+      Sleep(500);
+      Waited := Waited + 1;
+      ShowDone(1 + Waited div 4);
+    end;
+    ShowDone(6);
+    CloseRunningPulse();
+    ShowDone(10);
+  end;
+
   CloseOrphanedCapture();
   MoveAsideInGame();
   Result := '';
@@ -406,12 +651,26 @@ var
   Code: Integer;
   DriverCode: Integer;
 begin
+  { The very last thing. Pulse uses the sensor driver, so it must not open while the step below
+    may still be replacing it, which is when a program listed under [Run] would start. Only
+    after an update: somebody installing Pulse silently on a hundred computers does not want it
+    opening on them. }
+  if (CurStep = ssDone) and Updating then
+  begin
+    ShowDone(100);
+    Exec(ExpandConstant('{app}\Pulse.exe'), '', '', SW_SHOWNORMAL, ewNoWait, Code);
+  end;
+
   if CurStep <> ssPostInstall then
     exit;
+  FilesInstalled := True;
 
   { Only when chosen. Unticking it never removes a driver that is already here: another
     program may be using it, and the uninstaller is where removal is offered. }
-  if WizardIsTaskSelected('sensordriver') then
+  { An update remembers what was ticked when Pulse was installed, which may be long out of date:
+    a driver removed since then, for FACEIT or any other reason, stays removed. One that is here
+    is brought up to date. }
+  if WizardIsTaskSelected('sensordriver') and (not IsPulseUpdating() or DriverIsInstalled()) then
   begin
     DriverWasThere := DriverIsInstalled();
 
@@ -437,7 +696,9 @@ begin
     silently defaults all three the wrong way for an app meant to run all day: the task will
     not start on battery, Windows terminates it when the machine is unplugged, and Windows
     terminates it again after 72 hours of uptime. See Services\StartupTask.cs. }
-  if WizardIsTaskSelected('startupentry') then
+  { Not in an update, for the same reason: starting with Windows may have been switched off in
+    Pulse since. The task itself needs nothing, as it runs the same Pulse.exe. }
+  if WizardIsTaskSelected('startupentry') and not IsPulseUpdating() then
   begin
     Code := InstallStep(ExpandConstant('{app}\Pulse.exe'), '--install-startup-task',
                         'Setting up startup...');
@@ -447,7 +708,7 @@ begin
 
   { A MsgBox from [Code] appears even under /SILENT, so a quiet install would stop and wait for
     somebody who is not there. The failure still reaches Pulse's own log either way. }
-  if WizardSilent() then
+  if WizardSilent() or Updating then
     exit;
 
   if DriverFailed then
@@ -473,6 +734,7 @@ procedure CurPageChanged(CurPageID: Integer);
 var
   Faceit: Boolean;
 begin
+  PassOverPage(CurPageID);
   if CurPageID <> wpSelectTasks then
     exit;
 
@@ -524,7 +786,7 @@ end;
   readings and no idea that a reboot is all it needs. }
 function NeedRestart(): Boolean;
 begin
-  Result := RebootWanted;
+  Result := RebootWanted and not Updating;   { an update never restarts anyone's PC }
 end;
 
 { Stops the frame capture trace session, which outlives every process that touched it.

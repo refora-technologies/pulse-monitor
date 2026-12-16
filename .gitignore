@@ -2,7 +2,8 @@
 bin/
 obj/
 publish/
-installer/
+# From the top only: Windows takes Resources/Installer for the same name otherwise.
+/installer/
 
 # User-specific files
 *.user

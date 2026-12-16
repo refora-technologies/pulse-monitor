@@ -1562,7 +1562,7 @@ public class SettingsViewModel : BaseViewModel
         var progress = new Progress<int>(p =>
         {
             DownloadProgress = p;
-            UpdateStatus = p >= 100 ? Lang.T("Starting installer…") : Lang.T("Downloading… {0}%", p);
+            UpdateStatus = p >= 100 ? Lang.T("Installing the update…") : Lang.T("Downloading… {0}%", p);
         });
 
         // Replaced rather than reused, so a cancelled download does not stop the next attempt.
@@ -1587,7 +1587,7 @@ public class SettingsViewModel : BaseViewModel
         switch (status)
         {
             case UpdateDownloadStatus.Success:
-                UpdateStatus = Lang.T("Starting installer…");
+                UpdateStatus = Lang.T("Installing the update…");
                 System.Windows.Application.Current.Shutdown();
                 break;
             case UpdateDownloadStatus.VerificationFailed:

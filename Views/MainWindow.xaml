@@ -988,7 +988,7 @@
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock FontSize="13" FontWeight="Bold" Foreground="#EDE9FC" Margin="0,0,0,3"
                                            Text="{v:TF '{}{0} is available', Path=BannerVersion}"/>
-                                <TextBlock Text="{v:T 'Click Update Now to download and install'}"
+                                <TextBlock Text="{v:T 'Update Now installs it and opens Pulse again'}"
                                            FontSize="10.5" FontWeight="Medium" Foreground="#A78BFA"/>
                             </StackPanel>
                             <!-- Update button -->
@@ -1087,7 +1087,7 @@
                                 </Border>
                             </Grid>
                             <Grid>
-                                <TextBlock Text="{v:T 'The installer will open automatically when ready.'}"
+                                <TextBlock Text="{v:T 'Pulse closes, updates and opens again by itself.'}"
                                            FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
                                            TextWrapping="Wrap" VerticalAlignment="Center"
                                            Margin="0,0,70,0"/>

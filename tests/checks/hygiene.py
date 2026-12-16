@@ -108,12 +108,26 @@ def self_test():
     return 0 if ok else 1
 
 
+def left_out(setup, tracked, on_disk):
+    """Files the installer is built from that are here but not in the repository. It builds on
+    this PC and nowhere else. Programs are the exception: they are fetched or built, and pinned."""
+    tracked = {f.lower() for f in tracked}
+    missing = []
+    for pattern in re.findall(r'(?m)^Source: "(Resources\\[^"]+)"', setup):
+        for path in on_disk(pattern.replace("\\", "/")):
+            if not path.lower().endswith(".exe") and path.lower() not in tracked:
+                missing.append(("the installer needs it, but it is not in the repository", path))
+    return missing
+
+
 def main():
     if "--self-test" in sys.argv:
         return self_test()
     files = subprocess.run(["git", "ls-files"], cwd=REPO, capture_output=True, text=True,
                            check=True).stdout.splitlines()
     found = problems(files, read_repo)
+    found += left_out((REPO / "setup.iss").read_text(encoding="utf-8-sig"), files,
+                      lambda pattern: [p.relative_to(REPO).as_posix() for p in REPO.glob(pattern)])
     print(f"Checked {len(files)} tracked files.")
     for rule, where in found:
         print(f"  FAIL  {rule}: {where}")

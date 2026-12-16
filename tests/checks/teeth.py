@@ -358,10 +358,23 @@ MUTATIONS = [
      "UTF-16 output that LoadStringFromFile cannot read"),
 
     ("setup.iss",
-     "    CloseRunningPulse();",
-     "",
+     "    CloseRunningPulse();\n    StopTraceSession();",
+     "    StopTraceSession();",
      "uninstalling still closes a running Pulse",
      "locked files and a sensor driver that cannot be removed"),
+
+    # Go by what was ticked on the first install, in an update that asks nothing.
+    ("setup.iss",
+     "WizardIsTaskSelected('sensordriver') and (not IsPulseUpdating() or DriverIsInstalled())",
+     "WizardIsTaskSelected('sensordriver')",
+     "an update brings back no driver that was removed",
+     "a removed driver coming back with an update"),
+
+    ("setup.iss",
+     "if (CurStep = ssDone) and Updating then",
+     "if (CurStep = ssInstall) and Updating then",
+     "after an update Pulse opens last",
+     "Pulse opening while its driver is being replaced"),
 
     # Deliberately does not name a version. This entry used to say AppVersion=1.3.0, which
     # meant the teeth test stopped finding its target the moment anyone bumped the version,

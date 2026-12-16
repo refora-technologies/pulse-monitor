@@ -169,6 +169,16 @@ public partial class App : WinApplication
         if (!e.Args.Contains("--startup"))
             ShowControlPanel();
 
+        // The installer opened this Pulse again because an update did not finish (setup.iss,
+        // DeinitializeSetup). It leaves the saying to Pulse.
+        if (e.Args.Contains("--update-failed"))
+        {
+            Services.LogService.Warn(nameof(App), "The installer reported that the update did not finish.");
+            _trayIcon?.ShowBalloonTip(10000, Lang.T("The update could not be installed"),
+                Lang.T("Pulse still has the version you had, and your settings. Try again, or download it from pulse.reforatech.com."),
+                System.Windows.Forms.ToolTipIcon.Warning);
+        }
+
         StartUpdateChecks();
 
         // Written down, because every "sensors went quiet" or "frame rate stopped" report needs

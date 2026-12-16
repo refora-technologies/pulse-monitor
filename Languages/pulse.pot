@@ -5,6 +5,14 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
 #: App.xaml.cs
+msgid "The update could not be installed"
+msgstr ""
+
+#: App.xaml.cs
+msgid "Pulse still has the version you had, and your settings. Try again, or download it from pulse.reforatech.com."
+msgstr ""
+
+#: App.xaml.cs
 msgid "Pulse update available"
 msgstr ""
 
@@ -452,6 +460,14 @@ msgstr ""
 msgid "Its installer stopped with code {0}. The details are in Pulse's log."
 msgstr ""
 
+#: Services/UpdateService.cs
+msgid "Updating Pulse"
+msgstr ""
+
+#: Services/UpdateService.cs
+msgid "It opens again by itself when this is done"
+msgstr ""
+
 #: ViewModels/OverlayViewModel.cs
 msgid "GPU Memory"
 msgstr ""
@@ -762,7 +778,7 @@ msgid "Downloading…"
 msgstr ""
 
 #: ViewModels/SettingsViewModel.cs
-msgid "Starting installer…"
+msgid "Installing the update…"
 msgstr ""
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
@@ -977,7 +993,7 @@ msgid "Configure sensors, overlay style, and preferences."
 msgstr ""
 
 #: Views/MainWindow.xaml
-msgid "Click Update Now to download and install"
+msgid "Update Now installs it and opens Pulse again"
 msgstr ""
 
 #: Views/MainWindow.xaml
@@ -989,7 +1005,7 @@ msgid "Dismiss"
 msgstr ""
 
 #: Views/MainWindow.xaml
-msgid "The installer will open automatically when ready."
+msgid "Pulse closes, updates and opens again by itself."
 msgstr ""
 
 #: Views/MainWindow.xaml

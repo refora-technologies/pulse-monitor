@@ -183,6 +183,27 @@ def installer_guards(src):
           "function NeedRestart(): Boolean;" in pascal and "RebootWanted" in pascal,
           "3010 means installed, but not loaded until the machine restarts")
 
+    # An update started from inside Pulse asks nothing, so nobody is there to untick a box. It
+    # remembers what was ticked on the first install, perhaps years ago: going by that would put
+    # back a driver removed for FACEIT, or starting with Windows after it was switched off.
+    update = src.text("Services/UpdateService.cs") or ""
+    check("Pulse's update and the installer agree on the switch",
+          "/SILENT /SUPPRESSMSGBOXES /NORESTART /NOCANCEL /PULSEUPDATE=1" in update
+          and "Arguments = QuietUpdate" in update and "{param:pulseupdate|0}" in pascal,
+          "the whole wizard again for somebody who only clicked Update Now")
+    check("the installer still knows an update from a Pulse before 1.3.8",
+          '"Pulse-update-"' in update and "'\\PULSE-UPDATE-'" in pascal)
+    check("an update brings back no driver that was removed",
+          "WizardIsTaskSelected('sensordriver') and (not IsPulseUpdating() or DriverIsInstalled())" in pascal,
+          "FACEIT refusing to start after a Pulse update")
+    check("an update leaves starting with Windows as it is now",
+          "WizardIsTaskSelected('startupentry') and not IsPulseUpdating()" in pascal)
+    check("after an update Pulse opens last, once the driver has been dealt with",
+          "if (CurStep = ssDone) and Updating then" in pascal and "Check: NotUpdating" in iss,
+          "Pulse using the driver while it is being replaced, or opening twice")
+    check("an update that did not finish opens Pulse again and says why",
+          "--update-failed" in pascal and '"--update-failed"' in (src.text("App.xaml.cs") or ""))
+
     # Searching the listing for the folder name says yes to more than it means: an install at
     # ...\Pulse matches a task running from ...\Pulse-old, so uninstalling one copy could
     # delete the startup task belonging to another.

@@ -6,6 +6,7 @@ using System.Security.AccessControl;
 using System.Security.Cryptography;
 using System.Security.Principal;
 using Newtonsoft.Json.Linq;
+using Pulse.Models;
 
 namespace Pulse.Services;
 
@@ -396,10 +397,10 @@ public class UpdateService
 
         try
         {
-            // Launch installer elevated; the Inno Setup CloseApplications=yes will
-            // close Pulse automatically before installing, so we just wait briefly
-            // and then shut down ourselves to avoid a duplicate-close conflict.
-            Process.Start(new ProcessStartInfo { FileName = target, UseShellExecute = true });
+            // It asks nothing and opens Pulse again at the end (setup.iss, "Updates started from
+            // inside Pulse"). Pulse is elevated, so Windows does not ask either. It waits for
+            // this Pulse to close, which the caller does next.
+            Process.Start(new ProcessStartInfo { FileName = target, Arguments = QuietUpdate + WhatItSays(), UseShellExecute = true });
             await Task.Delay(1500);
             return UpdateDownloadStatus.Success;
         }
@@ -410,6 +411,20 @@ public class UpdateService
         }
     }
 
+    /// Progress only: no questions, no restart of Windows, and nothing to cancel halfway, when
+    /// half the files are new. The last one is ours and says that Pulse started it.
+    internal const string QuietUpdate = "/SILENT /SUPPRESSMSGBOXES /NORESTART /NOCANCEL /PULSEUPDATE=1";
+
+    /// The two lines in the update's window, in the language Pulse is in: the installer itself
+    /// only knows English. A quotation mark would end the text early, so none is passed on.
+    internal static string WhatItSays()
+    {
+        static string Plain(string text) => text.Replace("\"", "").Replace("\\", "/");
+        return $" /PULSETITLE=\"{Plain(Lang.T("Updating Pulse"))}\""
+             + $" /PULSENOTE=\"{Plain(Lang.T("It opens again by itself when this is done"))}\"";
+    }
+
+    /// setup.iss knows an update from an older Pulse by this folder's name.
     private const string DownloadDirPrefix = "Pulse-update-";
 
     /// <summary>

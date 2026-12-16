@@ -5,6 +5,14 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
 #: App.xaml.cs
+msgid "The update could not be installed"
+msgstr "No se pudo instalar la actualización"
+
+#: App.xaml.cs
+msgid "Pulse still has the version you had, and your settings. Try again, or download it from pulse.reforatech.com."
+msgstr "Pulse conserva la versión que tenías y tu configuración. Inténtalo de nuevo o descárgala desde pulse.reforatech.com."
+
+#: App.xaml.cs
 msgid "Pulse update available"
 msgstr "Actualización de Pulse disponible"
 
@@ -452,6 +460,14 @@ msgstr "Windows no pudo iniciar el instalador del controlador: {0}"
 msgid "Its installer stopped with code {0}. The details are in Pulse's log."
 msgstr "Su instalador se detuvo con el código {0}. Los detalles están en el registro de Pulse."
 
+#: Services/UpdateService.cs
+msgid "Updating Pulse"
+msgstr "Actualizando Pulse"
+
+#: Services/UpdateService.cs
+msgid "It opens again by itself when this is done"
+msgstr "Se abrirá de nuevo por sí solo al terminar"
+
 #: ViewModels/OverlayViewModel.cs
 msgid "GPU Memory"
 msgstr "Memoria GPU"
@@ -762,8 +778,8 @@ msgid "Downloading…"
 msgstr "Descargando…"
 
 #: ViewModels/SettingsViewModel.cs
-msgid "Starting installer…"
-msgstr "Iniciando el instalador…"
+msgid "Installing the update…"
+msgstr "Instalando la actualización…"
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SettingsViewModel.cs
@@ -977,8 +993,8 @@ msgid "Configure sensors, overlay style, and preferences."
 msgstr "Configura los sensores, el estilo de la superposición y tus preferencias."
 
 #: Views/MainWindow.xaml
-msgid "Click Update Now to download and install"
-msgstr "Haz clic en Actualizar ahora para descargar e instalar"
+msgid "Update Now installs it and opens Pulse again"
+msgstr "Actualizar ahora la instala y vuelve a abrir Pulse"
 
 #: Views/MainWindow.xaml
 msgid "Update Now"
@@ -989,8 +1005,8 @@ msgid "Dismiss"
 msgstr "Descartar"
 
 #: Views/MainWindow.xaml
-msgid "The installer will open automatically when ready."
-msgstr "El instalador se abrirá automáticamente cuando esté listo."
+msgid "Pulse closes, updates and opens again by itself."
+msgstr "Pulse se cierra, se actualiza y vuelve a abrirse solo."
 
 #: Views/MainWindow.xaml
 msgid "Stop downloading this update"
