@@ -177,8 +177,8 @@ public class SensorTileDefinition
         // would bury everything else. Each logical processor is a bar, as Windows counts them.
         // The tile's own value is the busiest of them, so its colour agrees with Busiest Core.
         new() { Id = "cpu_cores",    Label = "CPU Cores",     Unit = "",     Category = SensorCategory.CPU,     HasBar = false, WarnThreshold = 70,  DangerThreshold = 90, IsAdvanced = true,
-                Description = "How busy each of the processor's cores is, one bar each, in the order Windows "
-                            + "numbers them." },
+                Description = "How busy each of the processor's threads is, one bar each, in the order Windows "
+                            + "numbers them. Most cores run two threads." },
 
         // The hottest point on the graphics chip, which runs ten to fifteen degrees above GPU
         // Temp. Its colours are GPU Temp's moved up by that gap, so the two tiles turn amber at

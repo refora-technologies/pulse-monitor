@@ -48,6 +48,7 @@ class Program
         GpuUsageIsTheVendorFigure();
         BatteryIsTheOneTileWhereLowIsBad();
         BatteryIsWhatWindowsSays();
+        CoresAreNotThreads();
         OverlayIsPulledOntoNearEdges();
         EveryTileExplainsItself();
 
@@ -923,6 +924,56 @@ class Program
         var data = _asm.GetType("Pulse.Services.SensorData")!;
         Check("the power source is never sent by the sensor host",
               data.GetProperty("BatteryPower")!.GetCustomAttributes(true).Any(a => a.GetType().Name == "JsonIgnoreAttribute"));
+    }
+
+    // -- cores and threads are counted apart ---------------------------------------------
+    //
+    // A processor with 6 cores and 12 threads read "12 cores": the bars, one per thread, were
+    // counted and called cores.
+    static void CoresAreNotThreads()
+    {
+        Console.WriteLine();
+        Console.WriteLine("Cores are not threads:");
+        var type = _asm.GetType("Pulse.Services.ProcessorCores")!;
+        MethodInfo Method(string name) => type.GetMethod(name, BindingFlags.NonPublic | BindingFlags.Static)!;
+
+        // Windows' record for one core: kind, length, flags and spare, mask count, then masks.
+        byte[] Core(params ulong[] masks)
+        {
+            var r = new byte[32 + masks.Length * 16];
+            BitConverter.GetBytes(r.Length).CopyTo(r, 4);
+            BitConverter.GetBytes((ushort)masks.Length).CopyTo(r, 30);
+            for (int i = 0; i < masks.Length; i++) BitConverter.GetBytes(masks[i]).CopyTo(r, 32 + i * 16);
+            return r;
+        }
+        (int, int) Parse(params byte[][] records) =>
+            ((int, int))Method("Parse").Invoke(null, new object[] { records.SelectMany(r => r).ToArray() })!;
+        string Say(int cores, int threads, int bars)
+        {
+            var (value, unit) = ((string, string))Method("Describe").Invoke(null, new object[] { cores, threads, bars })!;
+            return (value + " " + unit).Trim();
+        }
+
+        var six = Parse(Enumerable.Range(0, 6).Select(i => Core(3UL << (2 * i))).ToArray());
+        Check("6 cores of two threads: 6 and 12", six == (6, 12), $"{six}");
+        var mixed = Parse(Enumerable.Range(0, 4).Select(i => Core(3UL << (2 * i)))
+                          .Concat(Enumerable.Range(8, 4).Select(i => Core(1UL << i))).ToArray());
+        Check("4 cores of two threads beside 4 of one: 8 and 12", mixed == (8, 12), $"{mixed}");
+        Check("the 64th thread counts too", Parse(Core(1UL << 63)) == (1, 1));
+        Check("a cut-off answer is not read past its end", Parse(Core(3), new byte[] { 0, 0, 0, 0, 48, 0, 0, 0 }) == (1, 2));
+        Check("nothing from Windows: zeros", Parse() == (0, 0));
+
+        Check("it reads 6 cores 12 threads", Say(6, 12, 12) == "6 cores 12 threads", Say(6, 12, 12));
+        Check("one thread a core: the cores alone", Say(8, 8, 8) == "8 cores", Say(8, 8, 8));
+        Check("more threads than bars are still all counted", Say(48, 96, 64) == "48 cores 96 threads", Say(48, 96, 64));
+        Check("without Windows' count the bars are called threads", Say(0, 0, 12) == "12 threads", Say(0, 0, 12));
+
+        var live = ((int Cores, int Threads))type.GetProperty("Count", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!;
+        Check("this machine answers, with every thread counted",
+              live.Cores > 0 && live.Cores <= live.Threads && (live.Threads == Environment.ProcessorCount || Environment.ProcessorCount > 64),
+              $"{live.Cores} cores, {live.Threads} threads");
+        Check("the Sensors window shows that count, not the number of bars",
+              (FindSource("ViewModels/SensorsViewModel.cs") ?? "").Contains("ProcessorCores.Describe(cores, threads, loads.Length)"));
     }
 
     // -- a dragged overlay is pulled onto a near edge ------------------------------------

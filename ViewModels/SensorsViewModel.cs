@@ -627,7 +627,7 @@ public sealed class PulseReading : BaseViewModel
     public string Label => Overlay.Definition.Label;
     public string Description => Overlay.Definition.Description ?? "";
     public bool IsAdvanced => Overlay.Definition.IsAdvanced;
-    public string Unit => Overlay.DisplayUnit;
+    public string Unit => IsCores ? _threadsText : Overlay.DisplayUnit;
 
     /// The graph's range: 0 to 100 for a percentage, from 20 to at least 100 for a temperature,
     /// otherwise from 0 to the minute's highest (NaN: as high as it went).
@@ -655,7 +655,9 @@ public sealed class PulseReading : BaseViewModel
     private IReadOnlyList<float> _historyNow = Array.Empty<float>();
     public IReadOnlyList<float> History { get => _historyNow; private set => Set(ref _historyNow, value); }
 
-    /// CPU Cores: each core's load, drawn as bars in place of a value and a graph.
+    /// CPU Cores: each thread's load, drawn as bars in place of a value and a graph, under how
+    /// many cores and threads the processor has.
+    private string _threadsText = "";
     public bool IsCores => Id == "cpu_cores";
     private IReadOnlyList<float>? _coreLoads;
     public IReadOnlyList<float>? CoreLoads { get => _coreLoads; private set => Set(ref _coreLoads, value); }
@@ -666,7 +668,9 @@ public sealed class PulseReading : BaseViewModel
     public void ShowCores(float[]? loads)
     {
         CoreLoads = loads is { Length: > 0 } ? loads : null;
-        Value = loads is { Length: > 0 } ? $"{loads.Length} cores" : "--";
+        var (cores, threads) = ProcessorCores.Count;
+        (Value, string beside) = loads is { Length: > 0 } ? ProcessorCores.Describe(cores, threads, loads.Length) : ("--", "");
+        if (beside != _threadsText) { _threadsText = beside; OnPropertyChanged(nameof(Unit)); }
         OnPropertyChanged(nameof(HasValue));
     }
 
