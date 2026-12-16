@@ -1,0 +1,274 @@
+// What the network was used for: reading Windows' events, adding them up, naming places, the line
+// from the sensor host, and the history on disk. Everything runs on made-up traffic, so it needs
+// no administrator and no connection, and every total is known in advance.
+
+using System;
+using System.Buffers.Binary;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Net;
+using Pulse.Models.Network;
+
+class Program
+{
+    static int _pass, _fail;
+
+    static void Check(string name, bool ok, string detail = "")
+    {
+        Console.WriteLine($"  {(ok ? "PASS" : "FAIL")}  {name}{(detail.Length > 0 ? "  -> " + detail : "")}");
+        if (ok) _pass++; else _fail++;
+    }
+
+    static NetAddress Ip(string s) => NetAddress.From(IPAddress.Parse(s));
+
+    // An event exactly as Windows lays it out (wevtutil gp Microsoft-Windows-Kernel-Network /ge):
+    // process, size, destination, source, two ports, then fields Pulse does not use.
+    static byte[] Raw(uint pid, uint size, string destination, string source)
+    {
+        var d = IPAddress.Parse(destination).GetAddressBytes(); var s = IPAddress.Parse(source).GetAddressBytes();
+        var b = new byte[8 + d.Length * 2 + 4 + 8];
+        BinaryPrimitives.WriteUInt32LittleEndian(b, pid); BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(4), size);
+        d.CopyTo(b, 8); s.CopyTo(b, 8 + d.Length);
+        return b;
+    }
+
+    static int Main()
+    {
+        Console.WriteLine("Network use\n");
+        Events(); Addresses(); Tally(); Names(); Line(); History(); Damage(); Tidy(); Cost();
+        Console.WriteLine($"\n{_pass} passed, {_fail} failed");
+        return _fail == 0 ? 0 : 1;
+    }
+
+    static void Events()
+    {
+        Console.WriteLine("Windows' events:");
+        bool ok = NetworkEvent.TryRead(11, Raw(42, 1500, "93.184.216.34", "192.168.1.5"), out var e);
+        Check("a TCP receive is read", ok && e.Process == 42 && e.Bytes == 1500 && e.Received && e.Destination == Ip("93.184.216.34") && e.Source == Ip("192.168.1.5"));
+        ok = NetworkEvent.TryRead(58, Raw(7, 900, "2606:2800:220:1::1", "fe80::1"), out e);
+        Check("a UDP send over IPv6 is read", ok && !e.Received && e.Destination == Ip("2606:2800:220:1::1") && e.Source == Ip("fe80::1"));
+        Check("both protocols, both versions, both ways", new[] { 10, 11, 26, 27 , 42, 43, 58, 59 }.All(id =>
+            NetworkEvent.TryRead(id, id is 26 or 27 or 58 or 59 ? Raw(1, 1, "::2", "::3") : Raw(1, 1, "1.1.1.1", "2.2.2.2"), out _)));
+        Check("bytes Windows copies after counting them are not counted twice", !NetworkEvent.TryRead(18, Raw(1, 1, "1.1.1.1", "2.2.2.2"), out _) && !NetworkEvent.TryRead(34, Raw(1, 1, "::2", "::3"), out _));
+        Check("connecting and closing carry no data", new[] { 12, 13, 14, 15, 16, 17, 28, 29, 30, 31, 32, 49 }.All(id => !NetworkEvent.TryRead(id, new byte[64], out _)));
+        Check("a cut short event is refused, at every length", Enumerable.Range(0, 20).All(n => !NetworkEvent.TryRead(10, new byte[n], out _)) && Enumerable.Range(0, 44).All(n => !NetworkEvent.TryRead(26, new byte[n], out _)));
+    }
+
+    static void Addresses()
+    {
+        Console.WriteLine("\nAddresses:");
+        Check("IPv4 inside IPv6 is the same place", Ip("::ffff:8.8.8.8") == Ip("8.8.8.8") && Ip("8.8.8.8").ToString() == "8.8.8.8");
+        Check("an IPv6 address survives the trip", Ip("2a00:1450:4009:81f::200e").ToString() == "2a00:1450:4009:81f::200e");
+        Check("this PC itself", new[] { "127.0.0.1", "127.9.9.9", "::1", "0.0.0.0", "::" }.All(a => Ip(a).IsOwnPc) && !Ip("128.0.0.1").IsOwnPc && !Ip("::2").IsOwnPc);
+        Check("the home network", new[] { "10.0.0.1", "172.16.0.1", "172.31.255.1", "192.168.1.1", "169.254.1.1", "224.0.0.251", "255.255.255.255", "fe80::1", "febf::1", "fd12::1", "ff02::fb" }.All(a => Ip(a).IsLocalNetwork));
+        Check("and what is not", new[] { "9.255.255.255", "11.0.0.1", "172.15.0.1", "172.32.0.1", "192.167.1.1", "192.169.1.1", "223.255.255.255", "2606:4700::1111", "fec0::1" }.All(a => !Ip(a).IsLocalNetwork));
+
+        var own = new HashSet<NetAddress> { Ip("192.168.1.5") };
+        NetworkEvent E(string d, string s) => new(1, 1, true, Ip(d), Ip(s));
+        Check("the far end is found whichever field it is in", E("8.8.8.8", "192.168.1.5").Remote(own) == Ip("8.8.8.8") && E("192.168.1.5", "8.8.8.8").Remote(own) == Ip("8.8.8.8"));
+        Check("and before this PC's new address is known", E("192.168.7.9", "8.8.8.8").Remote(own) == Ip("8.8.8.8") && E("8.8.8.8", "192.168.7.9").Remote(own) == Ip("8.8.8.8"));
+        Check("another computer at home is a far end too", E("192.168.1.5", "192.168.1.20").Remote(own) == Ip("192.168.1.20"));
+        Check("this PC to its own address never left it", E("192.168.1.5", "192.168.1.5").Remote(own).IsOwnPc);
+    }
+
+    static void Tally()
+    {
+        Console.WriteLine("\nAdding up:");
+        var t = new NetworkTally(); t.SetOwnAddresses(new HashSet<NetAddress> { Ip("192.168.1.5") });
+        void Add(uint pid, uint n, bool down, string far) => t.Add(new NetworkEvent(pid, n, down, Ip(far), Ip("192.168.1.5")));
+        Add(1, 1000, true, "8.8.8.8"); Add(1, 500, true, "8.8.8.8"); Add(1, 40, false, "8.8.8.8"); Add(2, 7, true, "8.8.8.8"); Add(1, 99, true, "127.0.0.1"); Add(1, 0, true, "9.9.9.9");
+        var got = t.Take();
+        Check("one row per app and place, down and up apart", got.Count == 2 && got.Contains(new(1, Ip("8.8.8.8"), 1500, 40)) && got.Contains(new(2, Ip("8.8.8.8"), 7, 0)));
+        Check("each amount is given once", t.Take().Count == 0);
+
+        for (int i = 0; i < 50_000; i++) Add(3, 10, true, new IPAddress(new byte[] { 50, (byte)(i >> 16), (byte)(i >> 8), (byte)i }).ToString());
+        got = t.Take();
+        Check("fifty thousand places do not become fifty thousand rows", got.Count <= NetworkTally.MaxEntries + 1, $"{got.Count} rows");
+        Check("and not a byte of them is lost", got.Sum(u => u.Down) == 500_000, $"{got.Sum(u => u.Down)}");
+        Add(3, 5, true, "8.8.4.4");
+        Check("and the next reading starts clean", t.Take() is [{ Down: 5 }]);
+
+        // Two threads: traffic never waits for a reading, and a reading never loses any.
+        long taken = 0; var stop = false;
+        var taker = new System.Threading.Thread(() => { while (!stop) taken += t.Take().Sum(u => u.Down); });
+        taker.Start();
+        for (int i = 0; i < 400_000; i++) Add((uint)(i % 5), 3, true, "8.8.8.8");
+        stop = true; taker.Join(); taken += t.Take().Sum(u => u.Down);
+        Check("counting and reading at the same time loses nothing", taken == 1_200_000, $"{taken}");
+    }
+
+    static void Names()
+    {
+        Console.WriteLine("\nPlaces:");
+        Check("a service's many names are one site", PlaceNames.Site("r3---sn-4g5e6nls.googlevideo.com") == "googlevideo.com" && PlaceNames.Site("WWW.Example.COM.") == "example.com");
+        Check("country endings stay whole", PlaceNames.Site("news.bbc.co.uk") == "bbc.co.uk" && PlaceNames.Site("a.b.gov.lk") == "b.gov.lk" && PlaceNames.Site("bbc.co.uk") == "bbc.co.uk");
+        Check("but a short name under a country is a name", PlaceNames.Site("www.t.co") == "t.co" && PlaceNames.Site("a.example.de") == "example.de" && PlaceNames.Site("x.com.example.com") == "example.com");
+        Check("a name at home is kept", PlaceNames.Site("printer") == "printer");
+        Check("what is not a name is refused", new[] { "", ".", "a..b", "a b.com", "a;b", new string('a', 300) }.All(n => PlaceNames.Site(n) == ""));
+
+        var names = new PlaceNames();
+        names.Learn("www.example.com", "type:  5 example.map.fastly.net;93.184.216.34;::ffff:93.184.216.35;2606:2800::1;");
+        Check("every address in an answer gets the name asked for", new[] { "93.184.216.34", "93.184.216.35", "2606:2800::1" }.All(a => names.Find(Ip(a)) == "example.com"));
+        names.Learn("ads.example.net", "0.0.0.0;"); names.Learn("local.test", "127.0.0.1;");
+        Check("a blocked site's fake answer names nothing", names.Find(Ip("0.0.0.0")) is null && names.Find(Ip("127.0.0.1")) is null);
+        names.Learn("8.8.8.8", "8.8.8.8;"); names.Learn(null, null); names.Learn("x.com", "garbage;;type: 5;:::;");
+        Check("nonsense is ignored", names.Find(Ip("8.8.8.8")) is null && names.Count == 3, $"{names.Count}");
+        names.Learn("other.org", "93.184.216.34");
+        Check("the latest answer wins", names.Find(Ip("93.184.216.34")) == "other.org");
+
+        for (int i = 0; i < 30_000; i++) names.Learn($"host.site{i}.com", new IPAddress(new byte[] { 60, (byte)(i >> 16), (byte)(i >> 8), (byte)i }).ToString());
+        Check("the list has a limit, and keeps the newest", names.Count <= PlaceNames.MaxNames && names.Find(Ip("60.0.117.47")) == "site29999.com", $"{names.Count}");
+    }
+
+    static void Line()
+    {
+        Console.WriteLine("\nThe line from the sensor host:");
+        var r = new NetworkReading { Milliseconds = 2003, Uses = { new(@"C:\Program Files\A\a.exe", "example.com", 5000, 12), new(@"C:\Program Files\A\a.exe", "", 1, 2), new("Система", "пример.рф", 3, 4) } };
+        var line = NetworkLine.Write(r);
+        var back = NetworkLine.TryRead(line!.TrimEnd('\n'));
+        Check("it comes back exactly", back!.Milliseconds == 2003 && back.Uses.SequenceEqual(r.Uses));
+        Check("one line, plain characters", line.Count(c => c == '\n') == 1 && line.All(c => c < 128));
+        Check("other lines are not it", NetworkLine.TryRead("{\"v\":1}") is null && NetworkLine.TryRead(null) is null && NetworkLine.TryRead("#pulse-sensor-tree {}") is null);
+        Check("cut short anywhere, it is refused and never throws", Enumerable.Range(0, line.Length - 2).All(n => NetworkLine.TryRead(line[..n]) is null or { Uses.Count: 0 }));
+        Check("rows pointing nowhere are dropped", NetworkLine.TryRead(NetworkLine.Prefix + "{\"ms\":1,\"a\":[\"x\"],\"p\":[\"y\"],\"u\":[[0,0,1,1],[5,0,1,1],[0,-1,1,1],[0,0,-5,1],[0],null]}")!.Uses.Count == 1);
+
+        var many = new NetworkReading { Milliseconds = 1, Uses = Enumerable.Range(0, 3000).Select(i => new NetworkUse(i % 2 == 0 ? "a" : "b", $"p{i}", i, 1)).ToList() };
+        back = NetworkLine.TryRead(NetworkLine.Write(many));
+        Check("a crowded reading is folded, with nothing lost", back!.Uses.Count <= NetworkLine.MaxRows + 2 && back.Uses.Sum(u => u.Down) == many.Uses.Sum(u => u.Down) && back.Uses.Sum(u => u.Up) == 3000, $"{back.Uses.Count} rows, {NetworkLine.Write(many)!.Length / 1024} KB");
+        Check("each app's small places stay its own", back.Uses.Where(u => u.App == "a").Sum(u => u.Down) == many.Uses.Where(u => u.App == "a").Sum(u => u.Down));
+    }
+
+    static string Folder() { var f = Path.Combine(Path.GetTempPath(), "pulse-network-" + Guid.NewGuid().ToString("N")[..8]); return f; }
+    static NetworkReading Reading(params NetworkUse[] uses) => new() { Milliseconds = 1000, Uses = uses.ToList() };
+
+    static void History()
+    {
+        Console.WriteLine("\nHistory:");
+        var folder = Folder();
+        try
+        {
+            var day = new DateOnly(2026, 12, 16); DateTime At(int h, int m, int s = 0) => day.ToDateTime(new TimeOnly(h, m, s));
+            var h = new NetworkHistory(folder);
+            h.Add(Reading(new NetworkUse("a", "x.com", 100, 1)), At(9, 30, 1));
+            h.Add(Reading(new NetworkUse("a", "x.com", 50, 2), new NetworkUse("b", "y.com", 7, 7)), At(9, 30, 40));
+            Check("the minute being counted is already there", h.Read(day).Sum(u => u.Down) == 157 && h.Days().SequenceEqual(new[] { day }));
+            Check("and nothing is written for it yet", !Directory.Exists(folder) || !Directory.EnumerateFiles(folder).Any());
+            h.Add(Reading(), At(9, 31));
+            Check("the next minute writes it, even with no traffic", File.Exists(Path.Combine(folder, "2026-12-16.txt")) && h.Read(day).Count == 2);
+            var size = new FileInfo(Path.Combine(folder, "2026-12-16.txt")).Length;
+            for (int i = 32; i < 60; i++) h.Add(Reading(), At(9, i));
+            Check("quiet minutes write nothing", new FileInfo(Path.Combine(folder, "2026-12-16.txt")).Length == size);
+
+            h.Add(Reading(new NetworkUse("a", "x.com", 5, 5)), At(23, 59, 58));
+            h.Add(Reading(new NetworkUse("a", "x.com", 6, 6)), At(23, 59, 59).AddSeconds(2));
+            var next = day.AddDays(1);
+            Check("midnight starts a new day", h.Read(day).Single(u => u.Minute == 1439).Down == 5 && h.Read(next).Single().Minute == 0 && h.Days().Count == 2);
+            h.Flush();
+
+            var again = new NetworkHistory(folder);
+            Check("a restart finds it all", again.Read(day).Sum(u => u.Down) == 162 && again.Read(next).Sum(u => u.Down) == 6);
+            again.Add(Reading(new NetworkUse("c", "x.com", 1000, 0), new NetworkUse("a", "z.com", 2000, 0)), next.ToDateTime(new TimeOnly(0, 1)));
+            again.Flush();
+            var all = new NetworkHistory(folder).Read(next);
+            Check("and adds to the same day with the right names", all.Contains(new(1, "c", "x.com", 1000, 0)) && all.Contains(new(1, "a", "z.com", 2000, 0)) && all.Contains(new(0, "a", "x.com", 6, 6)));
+
+            var crowd = new DateOnly(2026, 12, 20); var c = new NetworkHistory(folder);
+            c.Add(Reading(Enumerable.Range(0, 500).Select(i => new NetworkUse("torrent", $"10{i}", 10, 1)).ToArray()), crowd.ToDateTime(new TimeOnly(1, 0))); c.Flush();
+            Check("a minute with five hundred places keeps the largest and the rest as one", c.Read(crowd).Count == NetworkHistory.PlacesPerMinute + 1 && c.Read(crowd).Sum(u => u.Down) == 5000);
+
+            again.Clear();
+            Check("Clear leaves nothing", !Directory.EnumerateFiles(folder).Any() && again.Days().Count == 0);
+            again.Add(Reading(new NetworkUse("a", "x.com", 1, 1)), next.ToDateTime(new TimeOnly(0, 2))); again.Flush();
+            Check("and recording goes on after it", new NetworkHistory(folder).Read(next) is [{ App: "a", Down: 1 }]);
+        }
+        finally { if (Directory.Exists(folder)) Directory.Delete(folder, true); }
+    }
+
+    static void Damage()
+    {
+        Console.WriteLine("\nA damaged file:");
+        var folder = Folder(); var day = new DateOnly(2026, 12, 16); var path = Path.Combine(folder, "2026-12-16.txt");
+        try
+        {
+            var h = new NetworkHistory(folder);
+            for (int i = 0; i < 5; i++) h.Add(Reading(new NetworkUse($"app{i}", $"place{i}.com", 1000 + i, 10)), day.ToDateTime(new TimeOnly(1, i)));
+            h.Flush();
+            var whole = File.ReadAllText(path); int bad = 0, worst = 0;
+            for (int cut = 0; cut < whole.Length; cut++)
+            {
+                File.WriteAllText(path, whole[..cut]);
+                var r = new NetworkHistory(folder);
+                r.Add(Reading(new NetworkUse("after", "after.com", 77, 7)), day.ToDateTime(new TimeOnly(5, 0))); r.Flush();
+                var uses = new NetworkHistory(folder).Read(day);
+                if (!uses.Contains(new(300, "after", "after.com", 77, 7))) bad++;
+                // Every other row must be one that was really recorded, never a number cut short.
+                if (uses.Any(u => u.App != "after" && !(u.Minute >= 60 && u.Down == 1000 + (u.Minute - 60) && u.Up == 10 && u.App == $"app{u.Minute - 60}"))) worst++;
+            }
+            Check("cut off at any byte, recording goes on", bad == 0, $"{whole.Length} places to cut, {bad} failed");
+            Check("and a number cut short is never read as a smaller one", worst == 0, $"{worst}");
+
+            File.WriteAllText(path, "pulse-network 1\na x\np y\nm 10 0,0,5,5 9,9,1,1 0,0,x,1 0,0\nm 9999 0,0,1,1\nm\nhello\nm 11 0,0,6,6\n");
+            Check("lines that make no sense are skipped", new NetworkHistory(folder).Read(day).Select(u => u.Down).SequenceEqual(new long[] { 5, 6 }));
+
+            using (File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                h = new NetworkHistory(folder);
+                h.Add(Reading(new NetworkUse("a", "b", 1, 1)), day.ToDateTime(new TimeOnly(2, 0))); h.Add(Reading(), day.ToDateTime(new TimeOnly(2, 1)));
+                Check("a file that cannot be written is said, not hidden", h.Problem is not null);
+            }
+            h.Add(Reading(), day.ToDateTime(new TimeOnly(2, 2)));
+            Check("and the amount is written once it can be", h.Problem is null && new NetworkHistory(folder).Read(day).Any(u => u is { App: "a", Down: 1 }));
+        }
+        finally { if (Directory.Exists(folder)) Directory.Delete(folder, true); }
+    }
+
+    static void Tidy()
+    {
+        Console.WriteLine("\nKeeping it small:");
+        var folder = Folder(); var today = new DateOnly(2026, 12, 16);
+        try
+        {
+            // A busy day: 16 hours in use, 12 apps, 5 places each, every minute.
+            var old = today.AddDays(-30); var h = new NetworkHistory(folder); var rnd = new Random(1);
+            for (int m = 0; m < 960; m++)
+                h.Add(Reading(Enumerable.Range(0, 60).Select(i => new NetworkUse($@"C:\Program Files\Company {i % 12}\Application\app{i % 12}.exe", $"place{rnd.Next(300)}.example.com", rnd.Next(1, 5_000_000), rnd.Next(1, 90_000))).ToArray()), old.ToDateTime(new TimeOnly(7, 0)).AddMinutes(m));
+            h.Flush();
+            var path = Path.Combine(folder, old.ToString("yyyy-MM-dd") + ".txt");
+            long before = new FileInfo(path).Length, down = h.Read(old).Sum(u => u.Down), up = h.Read(old).Sum(u => u.Up);
+            h.Add(Reading(new NetworkUse("a", "b", 1, 1)), today.ToDateTime(new TimeOnly(8, 0))); h.Flush();
+            foreach (var d in new[] { 89, 90, 200 }) File.WriteAllText(Path.Combine(folder, today.AddDays(-d).ToString("yyyy-MM-dd") + ".txt"), "pulse-network 1\na x\np y\nm 1 0,0,1,1\n");
+            File.WriteAllText(Path.Combine(folder, "notes.txt"), "not ours");
+
+            h.Tidy(today);
+            long after = new FileInfo(path).Length;
+            Check("an older day is kept by the hour", h.Read(old).All(u => u.Minute % 60 == 0) && after < before, $"{before / 1024} KB to {after / 1024} KB for a very busy day");
+            Check("with every byte still counted", h.Read(old).Sum(u => u.Down) == down && h.Read(old).Sum(u => u.Up) == up);
+            var stamp = File.GetLastWriteTimeUtc(path); h.Tidy(today);
+            Check("and is not rewritten again", File.GetLastWriteTimeUtc(path) == stamp);
+            Check("today stays by the minute", h.Read(today).Single().Minute == 480);
+            Check("ninety days are kept and no more", File.Exists(Path.Combine(folder, "2026-09-18.txt")) && !File.Exists(Path.Combine(folder, "2026-09-17.txt")) && h.Days().Count == 3, string.Join(" ", h.Days()));
+            Check("a file that is not Pulse's is left alone", File.Exists(Path.Combine(folder, "notes.txt")));
+            h.KeepDays = 7; h.Tidy(today);
+            Check("a shorter time takes effect", h.Days().SequenceEqual(new[] { today }));
+        }
+        finally { if (Directory.Exists(folder)) Directory.Delete(folder, true); }
+    }
+
+    static void Cost()
+    {
+        Console.WriteLine("\nCost:");
+        // A full gigabit arrives as some eighty thousand events a second. This is the whole of what
+        // Pulse does for each one, measured on forty apps and places.
+        var t = new NetworkTally(); t.SetOwnAddresses(new HashSet<NetAddress> { Ip("192.168.1.5") });
+        var raw = Enumerable.Range(0, 40).Select(i => Raw((uint)(i % 8), 1460, $"50.1.2.{i}", "192.168.1.5")).ToArray();
+        void Run(int n) { for (int i = 0; i < n; i++) if (NetworkEvent.TryRead(11, raw[i % 40], out var e)) t.Add(e); }
+        Run(200_000); t.Take();
+        long memory = GC.GetAllocatedBytesForCurrentThread(); var clock = Stopwatch.StartNew();
+        Run(2_000_000); clock.Stop(); memory = GC.GetAllocatedBytesForCurrentThread() - memory;
+        double ns = clock.Elapsed.TotalMilliseconds * 1e6 / 2_000_000;
+        Check("an event costs well under a microsecond", ns < 1000, $"{ns:F0} ns each, so {ns * 80_000 / 1e7:F2} % of one core at full gigabit");
+        Check("and no memory", memory < 10_000, $"{memory} bytes for two million events");
+    }
+}

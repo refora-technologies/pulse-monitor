@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The network watcher's own source, so its event reading is tested exactly as Pulse runs it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>WatcherTest</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\..\Models\Network\*.cs" Link="Pulse\%(Filename).cs" />
+    <Compile Include="..\..\..\Services\NetworkWatcher.cs;..\..\..\Services\ProcessNames.cs;..\..\..\Services\AwakeClock.cs" Link="Pulse\%(Filename).cs" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+</Project>

@@ -28,6 +28,9 @@
     <Compile Include="..\Models\TileReading.cs" Link="Models\TileReading.cs" />
     <Compile Include="..\Models\FrameMath.cs" Link="Models\FrameMath.cs" />
     <Compile Include="..\Models\SensorFormat.cs" Link="Models\SensorFormat.cs" />
+    <!-- What the network was used for: counting it, naming it, keeping it. Watching it is each
+         platform's own (Services\NetworkWatcher.cs on Windows). -->
+    <Compile Include="..\Models\Network\*.cs" Link="Models\Network\%(Filename).cs" />
     <!-- The settings and their file format. Where the file lives, and the shortcut keys, are
          each platform's own (AppSettings.Windows.cs on Windows). -->
     <Compile Include="..\Models\AppSettings.cs" Link="Models\AppSettings.cs" />

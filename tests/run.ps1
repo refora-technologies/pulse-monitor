@@ -93,7 +93,10 @@ $suites = @(
     @('in-game overlay',   'ingame',            'InGameTest.exe',       $true),
     @('release notes',     'release-notes',     'NotesTest.exe',        $true),
     # The shared core, on plain .NET with no Windows: what the Linux version will build on.
-    @('shared core',       'core',              'CoreTest.exe',         $false)
+    @('shared core',       'core',              'CoreTest.exe',         $false),
+    # What the network was used for, from made-up traffic. Part of the shared core too.
+    @('network use',       'network',           'NetworkTest.exe',      $false),
+    @('network watcher',   'network-watcher',   'WatcherTest.exe',      $false)
 )
 
 # The release notes suite checks a notes file: the one given, or the latest published.
@@ -116,8 +119,8 @@ foreach ($s in $suites) {
         Write-Output $build
         continue
     }
-    # Every suite is a Windows program except the shared core's, which is plain .NET on purpose.
-    $out = Join-Path $dir $(if ($folder -eq 'core') { 'bin\Release\net10.0' } else { 'bin\Release\net10.0-windows' })
+    # Every suite is a Windows program except the shared core's two, which are plain .NET on purpose.
+    $out = Join-Path $dir $(if ($folder -in 'core', 'network') { 'bin\Release\net10.0' } else { 'bin\Release\net10.0-windows' })
     if ($needsPulse) {
         Copy-Item (Join-Path $pulseOut '*.dll') $out -Force
         # The sensor library sits in a runtimes subfolder of Pulse's output, which a suite loading
