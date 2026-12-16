@@ -2152,13 +2152,13 @@ public class SettingsViewModel : BaseViewModel
     }
 }
 
-/// One language in the panel's list: its own name for itself, or Automatic.
+/// One language in the panel's list, by its own name for itself, or "Same as Windows".
 public sealed class LanguageItem : BaseViewModel
 {
     private readonly string _name;
     public LanguageItem(string code, string name) => (Code, _name) = (code, name);
 
     public string Code { get; }
-    public string Label  => Code == Lang.Automatic ? Lang.T("Automatic") : _name;
-    public string Detail => Code == Lang.Automatic ? Lang.T("The same as Windows, where Pulse has it") : "";
+    public string Label  => Code == Lang.Automatic ? Lang.T("Same as Windows") : _name;
+    public string Detail => "";   // the list's rows are shared with the GPU picker, whose choices have more to say
 }

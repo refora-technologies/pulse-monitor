@@ -892,7 +892,7 @@ msgid "Got it"
 msgstr ""
 
 #: ViewModels/SettingsViewModel.cs
-msgid "The same as Windows, where Pulse has it"
+msgid "Same as Windows"
 msgstr ""
 
 #: ViewModels/ShortcutRowViewModel.cs

@@ -465,7 +465,20 @@
             <Setter Property="BorderBrush" Value="#6D28D9"/>
         </Style>
 
-        <!-- ═══ DARK COMBO BOX ═══ used by the GPU picker -->
+        <!-- ═══ DARK COMBO BOX ═══ used by the GPU picker and the language list -->
+        <!-- A choice's second line. One with nothing more to say takes no room for it, so a list
+             of names alone is a list of single lines. -->
+        <Style x:Key="ComboDetail" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Foreground" Value="#A9A4CE"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+            <Style.Triggers>
+                <Trigger Property="Text" Value="">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
         <Style x:Key="ComboItem" TargetType="ComboBoxItem">
             <Setter Property="Foreground" Value="#DBD7F2"/>
             <Setter Property="FontFamily" Value="{StaticResource Jakarta}"/>
@@ -478,8 +491,7 @@
                             <StackPanel>
                                 <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="SemiBold"
                                            Foreground="{TemplateBinding Foreground}" TextTrimming="CharacterEllipsis"/>
-                                <TextBlock Text="{Binding Detail}" FontSize="10" FontWeight="Medium"
-                                           Foreground="#A9A4CE" Margin="0,2,0,0"/>
+                                <TextBlock Text="{Binding Detail}" Style="{StaticResource ComboDetail}"/>
                             </StackPanel>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -523,19 +535,7 @@
                                                                FontSize="12" FontWeight="SemiBold"
                                                                Foreground="#DBD7F2" TextTrimming="CharacterEllipsis"/>
                                                     <TextBlock Text="{Binding SelectedItem.Detail, RelativeSource={RelativeSource AncestorType=ComboBox}}"
-                                                               FontSize="10" FontWeight="Medium"
-                                                               Foreground="#A9A4CE" Margin="0,2,0,0">
-                                                        <TextBlock.Style>
-                                                            <!-- A choice with nothing more to say takes one line. -->
-                                                            <Style TargetType="TextBlock">
-                                                                <Style.Triggers>
-                                                                    <Trigger Property="Text" Value="">
-                                                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                                                    </Trigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </TextBlock.Style>
-                                                    </TextBlock>
+                                                               Style="{StaticResource ComboDetail}"/>
                                                 </StackPanel>
                                                 <Path Grid.Column="1" Data="M 0,0 L 5,5 L 10,0"
                                                       Stroke="#7C77A0" StrokeThickness="1.6"

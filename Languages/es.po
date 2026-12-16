@@ -892,8 +892,8 @@ msgid "Got it"
 msgstr "Entendido"
 
 #: ViewModels/SettingsViewModel.cs
-msgid "The same as Windows, where Pulse has it"
-msgstr "El mismo que Windows, si Pulse lo tiene"
+msgid "Same as Windows"
+msgstr "El mismo que Windows"
 
 #: ViewModels/ShortcutRowViewModel.cs
 msgid "Press a combination…  Esc to cancel"
