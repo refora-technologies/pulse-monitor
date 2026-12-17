@@ -635,8 +635,8 @@
             <Setter Property="Foreground" Value="#D3CFEC"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="1.5"/>
-            <Setter Property="Padding" Value="11,0"/>
-            <Setter Property="MinHeight" Value="28"/>
+            <Setter Property="Padding" Value="15,0"/>
+            <Setter Property="MinHeight" Value="30"/>
             <Setter Property="FontSize" Value="11.5"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontFamily" Value="{StaticResource Jakarta}"/>
@@ -645,21 +645,14 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="8" SnapsToDevicePixels="True"
+                        <Border x:Name="Bd" CornerRadius="5" SnapsToDevicePixels="True"
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 Padding="{TemplateBinding Padding}">
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <TextBlock x:Name="Icon" Text="{TemplateBinding Tag}" FontFamily="Segoe MDL2 Assets" FontSize="11"
-                                           Foreground="#A78BFA" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                                <ContentPresenter VerticalAlignment="Center"/>
-                            </StackPanel>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="Tag" Value="{x:Null}">
-                                <Setter TargetName="Icon" Property="Visibility" Value="Collapsed"/>
-                            </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="#2C2750"/>
                                 <Setter Property="Foreground" Value="#FFFFFF"/>
@@ -1105,7 +1098,7 @@
                                            TextWrapping="Wrap" VerticalAlignment="Center"
                                            Margin="0,0,70,0"/>
                                 <!-- Without this there was no way out of a download at all. -->
-                                <Button Tag="&#xE711;" Content="{v:T 'Cancel'}" Style="{StaticResource LinkBtn}"
+                                <Button Content="{v:T 'Cancel'}" Style="{StaticResource LinkBtn}"
                                         HorizontalAlignment="Right" VerticalAlignment="Center"
                                         Click="BtnCancelDownload_Click"
                                         ToolTip="{v:T 'Stop downloading this update'}"/>
@@ -1124,7 +1117,7 @@
                             <TextBlock Text="{v:T 'ACTIVE TILES'}" Style="{StaticResource SectionTitle}"/>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Tag="&#xE7A7;" Content="{v:T 'Reset order'}" Style="{StaticResource LinkBtn}"
+                            <Button Content="{v:T 'Reset order'}" Style="{StaticResource LinkBtn}"
                                     Margin="0,0,10,0" Click="BtnResetTileOrder_Click"
                                     ToolTip="{v:T 'Put the tiles back to the default arrangement'}"/>
                             <TextBlock FontSize="10.5" FontWeight="SemiBold" VerticalAlignment="Center">
@@ -1426,7 +1419,7 @@
                                         IsSnapToTickEnabled="True" TickFrequency="0.05"
                                         Value="{Binding OverlayScale, Mode=TwoWay}"/>
 
-                                <Button Tag="&#xE7A7;" Style="{StaticResource LinkBtn}" Content="{v:T 'Reset to default look'}"
+                                <Button Style="{StaticResource LinkBtn}" Content="{v:T 'Reset to default look'}"
                                         HorizontalAlignment="Right" Margin="0,13,0,0"
                                         AutomationProperties.Name="{v:T 'Reset overlay opacity, background and size to their defaults'}"
                                         ToolTip="{v:T 'Puts opacity, background and size back to how Pulse looks out of the box. Use this if the overlay has been resized larger than the screen.'}"
@@ -1792,7 +1785,7 @@
                                         <Run Text="{v:T 'Turned off for:', Context='before the names of games'}" Foreground="#8B86B4"/>
                                         <Run Text="{Binding InGameExcludedSummary, Mode=OneWay}" Foreground="#A9A4CE"/>
                                     </TextBlock>
-                                    <Button Tag="&#xE7E8;" Grid.Column="1" Style="{StaticResource LinkBtn}" Content="{v:T 'Turn back on'}" Margin="8,0,0,0" VerticalAlignment="Center"
+                                    <Button Grid.Column="1" Style="{StaticResource LinkBtn}" Content="{v:T 'Turn back on'}" Margin="8,0,0,0" VerticalAlignment="Center"
                                             ToolTip="{v:T 'Show the in-game overlay in these games again'}"
                                             Click="InGameClearExclusions_Click"/>
                                 </Grid>
@@ -1980,7 +1973,7 @@
                                             IsSnapToTickEnabled="True" TickFrequency="0.05"
                                             Value="{Binding InGameScale, Mode=TwoWay}"/>
 
-                                    <Button Tag="&#xE7A7;" Style="{StaticResource LinkBtn}" Content="{v:T 'Reset to default look'}"
+                                    <Button Style="{StaticResource LinkBtn}" Content="{v:T 'Reset to default look'}"
                                             HorizontalAlignment="Right" Margin="0,13,0,0"
                                             AutomationProperties.Name="{v:T 'Reset the in-game overlay\'s position, layout, opacity, background and size'}"
                                             Click="ResetInGameLook_Click"/>
@@ -2074,7 +2067,7 @@
                                             <Run Text="{Binding InGameSelectedCount, Mode=OneWay}" Foreground="#A78BFA"/>
                                             <Run Text="{v:T 'chosen. Drag the handle on a tile to reorder; the in-game overlay uses this order. Frame rate and 1% low are measured from the game\'s own frames.', Context='after a number of readings'}"/>
                                         </TextBlock>
-                                        <Button Tag="&#xE7A7;" Grid.Column="1" Content="{v:T 'Reset order'}" Style="{StaticResource LinkBtn}" Margin="8,0,0,0" VerticalAlignment="Top"
+                                        <Button Grid.Column="1" Content="{v:T 'Reset order'}" Style="{StaticResource LinkBtn}" Margin="8,0,0,0" VerticalAlignment="Top"
                                                 ToolTip="{v:T 'Put these back in the window overlay\'s order'}"
                                                 Click="BtnResetInGameTileOrder_Click"/>
                                     </Grid>
