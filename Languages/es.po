@@ -1035,6 +1035,10 @@ msgstr "tu superposición lee esta"
 msgid "not the one your overlay shows"
 msgstr "no es la que muestra tu superposición"
 
+#: ViewModels/SensorsViewModel.cs
+msgid "1 sensor"
+msgstr "1 sensor"
+
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SensorsViewModel.cs
 msgid "{0} sensors"

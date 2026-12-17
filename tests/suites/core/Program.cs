@@ -127,7 +127,7 @@ class Program
             Check("Automatic: Simplified Chinese for Singapore", Lang.Current == "zh-CN");
             Lang.Use(Lang.Automatic, "zh-TW");
             Check("Automatic: not for Taiwan, which writes Traditional Chinese", Lang.Current == "en");
-            Lang.Use(Lang.Automatic, "fr-FR");
+            Lang.Use(Lang.Automatic, "fi-FI");
             Check("Automatic: English where there is no translation", Lang.Current == "en" && Lang.T("Reset order") == "Reset order");
             Lang.Use("ja", "zh-CN");
             Check("a language that is gone means English", Lang.Current == "en");

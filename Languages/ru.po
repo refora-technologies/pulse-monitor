@@ -1035,6 +1035,10 @@ msgstr "используется в оверлее"
 msgid "not the one your overlay shows"
 msgstr "не используется в оверлее"
 
+#: ViewModels/SensorsViewModel.cs
+msgid "1 sensor"
+msgstr "Датчиков: 1"
+
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SensorsViewModel.cs
 msgid "{0} sensors"

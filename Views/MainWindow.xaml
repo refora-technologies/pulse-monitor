@@ -136,15 +136,15 @@
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Pill" CornerRadius="9" BorderThickness="1" Padding="10,8"
                                 Background="#0B0A16" BorderBrush="#18162A">
-                            <StackPanel Orientation="Horizontal">
-                                <Grid Width="28" Height="15" VerticalAlignment="Center" Margin="0,0,9,0">
+                            <DockPanel>
+                                <Grid DockPanel.Dock="Left" Width="28" Height="15" VerticalAlignment="Center" Margin="0,0,9,0">
                                     <TextBlock x:Name="Glyph" Text="{Binding StatusGlyph}"
                                                FontFamily="Segoe MDL2 Assets" FontSize="11"
                                                Foreground="#6E6A96"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Grid>
                                 <ContentPresenter VerticalAlignment="Center"/>
-                            </StackPanel>
+                            </DockPanel>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -995,7 +995,7 @@
                                 <TextBlock FontSize="13" FontWeight="Bold" Foreground="#EDE9FC" Margin="0,0,0,3"
                                            Text="{v:TF '{}{0} is available', Path=BannerVersion}"/>
                                 <TextBlock Text="{v:T 'Update Now installs it and opens Pulse again'}"
-                                           FontSize="10.5" FontWeight="Medium" Foreground="#A78BFA"/>
+                                           TextWrapping="Wrap" FontSize="10.5" FontWeight="Medium" Foreground="#A78BFA"/>
                             </StackPanel>
                             <!-- Update button -->
                             <Button Grid.Column="2" Content="{v:T 'Update Now'}" Style="{StaticResource AccentBtn}"
@@ -1190,16 +1190,19 @@
                                                     AutomationProperties.Name="{Binding AccessibleName, Mode=OneWay}"
                                                     AutomationProperties.HelpText="{v:T 'Enter explains what this tile needs. Alt with an arrow key moves it.'}"
                                                     ToolTip="{Binding StatusHint, Mode=OneWay}">
-                                                <TextBlock FontSize="11.5" Margin="0,0,14,0">
-                                                    <Run Text="{Binding Definition.Label, Mode=OneWay}"
-                                                         Foreground="#7D78A6" FontWeight="Medium"/>
-                                                    <Run Text=" "/>
-                                                    <Run Text="{Binding DisplayUnit, Mode=OneWay}"
-                                                         Foreground="#55517A" FontSize="10"/>
-                                                    <!-- Chosen, but held back until it can read. -->
-                                                    <Run Text="{Binding PausedTag, Mode=OneWay}"
-                                                         Foreground="#B89A5A" FontSize="9.5" FontWeight="SemiBold"/>
-                                                </TextBlock>
+                                                <DockPanel Margin="0,0,14,0">
+                                                    <!-- Chosen, but held back until it can read. Clear of the handle,
+                                                         with the name shortened when a language needs more room. -->
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding PausedTag, Mode=OneWay}" Margin="6,0,0,0"
+                                                               Foreground="#B89A5A" FontSize="9.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                    <TextBlock FontSize="11.5" TextTrimming="CharacterEllipsis">
+                                                        <Run Text="{Binding Definition.Label, Mode=OneWay}"
+                                                             Foreground="#7D78A6" FontWeight="Medium"/>
+                                                        <Run Text=" "/>
+                                                        <Run Text="{Binding DisplayUnit, Mode=OneWay}"
+                                                             Foreground="#55517A" FontSize="10"/>
+                                                    </TextBlock>
+                                                </DockPanel>
                                             </Button>
 
                                             <!-- Drag handle. Kept separate from the checkbox so a
@@ -1304,7 +1307,7 @@
                                 BorderBrush="#1C1A30" BorderThickness="1" Margin="0,0,0,8">
                             <StackPanel>
                                 <TextBlock Text="{v:T 'Which GPU the GPU tiles read from'}"
-                                           FontSize="10.5" FontWeight="Medium"
+                                           TextWrapping="Wrap" FontSize="10.5" FontWeight="Medium"
                                            Foreground="#8B86B4" Margin="0,0,0,12"/>
                                 <!-- One way on purpose. What is shown as selected is not always
                                      what the user chose: when their GPU is switched off the
@@ -1373,7 +1376,7 @@
                                     </TextBlock>
                                 </Grid>
                                 <TextBlock Text="{v:T 'How visible the overlay is over your games'}"
-                                           FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4" Margin="0,0,0,12"/>
+                                           TextWrapping="Wrap" FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4" Margin="0,0,0,12"/>
                                 <Slider Style="{StaticResource VioletSlider}"
                                         AutomationProperties.Name="{v:T 'Overlay opacity'}"
                                         Minimum="0.2" Maximum="1.0" SmallChange="0.05"
@@ -1412,7 +1415,7 @@
                                     </TextBlock>
                                 </Grid>
                                 <TextBlock Text="{v:T 'How large the overlay is on screen'}"
-                                           FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4" Margin="0,0,0,12"/>
+                                           TextWrapping="Wrap" FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4" Margin="0,0,0,12"/>
                                 <Slider Style="{StaticResource VioletSlider}"
                                         AutomationProperties.Name="{v:T 'Overlay size'}"
                                         Minimum="0.75" Maximum="1.5" SmallChange="0.05" LargeChange="0.25"
@@ -1433,7 +1436,7 @@
                                 <TextBlock Text="{v:T 'Polling Rate'}" FontSize="13" FontWeight="SemiBold"
                                            Foreground="#DBD7F2" Margin="0,0,0,2"/>
                                 <TextBlock Text="{v:T 'How often sensor values refresh'}"
-                                           FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4" Margin="0,0,0,12"/>
+                                           TextWrapping="Wrap" FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4" Margin="0,0,0,12"/>
                                 <Border Background="#0A0918" CornerRadius="10"
                                         BorderBrush="#181530" BorderThickness="1" Padding="3">
                                     <Grid>
@@ -1471,7 +1474,7 @@
                                 <TextBlock Text="{v:T 'Network Units'}" FontSize="13" FontWeight="SemiBold"
                                            Foreground="#DBD7F2" Margin="0,0,0,2"/>
                                 <TextBlock Text="{v:T 'Megabytes like a download, or megabits like Task Manager'}"
-                                           FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4" Margin="0,0,0,12"/>
+                                           TextWrapping="Wrap" FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4" Margin="0,0,0,12"/>
                                 <Border Background="#0A0918" CornerRadius="10"
                                         BorderBrush="#181530" BorderThickness="1" Padding="3">
                                     <Grid>
@@ -1845,7 +1848,7 @@
                                     <TextBlock Text="{v:T 'Layout'}" FontSize="12" FontWeight="SemiBold"
                                                Foreground="#A9A4CE" Margin="0,0,0,4"/>
                                     <TextBlock Text="{v:T 'One reading per line, or all of them on one straight line'}"
-                                               FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4" Margin="0,0,0,10"/>
+                                               TextWrapping="Wrap" FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4" Margin="0,0,0,10"/>
                                     <Border Background="#0A0918" CornerRadius="10"
                                             BorderBrush="#181530" BorderThickness="1" Padding="3">
                                         <Grid>
@@ -2274,7 +2277,7 @@
                                 </Button>
                             </Grid>
                             <TextBlock Text="{v:T 'Pulse checks automatically on startup'}"
-                                       FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"/>
+                                       TextWrapping="Wrap" FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"/>
 
                             <!-- Places to go, as one grouped list: each row says where it leads
                                  in full, so nothing needs a tooltip to be understood. -->

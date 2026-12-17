@@ -470,7 +470,7 @@ public sealed class NetworkUseViewModel : BaseViewModel
             try { culture = CultureInfo.GetCultureInfo(Lang.Current); }
             catch (CultureNotFoundException) { }        // a language Windows has no calendar words for
         }
-        return at.ToString(format, culture);
+        return NetworkText.Day(at, format, culture);
     }
 
     private static string Clock(DateTime at) => at.ToString("t", CultureInfo.CurrentCulture);

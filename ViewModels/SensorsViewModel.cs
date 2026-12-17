@@ -473,7 +473,7 @@ public sealed class SensorPart : BaseViewModel
         };
 
         int count = Nodes.Sum(n => n.Rows.Count);
-        More = count > 0 ? Lang.T("{0} sensors", count) : "";
+        More = count == 1 ? Lang.T("1 sensor") : count > 0 ? Lang.T("{0} sensors", count) : "";
         Refresh();
     }
 

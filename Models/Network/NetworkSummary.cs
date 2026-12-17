@@ -254,6 +254,19 @@ public static class NetworkText
     }
 
     /// <summary>
+    /// A date the way its language writes it: "18 Dec", but "18. Dez" in German and "12月18日" in Chinese.
+    /// No full stop at the end, as a date often ends a sentence.
+    /// </summary>
+    public static string Day(DateTime at, string format, CultureInfo culture)
+    {
+        if (culture.TwoLetterISOLanguageName == "en") return at.ToString(format, culture);
+        static string Short(string pattern) => pattern.Replace("MMMM", "MMM").Replace("'de' ", "").Replace("'г'.", "").TrimEnd();
+        string day = Short(culture.DateTimeFormat.MonthDayPattern);
+        if (format.EndsWith(" d", StringComparison.Ordinal)) return at.ToString(format, culture) + (day.StartsWith("d.", StringComparison.Ordinal) ? "." : "");
+        return at.ToString(format.Replace("d MMM", day).Replace("MMM yyyy", Short(culture.DateTimeFormat.YearMonthPattern)), culture).TrimEnd('.');
+    }
+
+    /// <summary>
     /// Whether every word typed is somewhere in these texts, whatever the capitals and accents:
     /// "espana" finds España.
     /// </summary>

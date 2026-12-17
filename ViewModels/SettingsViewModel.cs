@@ -67,7 +67,7 @@ public class TileSelectionItem : BaseViewModel
     public bool IsPaused => IsSelected && !IsAvailable;
 
     /// Said on the chip, because a chosen tile missing from the overlay otherwise looks lost.
-    public string PausedTag => IsPaused ? "   " + Lang.T("PAUSED") : "";
+    public string PausedTag => IsPaused ? Lang.T("PAUSED") : "";
 
     public bool CanBeFixed => Status is TileStatus.NeedsDriver or TileStatus.DriverNotLoading;
 
@@ -825,7 +825,7 @@ public class SettingsViewModel : BaseViewModel
             foreach (var other in ShortcutRows)
             {
                 if (other.Action == action || other.Binding != shortcut) continue;
-                return Lang.T("{0} is already set to “{1}”.", shortcut, other.Label.ToLowerInvariant());
+                return Lang.T("{0} is already set to “{1}”.", shortcut, other.Label);
             }
         }
 

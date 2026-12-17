@@ -1035,6 +1035,10 @@ msgstr ""
 msgid "not the one your overlay shows"
 msgstr ""
 
+#: ViewModels/SensorsViewModel.cs
+msgid "1 sensor"
+msgstr ""
+
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SensorsViewModel.cs
 msgid "{0} sensors"

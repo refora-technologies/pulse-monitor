@@ -554,6 +554,10 @@ class Program
         Check("searching: any part, any capitals, accents or not, and every word", NetworkText.Matches("CHROME", "Google Chrome", "chrome.exe") && NetworkText.Matches("espana", "España")
             && NetworkText.Matches("github states", "github.com", "United States") && !NetworkText.Matches("github france", "github.com", "United States") && NetworkText.Matches("  ", "x"));
         Check("never a thousand of one unit", A(1023L << 10) == "1.00 MB" && A(1023L << 20) == "1.00 GB", A(1023L << 10));
+        string On(string format, string language) => NetworkText.Day(new DateTime(2026, 12, 18), format, System.Globalization.CultureInfo.GetCultureInfo(language));
+        Check("dates as each language writes them", On("d MMM", "en-US") == "18 Dec" && On("d MMM", "de") == "18. Dez" && On("ddd d", "de").EndsWith(" 18.") && On("d MMM", "zh-CN") == "12月18日"
+            && On("MMM yyyy", "zh-CN") == "2026年12月" && On("d MMM", "fr") == "18 déc" && On("d MMM", "pt-BR") == "18 dez" && On("d MMM", "es") == "18 dic" && On("d MMM", "ru") == "18 дек" && On("MMM yyyy", "ru") == "дек. 2026",
+            string.Join(", ", new[] { "en-US", "de", "fr", "pt-BR", "es", "ru", "zh-CN" }.SelectMany(l => new[] { "d MMM", "ddd d", "MMM yyyy", "dddd d MMM" }.Select(f => On(f, l)))));
         Check("speeds in bytes", NetworkText.Speed(0, false) == "0.00 KB/s" && NetworkText.Speed(1.5 * 1048576, false) == "1.50 MB/s" && NetworkText.Speed(200 * 1024, false) == "200 KB/s");
         Check("and in bits, as internet plans count them", NetworkText.Speed(12_500_000, true) == "100 Mbps" && NetworkText.Speed(1000, true) == "8.00 Kbps");
     }
