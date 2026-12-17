@@ -218,6 +218,11 @@ public sealed class InGameOverlayService : IDisposable
         bool entered = false;
         foreach (var (pid, window) in ProgramWindows.OnScreenNow())
         {
+            if (_shownGame?.Pid == pid && _shownWindow is { } followed && !ProgramWindows.IsOnScreen(followed.Handle))
+            {
+                _shownWindow = (pid, window);
+                return;
+            }
             if (pid == front) continue;
             var info = CheckGame(pid, settings, window);
             // Each is asked, though one has been found: a program is only known to draw all the time
@@ -286,7 +291,9 @@ public sealed class InGameOverlayService : IDisposable
         if (_loaded.Contains(pid) && (_shownGame is null || _shownGame?.Pid == pid || !info.OnlyWhileDrawing || !Rests(pid, out _)))
         {
             _shownGame = info;
-            _shownWindow = (pid, window);
+            // A program may have several windows, and the one in front be minimised or a small one
+            // beside the picture. One that can be seen is kept.
+            if (_shownWindow?.Pid != pid || ProgramWindows.IsOnScreen(window)) _shownWindow = (pid, window);
         }
         return info;
     }
