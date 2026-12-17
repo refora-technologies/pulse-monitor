@@ -12,11 +12,11 @@ internal sealed class DrawingRhythm
 {
     /// How long it draws without a break before the overlay goes in. Scrolling a page or a short
     /// animation is not drawing all the time.
-    public static readonly TimeSpan Settle = TimeSpan.FromSeconds(10);
+    public static readonly TimeSpan Settle = TimeSpan.FromSeconds(5);
 
-    /// How long it draws again, after it stopped, before the overlay comes back: longer than a
-    /// click somewhere in it keeps it drawing, so the overlay does not come and go.
-    public static readonly TimeSpan Back = TimeSpan.FromSeconds(5);
+    /// How long it draws again, after it stopped, before the overlay comes back: longer than one
+    /// frame counts as drawing (<see cref="StoppedMs"/>), so a click somewhere in it is not enough.
+    public static readonly TimeSpan Back = TimeSpan.FromSeconds(2.5);
 
     /// <summary>The frames a second it takes.</summary>
     /// <remarks>
@@ -29,6 +29,9 @@ internal sealed class DrawingRhythm
     public const ulong StoppedMs = 2000;
 
     private DateTime? _drawingSince, _backSince;
+
+    /// It draws, and not yet for long enough.
+    public bool IsSettling => _drawingSince is not null;
 
     /// It has stopped, and the overlay is out of it.
     public bool IsResting { get; private set; }

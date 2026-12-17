@@ -43,6 +43,12 @@ public sealed class InGameOverlayService : IDisposable
     private readonly InGameBlockWriter _writer = new();
     private readonly Dictionary<int, (GameInfo Info, DateTime CheckedAt)> _checked = new();
     private readonly HashSet<int> _loaded = new();
+
+    /// Of those, the ones with the overlay part of another Pulse, from before an update.
+    private readonly HashSet<int> _outdated = new();
+
+    /// A program that draws and is being watched before the overlay goes in, for the status.
+    private string? _watched;
     private readonly HashSet<int> _loadFailed = new();
     private readonly Dictionary<int, DateTime> _firstSeen = new();
     private readonly Dictionary<int, DateTime> _readySince = new();
@@ -144,6 +150,7 @@ public sealed class InGameOverlayService : IDisposable
         GameInfo? found = pid == 0 || pid == Environment.ProcessId ? null : CheckGame(pid, settings, GetForegroundWindow());
 
         // A game the overlay can go into, in front: it becomes the game.
+        _watched = null;
         if (found is { } front) found = Enter(app, front, GetForegroundWindow(), settings);
 
         // The game keeps the overlay until it is closed, turned off in Pulse, or minimised.
@@ -166,6 +173,7 @@ public sealed class InGameOverlayService : IDisposable
 
         if (found is { } info && IsAGame(info))
         {
+            if (info.Verdict == Verdict.WhileDrawing) info = info with { OnlyWhileDrawing = RhythmOf(pid).IsSettling };
             _lastGame = info;
             if (!string.Equals(_turnedOffNote?.Exe, ExeName(info), StringComparison.OrdinalIgnoreCase)) _turnedOffNote = null;
             if (GameCheck.IsExclusiveFullScreen()) _exclusive.Add(pid); else _exclusive.Remove(pid);
@@ -200,7 +208,7 @@ public sealed class InGameOverlayService : IDisposable
         {
             _lastGame = null;
             bool stillOff = _turnedOffNote is { } note && settings.InGameExcludedGames.Contains(note.Exe, StringComparer.OrdinalIgnoreCase);
-            SetStatus(stillOff ? _turnedOffNote!.Value.Text : Lang.T("Waiting for a game"), null, tone: stillOff ? StatusTone.PassedOver : StatusTone.Waiting);
+            SetStatus(_watched is { } watched ? Lang.T("Getting ready in {0}", watched) : stillOff ? _turnedOffNote!.Value.Text : Lang.T("Waiting for a game"), null, tone: stillOff ? StatusTone.PassedOver : StatusTone.Waiting);
         }
     }
 
@@ -234,6 +242,9 @@ public sealed class InGameOverlayService : IDisposable
         }
     }
 
+    /// Whether the overlay is in it from before Pulse was started again: it has had its wait.
+    private static bool IsInIt(int pid) => InGameLoader.ReadStatus(pid) is not null;
+
     /// Whether a program the overlay is in has stopped drawing, by the overlay's own report from there.
     private bool Rests(int pid, out bool justStopped)
     {
@@ -254,9 +265,13 @@ public sealed class InGameOverlayService : IDisposable
 
         // Not known to be a game: like one while it draws all the time, and from then on, as the
         // overlay is in it and steps back by itself when the drawing stops.
-        if (info.Verdict == Verdict.WhileDrawing && (RhythmOf(pid).HasSettled(FpsOf(pid), _reach, DateTime.UtcNow) || _loaded.Contains(pid)))
+        if (info.Verdict == Verdict.WhileDrawing && (RhythmOf(pid).HasSettled(FpsOf(pid), _reach, DateTime.UtcNow) || _loaded.Contains(pid) || IsInIt(pid)))
             info = info with { Verdict = Verdict.Allowed, OnlyWhileDrawing = true };
-        if (info.Verdict != Verdict.Allowed) return info;
+        if (info.Verdict != Verdict.Allowed)
+        {
+            if (info.Verdict == Verdict.WhileDrawing && RhythmOf(pid).IsSettling) _watched = info.Name;
+            return info;
+        }
 
         if (!_loaded.Contains(pid) && !_loadFailed.Contains(pid))
         {
@@ -322,6 +337,11 @@ public sealed class InGameOverlayService : IDisposable
 
         bool drawing = fresh && status!.Value.State == InGameLoader.State.Drawing;
         Suppress(app, drawing);
+        if (_outdated.Contains(pid))
+        {
+            SetStatus(Lang.T("{0} still has the overlay from before Pulse was updated. Close {0} and open it again to get the new one", info.Name), ExeName(info), tone: StatusTone.PassedOver);
+            return;
+        }
         if (!visible)
         {
             SetStatus(Lang.T("The overlay is hidden, so nothing is shown in {0}", info.Name), ExeName(info));
@@ -374,6 +394,7 @@ public sealed class InGameOverlayService : IDisposable
         Verdict.Unrecognised => Lang.T("Not in {0}: it does not look like a game. If it is one, Pulse can show in it", info.Name),
         Verdict.WhileDrawing when FpsService.IsStarted && FpsService.Instance.HearsNothing =>
             Lang.T("Windows is not giving Pulse any frame rates, so it cannot tell when {0} draws. Restarting the PC usually helps", info.Name),
+        Verdict.WhileDrawing when info.OnlyWhileDrawing => Lang.T("Getting ready in {0}", info.Name),
         Verdict.WhileDrawing => Lang.T("{0} is not drawing all the time, so the window overlay is shown", info.Name),
         // Left during its few seconds' wait: it goes in once the game is back in front.
         Verdict.Allowed => Lang.T("Getting ready in {0}: it shows when you go back to the game", info.Name),
@@ -430,9 +451,9 @@ public sealed class InGameOverlayService : IDisposable
         catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { return false; }
     }
 
-    /// Windows ends a program that crashed with the error itself, all of which are negative here
-    /// (0xC0000005 for touching memory that is not its own).
-    internal static bool IsACrash(int exitCode) => exitCode < 0;
+    /// Windows ends a program that crashed with the error itself, such as 0xC0000005 for touching
+    /// memory that is not its own. One ended from outside has whatever code that gave it, often -1.
+    internal static bool IsACrash(int exitCode) => (uint)exitCode is >= 0xC0000000 and < 0xD0000000;
 
     /// Turns the overlay off for one game, as the player's own button does, and says why.
     private void TurnOff(App app, GameInfo game, string why)
@@ -457,7 +478,12 @@ public sealed class InGameOverlayService : IDisposable
         try
         {
             using var process = Process.GetProcessById(pid);
-            if (InGameLoader.IsLoaded(process)) return null;  // already there: from earlier, or another Pulse run
+            if (InGameLoader.IsLoaded(process))       // already there: from earlier, or another Pulse run
+            {
+                if (InGameLoader.IsFromAnotherPulse(process) && _outdated.Add(pid))
+                    LogService.Info(nameof(InGameOverlayService), $"Process {pid} has the in-game overlay of another Pulse build, from before an update. It stays until the program is closed.");
+                return null;
+            }
         }
         catch (ArgumentException) { return "the game closed"; }
 
@@ -528,7 +554,7 @@ public sealed class InGameOverlayService : IDisposable
         // Forget games that have closed, so their process ids can be used again.
         foreach (var gone in _checked.Keys.Where(p => !IsRunning(p)).ToList())
         {
-            _checked.Remove(gone); _loaded.Remove(gone); _loadFailed.Remove(gone); _firstSeen.Remove(gone); _readySince.Remove(gone); _exclusive.Remove(gone); _rhythms.Remove(gone);
+            _checked.Remove(gone); _loaded.Remove(gone); _outdated.Remove(gone); _loadFailed.Remove(gone); _firstSeen.Remove(gone); _readySince.Remove(gone); _exclusive.Remove(gone); _rhythms.Remove(gone);
         }
         return info;
     }

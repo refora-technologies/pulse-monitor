@@ -37,8 +37,10 @@ $sources += @('imgui_impl_dx11', 'imgui_impl_dx12') | ForEach-Object { "`"$imgui
 # runtime installed in the game; IM_ASSERT never stops the game (src\imconfig_pulse.h).
 $defines = '/DNDEBUG /DIMGUI_USER_CONFIG="\"imconfig_pulse.h\""'
 if ($Testing) { $defines += ' /DPULSE_INGAME_TESTING' }
-$cl = "cl /nologo /std:c++17 /O2 /MT /EHa /W3 /LD $defines /I`"$here\src`" /I`"$imgui`" " + ($sources -join ' ') +
-      " /Fo`"$obj\\`" /Fe`"$dest\pulse_ingame.dll`" /link d3d11.lib d3d12.lib dxgi.lib user32.lib d3dcompiler.lib"
+# /Brepro: the same code gives the same file, stamp included, which is how Pulse tells whether the
+# overlay in a game that is running is from before an update (InGameLoader.IsFromAnotherPulse).
+$cl = "cl /nologo /Brepro /std:c++17 /O2 /MT /EHa /W3 /LD $defines /I`"$here\src`" /I`"$imgui`" " + ($sources -join ' ') +
+      " /Fo`"$obj\\`" /Fe`"$dest\pulse_ingame.dll`" /link /Brepro d3d11.lib d3d12.lib dxgi.lib user32.lib d3dcompiler.lib"
 
 $script = Join-Path $obj 'build.cmd'
 Set-Content $script "@echo off`r`ncall `"$devcmd`" -arch=x64 -host_arch=x64 >nul 2>nul`r`n$cl`r`n" -Encoding ASCII

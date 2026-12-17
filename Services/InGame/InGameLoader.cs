@@ -91,6 +91,40 @@ internal static class InGameLoader
     /// </summary>
     public static bool IsLoaded(Process process) => GameCheck.LoadedModuleNames(process).Contains(DllName);
 
+    /// <summary>
+    /// Whether the overlay part in this game is another build than the one Pulse has now. An
+    /// update cannot change the one in a game that is running: it stays until the game closes.
+    /// </summary>
+    public static bool IsFromAnotherPulse(Process process)
+    {
+        try
+        {
+            IntPtr at = IntPtr.Zero; int size = 0;
+            foreach (ProcessModule m in process.Modules)
+                if (string.Equals(m.ModuleName, DllName, StringComparison.OrdinalIgnoreCase)) { at = m.BaseAddress; size = m.ModuleMemorySize; break; }
+            if (at == IntPtr.Zero) return false;
+
+            // When it was linked, as the file itself says, and how large it is in memory.
+            var head = new byte[1024]; var now = new byte[1024];
+            IntPtr handle = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, false, process.Id);
+            if (handle == IntPtr.Zero) return false;
+            try { if (!ReadProcessMemory(handle, at, head, (UIntPtr)head.Length, out _)) return false; }
+            finally { CloseHandle(handle); }
+            using (var file = File.OpenRead(DllPath)) file.ReadExactly(now);
+            return Build(head) is { } inside && Build(now) is { } ours && inside != ours;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or System.ComponentModel.Win32Exception) { return false; }
+    }
+
+    /// The build a library's first bytes describe: when it was linked and its size in memory.
+    internal static (uint Linked, uint Size)? Build(byte[] head)
+    {
+        if (head.Length < 0x40 || head[0] != 'M' || head[1] != 'Z') return null;
+        int pe = BitConverter.ToInt32(head, 0x3C);
+        if (pe < 0 || pe + 0x54 > head.Length || head[pe] != 'P' || head[pe + 1] != 'E') return null;
+        return (BitConverter.ToUInt32(head, pe + 8), BitConverter.ToUInt32(head, pe + 0x50));
+    }
+
     /// What the overlay in a game says it is doing (InGame/src/pulse_ingame_shared.h, Status).
     public enum State : uint { Starting = 0, Drawing = 1, Hidden = 2, NotDirectX = 3, SwitchedOff = 4, DrawsParts = 5, Unknown = 99 }
 
@@ -131,6 +165,7 @@ internal static class InGameLoader
     [DllImport("kernel32.dll", SetLastError = true)] private static extern IntPtr VirtualAllocEx(IntPtr process, IntPtr address, UIntPtr size, uint type, uint protect);
     [DllImport("kernel32.dll", SetLastError = true)] private static extern bool VirtualFreeEx(IntPtr process, IntPtr address, UIntPtr size, uint type);
     [DllImport("kernel32.dll", SetLastError = true)] private static extern bool WriteProcessMemory(IntPtr process, IntPtr address, byte[] buffer, UIntPtr size, out UIntPtr written);
+    [DllImport("kernel32.dll", SetLastError = true)] private static extern bool ReadProcessMemory(IntPtr process, IntPtr address, [Out] byte[] buffer, UIntPtr size, out UIntPtr read);
     [DllImport("kernel32.dll", SetLastError = true)] private static extern IntPtr CreateRemoteThread(IntPtr process, IntPtr attributes, UIntPtr stack, IntPtr start, IntPtr parameter, uint flags, out uint id);
     [DllImport("kernel32.dll")] private static extern uint WaitForSingleObject(IntPtr handle, uint milliseconds);
     [DllImport("kernel32.dll")] private static extern bool GetExitCodeThread(IntPtr thread, out uint code);

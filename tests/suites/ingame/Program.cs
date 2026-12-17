@@ -414,7 +414,7 @@ class Program
         var crash = service.GetMethod("IsACrash", Any)!;
         bool Crash(int code) => (bool)crash.Invoke(null, new object[] { code })!;
         Check("a video player closed after a short video is not blamed, one that crashed is",
-              !Crash(0) && !Crash(1) && !Crash(255) && Crash(unchecked((int)0xC0000005)) && Crash(unchecked((int)0xC0000409))
+              !Crash(0) && !Crash(1) && !Crash(-1) && Crash(unchecked((int)0xC0000005)) && Crash(unchecked((int)0xC0000409))
               && svc.Contains("bool blamed = !game.OnlyWhileDrawing || EndedInACrash(process);"));
         var loader = Source("Services/InGame/InGameLoader.cs");
         Check("a slow load keeps its path: freeing it could crash the game",
@@ -486,10 +486,10 @@ class Program
                     if ((bool)type.GetMethod("HasSettled")!.Invoke(r, new[] { fps, Reach(reach), t0.AddSeconds(at) })!) return at;
             return -1;
         }
-        Check("drawing all the time: in after ten seconds", GoesIn("Heavy", (20, 60f)) == 10, $"{GoesIn("Heavy", (20, 60f))}");
-        Check("scrolling a page now and then: never", GoesIn("Heavy", (6, 60f), (2, null), (6, 60f), (1, 3f), (9, 60f)) == -1);
-        Check("a slow video is not heavy, and is drawn all the time", GoesIn("Heavy", (30, 6f)) == -1 && GoesIn("Most", (30, 6f)) == 10 && GoesIn("Most", (4, 6f), (1, 0f), (20, 6f)) == 10);
-        Check("one that stops is not", GoesIn("Most", (8, 6f), (1, null), (8, 6f)) == -1);
+        Check("drawing all the time: in after five seconds", GoesIn("Heavy", (20, 60f)) == 5, $"{GoesIn("Heavy", (20, 60f))}");
+        Check("scrolling a page now and then: never", GoesIn("Heavy", (4, 60f), (2, null), (4, 60f), (1, 3f), (4, 60f)) == -1);
+        Check("a slow video is not heavy, and is drawn all the time", GoesIn("Heavy", (30, 6f)) == -1 && GoesIn("Most", (30, 6f)) == 5 && GoesIn("Most", (3, 6f), (1, 0f), (20, 6f)) == 5);
+        Check("one that stops is not", GoesIn("Most", (4, 6f), (1, null), (4, 6f)) == -1);
 
         var w = Activator.CreateInstance(type)!;
         bool Stopped(bool drew, double at) => (bool)type.GetMethod("HasJustStopped")!.Invoke(w, new object[] { drew, t0.AddSeconds(at) })!;
@@ -497,7 +497,7 @@ class Program
         Check("while it draws the overlay stays", !Stopped(true, 0) && !Rests());
         Check("it stops: told once, and out", Stopped(false, 1) && !Stopped(false, 1.5) && Rests());
         Check("drawn once more to clear its window: still out", !Stopped(true, 2) && Rests() && !Stopped(false, 4) && Rests());
-        Check("back once it draws for five seconds again", !Stopped(true, 10) && !Stopped(true, 14.5) && Rests() && !Stopped(true, 15) && !Rests());
+        Check("back once it draws for two and a half seconds again", !Stopped(true, 10) && !Stopped(true, 12) && Rests() && !Stopped(true, 12.5) && !Rests());
 
         var settings = Activator.CreateInstance(T("Pulse.Models.AppSettings"))!;
         var value = settings.GetType().GetProperty("InGameReach")!;
@@ -511,6 +511,13 @@ class Program
               && found < source.IndexOf("Verdict.Unrecognised : Verdict.WhileDrawing", StringComparison.Ordinal));
         Check("the frame capture runs where it is needed to judge",
               Source("Services/FpsService.cs").Contains("bool wanted      = active.Contains(\"fps\") || lowOn || judging;"));
+
+        var build = T("Pulse.Services.InGame.InGameLoader").GetMethod("Build", Any)!;
+        object BuildOf(string file) { var head = new byte[1024]; using var f = File.OpenRead(file); f.ReadExactly(head); return build.Invoke(null, new object[] { head }); }
+        string system = Environment.SystemDirectory;
+        Check("the overlay of another Pulse build is told from this one's",
+              Equals(BuildOf(Path.Combine(system, "kernel32.dll")), BuildOf(Path.Combine(system, "kernel32.dll"))) && !Equals(BuildOf(Path.Combine(system, "kernel32.dll")), BuildOf(Path.Combine(system, "user32.dll")))
+              && build.Invoke(null, new object[] { new byte[1024] }) == null);
 
         var windows = T("Pulse.Services.InGame.ProgramWindows");
         bool MayDraw(int style) => (bool)windows.GetMethod("MayDraw", Any)!.Invoke(null, new object[] { style })!;
