@@ -20,6 +20,7 @@ public sealed class NetworkTally
 
     private readonly object _lock = new();
     private Dictionary<Key, Counts> _now = new(), _spare = new();
+    private readonly Dictionary<(NetAddress Sender, NetAddress Group), uint> _heard = new();
     private volatile IReadOnlySet<NetAddress> _own = new HashSet<NetAddress>();
 
     /// This PC's own addresses, which tell the near end of a conversation from the far one.
@@ -29,11 +30,25 @@ public sealed class NetworkTally
     public void Add(in NetworkEvent e)
     {
         if (e.Bytes == 0) return;
-        var remote = e.Remote(_own);
+        var own = _own;
+        var remote = e.Remote(own);
         if (remote.IsOwnPc) return;
+
+        // What printers, televisions and other devices announce to the whole network arrives once,
+        // but Windows hands a copy to every program listening and reports each. This PC's own
+        // announcements come back to it the same way, without having arrived at all.
+        bool announced = e.Received && (e.Destination.IsGroup || e.Source.IsGroup);
+        if (announced && (own.Contains(e.Source) || own.Contains(e.Destination))) return;
 
         lock (_lock)
         {
+            if (announced)
+            {
+                var from = e.Source.IsGroup ? (e.Destination, e.Source) : (e.Source, e.Destination);
+                if (_heard.TryGetValue(from, out var first)) { if (first != e.Process) return; }
+                else if (_heard.Count < MaxEntries) _heard[from] = e.Process;
+            }
+
             var key = new Key(e.Process, remote);
             if (_now.Count >= MaxEntries && !_now.ContainsKey(key)) key = new Key(e.Process, NetAddress.None);
 
@@ -46,7 +61,7 @@ public sealed class NetworkTally
     public List<ProcessUse> Take()
     {
         Dictionary<Key, Counts> taken;
-        lock (_lock) { taken = _now; _now = _spare; _spare = taken; }
+        lock (_lock) { taken = _now; _now = _spare; _spare = taken; _heard.Clear(); }
 
         // The spare belongs to this caller until the next swap, and only one thread reads.
         var list = new List<ProcessUse>(taken.Count);

@@ -90,6 +90,17 @@ class Program
         Add(3, 5, true, "8.8.4.4");
         Check("and the next reading starts clean", t.Take() is [{ Down: 5 }]);
 
+        void Heard(uint pid, string group, string sender) { t.Add(new NetworkEvent(pid, 100, true, Ip(group), Ip(sender))); }
+        for (int i = 0; i < 3; i++) foreach (uint pid in new uint[] { 4, 5, 6 }) Heard(pid, "239.255.255.250", "192.168.1.20");
+        got = t.Take();
+        Check("an announcement three programs listen to arrived once", got is [{ Process: 4, Down: 300 }], string.Join("; ", got));
+        Heard(5, "224.0.0.251", "192.168.1.20"); Heard(5, "ff02::fb", "fe80::20"); Heard(6, "ff02::fb", "fe80::20"); Heard(5, "224.0.0.251", "192.168.1.21");
+        Check("each group and each sender is its own", t.Take().Sum(u => u.Down) == 300);
+        Heard(5, "224.0.0.251", "192.168.1.5"); t.Add(new NetworkEvent(5, 100, true, Ip("192.168.1.5"), Ip("224.0.0.251")));
+        Check("this PC's own announcement coming back did not arrive", t.Take().Count == 0);
+        t.Add(new NetworkEvent(5, 100, false, Ip("224.0.0.251"), Ip("192.168.1.5")));
+        Check("but sending it counts", t.Take() is [{ Up: 100 }]);
+
         // Two threads: traffic never waits for a reading, and a reading never loses any.
         long taken = 0; var stop = false;
         var taker = new System.Threading.Thread(() => { while (!stop) taken += t.Take().Sum(u => u.Down); });

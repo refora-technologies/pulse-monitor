@@ -36,6 +36,9 @@ public readonly record struct NetAddress(ulong High, ulong Low)
         ? V4 >> 24 == 127 || V4 == 0
         : High == 0 && Low <= 1;
 
+    /// Sent to everyone on the network, or everyone there who asked for it.
+    public bool IsGroup => IsV4 ? V4 >> 28 == 14 || V4 == uint.MaxValue : High >> 56 == 0xFF;
+
     /// The home or office network: private, link-local, multicast and broadcast addresses.
     public bool IsLocalNetwork
     {
