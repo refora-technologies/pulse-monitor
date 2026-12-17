@@ -369,7 +369,7 @@
                                     <Grid x:Name="IconSpace" Width="16" Height="16" Margin="0,0,9,0">
                                         <TextBlock Text="{Binding Glyph}" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource Text3}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        <Image Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                        <Image x:Name="Icon" Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality"/>
                                     </Grid>
                                     <TextBlock TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
                                         <Run Text="{Binding Name, Mode=OneWay}" FontSize="12" Foreground="{StaticResource Text1}"/>
@@ -392,7 +392,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <DataTrigger Binding="{Binding IsApp}" Value="False">
-                                <Setter TargetName="IconSpace" Property="Visibility" Value="Collapsed"/>
+                                <!-- A flag: wider than tall, its corners just off square. -->
+                                <Setter TargetName="Icon" Property="Clip">
+                                    <Setter.Value><RectangleGeometry Rect="0,0,16,12" RadiusX="1.5" RadiusY="1.5"/></Setter.Value>
+                                </Setter>
                             </DataTrigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Row" Property="Background" Value="#191920"/>

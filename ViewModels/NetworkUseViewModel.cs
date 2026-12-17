@@ -618,7 +618,7 @@ public sealed class NetworkUseViewModel : BaseViewModel
                 NetworkList.Places => NetworkNames.Place(r.Name, r.Country),
                 _                  => (NetworkNames.Country(r.Name), "", null),
             };
-            return new NetworkRow(r.Name, kind, name, detail, icon, r.Down, r.Up, most == 0 ? 0 : (double)r.Total / most, string.Equals(r.Name, chosen, StringComparison.OrdinalIgnoreCase), period == NetworkPeriod.Now);
+            return new NetworkRow(r.Name, kind, name, detail, icon ?? CountryFlags.Of(kind switch { NetworkList.Countries => r.Name, NetworkList.Places => r.Country, _ => "" }), r.Down, r.Up, most == 0 ? 0 : (double)r.Total / most, string.Equals(r.Name, chosen, StringComparison.OrdinalIgnoreCase), period == NetworkPeriod.Now);
         }).Where(r => all || NetworkText.Matches(typed, r.Name, r.Detail, r.Key)).Take(Long).ToList();
     }
 
@@ -713,8 +713,11 @@ public sealed record NetworkRow(string Key, NetworkList Kind, string Name, strin
 
     public bool IsApp => Kind == NetworkList.Apps;
 
-    /// Stands in for a missing icon: a gear for Windows and its services, a window for a program.
-    public string Glyph => Icon is not null ? "" : Key == ProcessNames.Windows || Key.Contains('|') ? "\uE713" : "\uE737";
+    /// Stands in for a missing icon: a gear for Windows and its services, a window for a program, a
+    /// house for the home network, and a globe for a place whose country is not known.
+    public string Glyph => Icon is not null ? ""
+        : !IsApp ? Key == PlaceKey.Local ? "\uE80F" : "\uE774"
+        : Key == ProcessNames.Windows || Key.Contains('|') ? "\uE713" : "\uE737";
 
     private string Text(long n) => Speeds ? NetworkText.Speed(n, SettingsService.Instance.Settings.NetworkUnitBits) : NetworkText.Amount(n);
     public string DownText => Text(Down);
@@ -723,6 +726,47 @@ public sealed record NetworkRow(string Key, NetworkList Kind, string Name, strin
     /// The bar behind the row: its share of the largest one's amount.
     public GridLength Filled => new(Math.Clamp(Share, 0, 1), GridUnitType.Star);
     public GridLength Rest => new(1 - Math.Clamp(Share, 0, 1), GridUnitType.Star);
+}
+
+/// <summary>
+/// The small flags beside countries and websites, cut from one picture (Resources/Network/pack-flags.py).
+/// </summary>
+internal static class CountryFlags
+{
+    private const int Width = 32, Height = 24;
+
+    private static readonly Lazy<BitmapSource?> Sheet = new(() =>
+    {
+        try
+        {
+            var sheet = new BitmapImage();
+            sheet.BeginInit();
+            sheet.UriSource = new Uri("pack://application:,,,/Resources/Icons/flags.png");
+            sheet.CacheOption = BitmapCacheOption.OnLoad;
+            sheet.EndInit();
+            sheet.Freeze();
+            return sheet;
+        }
+        catch (Exception ex) when (ex is IOException or NotSupportedException)
+        {
+            return null;        // a globe stands in
+        }
+    });
+
+    private static readonly ConcurrentDictionary<string, ImageSource?> Known = new();
+
+    /// The flag for a country's two letters, or null for anything else.
+    public static ImageSource? Of(string code)
+    {
+        if (code.Length != 2 || code[0] is < 'A' or > 'Z' || code[1] is < 'A' or > 'Z') return null;
+        return Known.GetOrAdd(code, c =>
+        {
+            if (Sheet.Value is not { } sheet) return null;
+            var flag = new CroppedBitmap(sheet, new Int32Rect((c[1] - 'A') * Width, (c[0] - 'A') * Height, Width, Height));
+            flag.Freeze();
+            return flag;
+        });
+    }
 }
 
 /// <summary>
