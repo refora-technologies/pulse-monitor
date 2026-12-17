@@ -182,7 +182,7 @@ class Program
         var b = Encode(Frame(true, true, 1.25f, 1f, 0.5f, 0.4f, 0.85f, tiles, 4242));
 
         Check("block is 3984 bytes", b.Length == 3984, b.Length.ToString());
-        Check("magic and version", BitConverter.ToUInt32(b, 0) == 0x504C5345 && BitConverter.ToUInt32(b, 4) == 4);
+        Check("magic and version", BitConverter.ToUInt32(b, 0) == 0x504C5345 && BitConverter.ToUInt32(b, 4) == 5);
         Check("no cores when the CPU Cores tile is not shown", BitConverter.ToUInt32(b, 3912) == 0);
         Check("sequence left for the writer", BitConverter.ToUInt32(b, 8) == 0);
         Check("tile count", BitConverter.ToUInt32(b, 12) == 2);
@@ -209,16 +209,20 @@ class Program
         var withCores = Encode(Frame(true, false, 1, 0, 0, 1, 1, coreTiles, 1, new[] { 12.4f, 99.6f, 0f, 55f }));
         Check("each core's load follows the tiles",
               BitConverter.ToUInt32(withCores, 3912) == 4 && withCores[3916] == 12 && withCores[3917] == 100 &&
-              withCores[2094] == 0 && withCores[2095] == 55);
+              withCores[3918] == 0 && withCores[3919] == 55);
         var odd = Encode(Frame(true, false, 1, 0, 0, 1, 1, coreTiles, 1, new[] { -5f, 250f, float.NaN }));
         Check("a load outside 0 to 100, or none at all, is held inside it",
-              odd[3916] == 0 && odd[3917] == 100 && odd[2094] == 0);
+              odd[3916] == 0 && odd[3917] == 100 && odd[3918] == 0);
         var lots = Encode(Frame(true, false, 1, 0, 0, 1, 1, coreTiles, 1, Enumerable.Repeat(50f, 100).ToArray()));
         Check("more cores than fit: the first 64, and no overrun",
               BitConverter.ToUInt32(lots, 3912) == 64 && lots.Length == 3984 && lots[3916 + 63] == 50);
 
+        // Two bytes for each Russian letter, three for a Chinese one.
+        var long_ = Encode(Frame(true, false, 1, 0, 0, 1, 1, new List<object> { Tile("sys_power", "Потребление CPU+GPU", "в режиме сна", "МБ/с", 0, false, 0f) }, 1));
+        Check("a long name in another alphabet arrives whole", Text(long_, 72 + 16, 64) == "Потребление CPU+GPU" && Text(long_, 72 + 80, 48) == "в режиме сна" && Text(long_, 72 + 128, 24) == "МБ/с");
+
         var wild = Encode(Frame(true, false, 1, 0, 0, 1, 1, new List<object> { Tile("x", "X", "1", "", 0, true, 7f) }, 1));
-        Check("a bar beyond full is held at full", BitConverter.ToSingle(wild, 72 + 80) == 1f);
+        Check("a bar beyond full is held at full", BitConverter.ToSingle(wild, 72 + 156) == 1f);
     }
 
     static void TextIsCutWhole()
