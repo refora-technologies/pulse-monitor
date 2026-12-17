@@ -322,6 +322,13 @@ MUTATIONS = [
      "nothing escapes the network event callback",
      "one odd event ending the sensor host, over and over"),
 
+    # Remember that it was started, and a session another tool ends is never started again.
+    ("Services/NetworkWatcher.cs",
+     "public bool IsRunning => _reader is { IsAlive: true };",
+     "public bool IsRunning => _reader is not null;",
+     "counting ended from outside is noticed and started again",
+     "a Network page that says nothing is using the connection, all day"),
+
     # Refresh the hardware while describing it, and a diagnostics click wakes a sleeping card.
     ("Services/SensorReader.cs",
      "        void Walk(IHardware hw, int depth)\n        {\n",

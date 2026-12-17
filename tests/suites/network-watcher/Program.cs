@@ -85,6 +85,7 @@ unsafe class Program
         watcher.SetOwnAddresses(new HashSet<NetAddress> { NetAddress.From(IPAddress.Parse(here)) });
         watcher.Listen(file, realTime: false);
         Check("the recording is read to its end", watcher.WaitForEnd(20_000) && log.Count == 0, string.Join("; ", log));
+        Check("once the reading has ended it no longer says it is counting", !watcher.IsRunning);
 
         var uses = watcher.Take().Uses;
         var mine = Environment.ProcessPath!;

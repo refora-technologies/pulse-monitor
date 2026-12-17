@@ -47,7 +47,9 @@ public sealed unsafe class NetworkWatcher : IDisposable
 
     public NetworkWatcher(Action<string, string> log) => _log = log;
 
-    public bool IsRunning { get; private set; }
+    /// True while events are being read. Any administrator's tool can end a trace session, so this
+    /// asks whether the reading still goes on, not whether it was once started.
+    public bool IsRunning => _reader is { IsAlive: true };
 
     /// Events Windows had to drop so far, so their traffic was not counted. Zero is normal.
     internal uint EventsLost { get { Control(_session, null, 0, out uint lost); return lost; } }
@@ -56,6 +58,7 @@ public sealed unsafe class NetworkWatcher : IDisposable
     public bool Start()
     {
         if (IsRunning) return true;
+        if (_session != 0) Stop();                      // what is left of one that was ended from outside
         _stopping = false;
         try
         {
@@ -75,7 +78,6 @@ public sealed unsafe class NetworkWatcher : IDisposable
 
             _takenAt = AwakeClock.Milliseconds;
             Listen(SessionName, realTime: true);
-            IsRunning = true;
             _refused = null;
             _log("info", "Network use is being counted.");
             return true;
@@ -116,6 +118,7 @@ public sealed unsafe class NetworkWatcher : IDisposable
 
     public void Stop()
     {
+        if (IsRunning) _log("info", "Network use is no longer counted.");
         _stopping = true;
         NetworkChange.NetworkAddressChanged -= OnAddressesChanged;
         if (_session != 0)
@@ -129,7 +132,6 @@ public sealed unsafe class NetworkWatcher : IDisposable
         _reader?.Join(3000);        // ends on its own once the session has
         _reader = null;
         if (_self.IsAllocated) _self.Free();
-        IsRunning = false;
         _tally.Take();
     }
 
@@ -182,7 +184,9 @@ public sealed unsafe class NetworkWatcher : IDisposable
     {
         ulong trace = (ulong)opened!;
         uint error = ProcessTrace(&trace, 1, null, null);
-        if (!_stopping && error != 0) _log("warn", $"Reading network events ended: error {error}.");
+        if (_stopping) return;
+        if (_session != 0) _log("warn", $"Something else ended the counting of network use (error {error}). It starts again within a minute.");
+        else if (error != 0) _log("warn", $"Reading network events ended: error {error}.");
     }
 
     /// For the tests: waits for a recorded file to be read to its end.

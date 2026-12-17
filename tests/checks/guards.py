@@ -1268,6 +1268,12 @@ def network_use_guards(src):
     check("nothing escapes the network event callback", "try" in callback and re.search(r"\n        catch\n", callback) is not None,
           "one odd event ending the sensor host")
 
+    # The sensor host starts counting again only when this says it has stopped.
+    check("counting ended from outside is noticed and started again",
+          "public bool IsRunning => _reader is { IsAlive: true };" in watcher
+          and "if (wantNetwork && !network.IsRunning" in (src.text("Services/SensorHost.cs") or ""),
+          "no traffic shown for the rest of the day, with the switch still on")
+
 
 def stability_132_guards(src):
     """The 1.3.2 fixes that are about wiring rather than behaviour a test can drive."""
