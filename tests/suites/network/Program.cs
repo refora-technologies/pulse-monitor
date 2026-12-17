@@ -37,7 +37,7 @@ class Program
     static int Main()
     {
         Console.WriteLine("Network use\n");
-        Events(); Addresses(); Tally(); Names(); Line(); History(); Damage(); Tidy(); Summary(); Texts(); Cost();
+        Events(); Addresses(); Tally(); Names(); Line(); History(); Damage(); Tidy(); Summary(); Table(); Texts(); Cost();
         Console.WriteLine($"\n{_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
     }
@@ -299,6 +299,33 @@ class Program
         var versions = NetworkSummary.Of(new[] { (today, new List<MinuteUse> { new(1, @"C:\D\app-1.0\d.exe", "x", 1, 0), new(2, @"C:\D\app-1.1\d.exe", "x", 2, 0) }) }, midnight, hour, 24);
         Check("shown once, with the file it is now", versions.Apps is [{ Down: 3, File: @"C:\D\app-1.1\d.exe" }]);
         Check("nothing recorded is zeros, not a failure", NetworkSummary.Of(Array.Empty<(DateOnly, List<MinuteUse>)>(), midnight, hour, 24) is { Down: 0, Apps.Count: 0, Bars.Count: 24 });
+    }
+
+    static void Table()
+    {
+        Console.WriteLine("\nSaved as a file:");
+        var day = new DateOnly(2026, 12, 16);
+        var days = new[]
+        {
+            (day.AddDays(-1), new List<MinuteUse> { new(1439, @"C:\a\a.exe", "x.com", 7, 1) }),
+            (day, new List<MinuteUse> { new(61, @"C:\a\a.exe", "x.com", 10, 1), new(62, @"C:\a\a.exe", "x.com", 20, 2), new(62, @"C:\b\b.exe", "", 40, 4), new(130, @"C:\a\a.exe", "y.com", 80, 8) }),
+        };
+        string Save(DateTime from, bool byHour, char separator = ',', Func<string, (string, string)>? app = null, string? onlyApp = null, string? onlyPlace = null)
+        {
+            var to = new StringWriter();
+            NetworkCsv.Write(to, days, from, byHour, separator, app ?? (f => (Path.GetFileNameWithoutExtension(f), Path.GetFileName(f))), p => p == "" ? "Everywhere else" : p, onlyApp, onlyPlace);
+            return to.ToString();
+        }
+        var midnight = day.ToDateTime(TimeOnly.MinValue);
+        var text = Save(midnight, byHour: false);
+        Check("a line for each minute, app and place, from the time asked for",
+            text == "Time,App,Program,Place,Received (bytes),Sent (bytes)\r\n2026-12-16 01:01,a,a.exe,x.com,10,1\r\n2026-12-16 01:02,a,a.exe,x.com,20,2\r\n2026-12-16 01:02,b,b.exe,Everywhere else,40,4\r\n2026-12-16 02:10,a,a.exe,y.com,80,8\r\n", text);
+        text = Save(midnight.AddDays(-1), byHour: true);
+        Check("or for each hour, a month of them", text.StartsWith("Hour,") && text.Contains("2026-12-15 23:00,a,a.exe,x.com,7,1\r\n") && text.Contains("2026-12-16 01:00,a,a.exe,x.com,30,3\r\n"), text);
+        Check("only the app and place the page is narrowed to", Save(midnight, false, onlyApp: @"c:\A\a.exe", onlyPlace: "y.com").Split("\r\n").Length == 3);
+        Check("never a program's folder, which can name a person", !Save(midnight.AddDays(-1), true).Contains('\\'));
+        text = Save(midnight, false, ';', _ => ("=HYPERLINK(\"http://x\");1", "+b,c.exe"));
+        Check("a name cannot run as a formula or break its line", text.Contains(";\"'=HYPERLINK(\"\"http://x\"\");1\";'+b,c.exe;"), text.Split("\r\n")[1]);
     }
 
     static void Texts()

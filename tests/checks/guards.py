@@ -1237,6 +1237,7 @@ def network_use_guards(src):
         src.text("Models/Network/PlaceNames.cs") or "",
         src.text("Models/Network/NetworkTally.cs") or "",
         src.text("Models/Network/NetworkSummary.cs") or "",
+        src.text("Models/Network/NetworkCsv.cs") or "",
     ]
 
     # Every value put into a log line by these files must be one of these: an error, or a count.
@@ -1262,6 +1263,11 @@ def network_use_guards(src):
           "HardwareService.Instance.CountNetwork(settings.CountNetworkUse);" in service
           and "if (!_on) return;" in service and "if (!count) network.Stop();" in (src.text("Services/SensorHost.cs") or ""),
           "a switch that only hides what is still being recorded")
+
+    check("old network history is deleted even while the counting is off",
+          "TidyNow();" in service[service.find("public void Start()"):service.find("private void OnSettings(")]
+          and "History.Tidy(" not in service[service.find("private void OnUsed("):service.find("private void TidyNow()")],
+          "a record switched off in spring still there at Christmas")
 
     # An exception out of the callback Windows makes for each event ends the process.
     callback = watcher[watcher.find("private static void OnEvent("):watcher.find("// ── Windows' event tracing")]

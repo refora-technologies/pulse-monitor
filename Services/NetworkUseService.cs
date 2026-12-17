@@ -19,8 +19,14 @@ public sealed class NetworkUseService : IDisposable
 
     private readonly object _gate = new();
     private bool _on, _started;
-    private DateOnly _tidied, _day;
+    private DateOnly _day;
     private long _today;
+
+    // Old days are deleted whether or not anything is being counted: switching it off must not
+    // keep what was recorded for longer.
+    private readonly System.Threading.Timer _tidy;
+
+    private NetworkUseService() => _tidy = new System.Threading.Timer(_ => Tidy());
 
     public NetworkHistory History { get; } = new(Path.Combine(DataFolder.Root, "network"));
 
@@ -46,6 +52,7 @@ public sealed class NetworkUseService : IDisposable
         HardwareService.Instance.NetworkUsed += OnUsed;
         SettingsService.Instance.SettingsChanged += OnSettings;
         Apply();
+        TidyNow();
     }
 
     private void OnSettings(object? sender, EventArgs e) => Apply();
@@ -55,7 +62,7 @@ public sealed class NetworkUseService : IDisposable
         var settings = SettingsService.Instance.Settings;
         lock (_gate)
         {
-            if (History.KeepDays != settings.NetworkKeepDays) { History.KeepDays = settings.NetworkKeepDays; _tidied = default; }
+            if (History.KeepDays != settings.NetworkKeepDays) { History.KeepDays = settings.NetworkKeepDays; if (_started) TidyNow(); }
             if (_on == settings.CountNetworkUse) return;
             _on = settings.CountNetworkUse;
             if (!_on) { History.Flush(); Latest = null; IsRefused = false; }
@@ -77,10 +84,19 @@ public sealed class NetworkUseService : IDisposable
             if (_day != today) { _day = today; _today = History.Read(today).Sum(u => u.Down + u.Up); }      // this reading included
             else _today += reading.Uses.Sum(u => u.Total);
             Latest = reading;
-
-            if (_tidied != today) { _tidied = today; History.Tidy(today); }
         }
         Updated?.Invoke(reading);
+    }
+
+    private void TidyNow() => _tidy.Change(TimeSpan.Zero, TimeSpan.FromHours(6));
+
+    private void Tidy()
+    {
+        try { History.Tidy(DateOnly.FromDateTime(DateTime.Now)); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            LogService.Warn(nameof(NetworkUseService), $"Old network history could not be deleted: {ex.GetType().Name}");
+        }
     }
 
     /// Deletes everything recorded.
@@ -94,6 +110,7 @@ public sealed class NetworkUseService : IDisposable
 
     public void Dispose()
     {
+        _tidy.Dispose();
         if (!_started) return;
         HardwareService.Instance.NetworkUsed -= OnUsed;
         SettingsService.Instance.SettingsChanged -= OnSettings;

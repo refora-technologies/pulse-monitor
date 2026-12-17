@@ -322,6 +322,13 @@ MUTATIONS = [
      "nothing escapes the network event callback",
      "one odd event ending the sensor host, over and over"),
 
+    # Tidy only when a reading arrives, and switching the counting off keeps what it recorded for good.
+    ("Services/NetworkUseService.cs",
+     "        Apply();\n        TidyNow();\n",
+     "        Apply();\n",
+     "old network history is deleted even while the counting is off",
+     "a record kept for as long as Pulse is installed"),
+
     # Remember that it was started, and a session another tool ends is never started again.
     ("Services/NetworkWatcher.cs",
      "public bool IsRunning => _reader is { IsAlive: true };",

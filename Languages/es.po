@@ -478,6 +478,20 @@ msgid "It opens again by itself when this is done"
 msgstr "Se abrirá de nuevo por sí solo al terminar"
 
 #: ViewModels/NetworkUseViewModel.cs
+#: Views/SensorsWindow.xaml
+msgid "1 year"
+msgstr "1 año"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkUseViewModel.cs
+msgid "{0} days"
+msgstr "{0} días"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Press again to delete what is older"
+msgstr "Pulsa otra vez para borrar lo más antiguo"
+
+#: ViewModels/NetworkUseViewModel.cs
 msgid "Right now"
 msgstr "Ahora mismo"
 
@@ -489,6 +503,15 @@ msgstr "Hoy"
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Last 7 days"
 msgstr "Últimos 7 días"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Last 12 months"
+msgstr "Últimos 12 meses"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Last {0} days"
+msgstr "Últimos {0} días"
 
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Last 30 days"
@@ -527,6 +550,18 @@ msgstr "Mostrar menos"
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Show {0} more"
 msgstr "Mostrar {0} más"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Save as CSV"
+msgstr "Guardar como CSV"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Saved"
+msgstr "Guardado"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Couldn't save the file"
+msgstr "No se pudo guardar el archivo"
 
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Press again to delete it all"
@@ -1684,14 +1719,6 @@ msgid "WHAT USED YOUR CONNECTION"
 msgstr "QUÉ USÓ TU CONEXIÓN"
 
 #: Views/SensorsWindow.xaml
-msgid "7 days"
-msgstr "7 días"
-
-#: Views/SensorsWindow.xaml
-msgid "30 days"
-msgstr "30 días"
-
-#: Views/SensorsWindow.xaml
 msgid "Show everything again"
 msgstr "Mostrar todo otra vez"
 
@@ -1702,6 +1729,14 @@ msgstr "Recibido"
 #: Views/SensorsWindow.xaml
 msgid "Sent"
 msgstr "Enviado"
+
+#: Views/SensorsWindow.xaml
+msgid "7 days"
+msgstr "7 días"
+
+#: Views/SensorsWindow.xaml
+msgid "30 days"
+msgstr "30 días"
 
 #: Views/SensorsWindow.xaml
 msgid "APPS"
@@ -1718,6 +1753,26 @@ msgstr "ENVIADO"
 #: Views/SensorsWindow.xaml
 msgid "PLACES"
 msgstr "SITIOS"
+
+#: Views/SensorsWindow.xaml
+msgid "Keep for"
+msgstr "Conservar"
+
+#: Views/SensorsWindow.xaml
+msgid "Keep for 30 days"
+msgstr "Conservar 30 días"
+
+#: Views/SensorsWindow.xaml
+msgid "90 days"
+msgstr "90 días"
+
+#: Views/SensorsWindow.xaml
+msgid "Keep for 90 days"
+msgstr "Conservar 90 días"
+
+#: Views/SensorsWindow.xaml
+msgid "Keep for 1 year"
+msgstr "Conservar 1 año"
 
 #: Views/SensorsWindow.xaml
 msgid "Last minute"

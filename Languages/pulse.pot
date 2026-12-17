@@ -478,6 +478,20 @@ msgid "It opens again by itself when this is done"
 msgstr ""
 
 #: ViewModels/NetworkUseViewModel.cs
+#: Views/SensorsWindow.xaml
+msgid "1 year"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkUseViewModel.cs
+msgid "{0} days"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Press again to delete what is older"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
 msgid "Right now"
 msgstr ""
 
@@ -488,6 +502,15 @@ msgstr ""
 
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Last 7 days"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Last 12 months"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Last {0} days"
 msgstr ""
 
 #: ViewModels/NetworkUseViewModel.cs
@@ -526,6 +549,18 @@ msgstr ""
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Show {0} more"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Save as CSV"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Saved"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Couldn't save the file"
 msgstr ""
 
 #: ViewModels/NetworkUseViewModel.cs
@@ -1684,14 +1719,6 @@ msgid "WHAT USED YOUR CONNECTION"
 msgstr ""
 
 #: Views/SensorsWindow.xaml
-msgid "7 days"
-msgstr ""
-
-#: Views/SensorsWindow.xaml
-msgid "30 days"
-msgstr ""
-
-#: Views/SensorsWindow.xaml
 msgid "Show everything again"
 msgstr ""
 
@@ -1701,6 +1728,14 @@ msgstr ""
 
 #: Views/SensorsWindow.xaml
 msgid "Sent"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "7 days"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "30 days"
 msgstr ""
 
 #: Views/SensorsWindow.xaml
@@ -1717,6 +1752,26 @@ msgstr ""
 
 #: Views/SensorsWindow.xaml
 msgid "PLACES"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Keep for"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Keep for 30 days"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "90 days"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Keep for 90 days"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Keep for 1 year"
 msgstr ""
 
 #: Views/SensorsWindow.xaml

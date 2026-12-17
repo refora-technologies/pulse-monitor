@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -15,11 +16,11 @@ using Pulse.Services;
 
 namespace Pulse.ViewModels;
 
-public enum NetworkPeriod { Now, Today, Week, Month }
+public enum NetworkPeriod { Now, Today, Week, Month, All }
 
 /// <summary>
 /// The Network page's own part: which apps used the connection, where the data went and how much,
-/// right now or over today, a week or a month.
+/// right now, or over today, a week, a month or everything that is kept.
 /// </summary>
 /// <remarks>
 /// Works only while its page is on show. Reading a day's file and adding it up happens off the
@@ -35,6 +36,9 @@ public sealed class NetworkUseViewModel : BaseViewModel
     private readonly Queue<NetworkReading> _recent = new();
     private bool _watching;
     private int _asked;
+
+    /// Days before today, which no longer change, so months are not read again every few seconds.
+    private ConcurrentDictionary<DateOnly, List<MinuteUse>> _days = new();
 
     public NetworkUseViewModel()
     {
@@ -61,6 +65,7 @@ public sealed class NetworkUseViewModel : BaseViewModel
                 NetworkUseService.Instance.Updated -= OnUpdated;
                 _again.Stop();
                 _recent.Clear();
+                _days = new();
             }
         }
     }
@@ -74,7 +79,7 @@ public sealed class NetworkUseViewModel : BaseViewModel
         set
         {
             if (!Set(ref _period, value)) return;
-            foreach (var name in new[] { nameof(IsNow), nameof(IsToday), nameof(IsWeek), nameof(IsMonth) }) OnPropertyChanged(name);
+            foreach (var name in new[] { nameof(IsNow), nameof(IsToday), nameof(IsWeek), nameof(IsMonth), nameof(IsAll) }) OnPropertyChanged(name);
             Refresh();
         }
     }
@@ -82,6 +87,55 @@ public sealed class NetworkUseViewModel : BaseViewModel
     public bool IsToday => Period == NetworkPeriod.Today;
     public bool IsWeek => Period == NetworkPeriod.Week;
     public bool IsMonth => Period == NetworkPeriod.Month;
+    public bool IsAll => Period == NetworkPeriod.All;
+
+    // ── How long it is kept ────────────────────────────────────────────────
+
+    private static int Keep => SettingsService.Instance.Settings.NetworkKeepDays;
+    private int _shorten;
+    private DispatcherTimer? _shortenAgain;
+
+    public bool IsKept30 => Keep == 30;
+    public bool IsKept90 => Keep == 90;
+    public bool IsKeptYear => Keep == 365;
+
+    /// Everything kept, where that is more than the month already offered.
+    public bool HasAll => Keep > 30;
+    public string AllText => Keep == 365 ? Lang.T("1 year") : Lang.T("{0} days", Keep);
+
+    /// What a second press will do, while it is waited for.
+    public string KeepWarning => _shorten > 0 ? Lang.T("Press again to delete what is older") : "";
+
+    public bool HasKeepWarning => _shorten > 0;
+
+    /// Keeping it for less time deletes the days past it, so that takes a second press when there are any.
+    public void KeepFor(int days)
+    {
+        _shortenAgain?.Stop();
+        bool sure = _shorten == days;
+        _shorten = 0;
+        if (days != Keep)
+        {
+            var oldest = DateOnly.FromDateTime(DateTime.Now).AddDays(1 - days);
+            if (!sure && days < Keep && NetworkUseService.Instance.History.Days().Any(d => d < oldest))
+            {
+                _shorten = days;
+                _shortenAgain = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
+                _shortenAgain.Tick += (_, _) => { _shortenAgain!.Stop(); _shorten = 0; Warned(); };
+                _shortenAgain.Start();
+            }
+            else
+            {
+                SettingsService.Instance.Settings.NetworkKeepDays = days;
+                SettingsService.Instance.Save();
+                foreach (var name in new[] { nameof(IsKept30), nameof(IsKept90), nameof(IsKeptYear), nameof(HasAll), nameof(AllText) }) OnPropertyChanged(name);
+                if (IsAll && !HasAll) Period = NetworkPeriod.Month; else Refresh();
+            }
+        }
+        Warned();
+    }
+
+    private void Warned() { OnPropertyChanged(nameof(KeepWarning)); OnPropertyChanged(nameof(HasKeepWarning)); }
 
     private string? _app, _place;
     private bool _allApps, _allPlaces;
@@ -164,8 +218,8 @@ public sealed class NetworkUseViewModel : BaseViewModel
         Down = Text(down); Up = Text(up);
         if (Period == NetworkPeriod.Now) { When = _whole.When; return; }
         var at = _from + _step * bar;
-        When = _step >= TimeSpan.FromDays(1)
-            ? Day(at, "ddd d MMM")
+        When = _step > TimeSpan.FromDays(1) ? Day(at, "d MMM") + " – " + Day(at + _step - TimeSpan.FromDays(1), "d MMM")
+            : _step == TimeSpan.FromDays(1) ? Day(at, "ddd d MMM")
             : (Period == NetworkPeriod.Today ? "" : Day(at, "ddd d MMM") + ", ") + Clock(at) + " – " + Clock(at + _step);
     }
 
@@ -202,11 +256,11 @@ public sealed class NetworkUseViewModel : BaseViewModel
         if (!_watching) return;
         int asked = ++_asked;
         var period = Period; var app = _app; var place = _place;
-        var recent = _recent.ToList();
+        var recent = _recent.ToList(); var known = _days;
 
         Task.Run(() =>
         {
-            var found = period == NetworkPeriod.Now ? Now(recent, app, place) : Past(period, app, place);
+            var found = period == NetworkPeriod.Now ? Now(recent, app, place) : Past(period, app, place, known);
             return found with { Apps = Rows(found.Summary.Apps, true, app, period), Places = Rows(found.Summary.Places, false, place, period) };
         }).ContinueWith(task =>
         {
@@ -222,17 +276,30 @@ public sealed class NetworkUseViewModel : BaseViewModel
 
     private sealed record Found(NetworkSummary Summary, DateTime From, TimeSpan Step, bool Any, List<NetworkRow> Apps, List<NetworkRow> Places);
 
-    private static Found Past(NetworkPeriod period, string? app, string? place)
+    /// When a period starts, and the bars it is drawn as. Everything kept is drawn by the week.
+    private static (DateTime From, TimeSpan Step, int Bars) Reach(NetworkPeriod period)
     {
-        var today = DateOnly.FromDateTime(DateTime.Now); var midnight = today.ToDateTime(TimeOnly.MinValue);
-        var (from, step, bars) = period switch
+        var midnight = DateTime.Today; int weeks = (Keep + 6) / 7;
+        return period switch
         {
             NetworkPeriod.Today => (midnight, TimeSpan.FromMinutes(30), 48),
             NetworkPeriod.Week  => (midnight.AddDays(-6), TimeSpan.FromHours(6), 28),
+            NetworkPeriod.All   => (midnight.AddDays(1 - 7 * weeks), TimeSpan.FromDays(7), weeks),
             _                   => (midnight.AddDays(-29), TimeSpan.FromDays(1), 30),
         };
-        var history = NetworkUseService.Instance.History;
-        var days = history.Days().Where(d => d >= DateOnly.FromDateTime(from) && d <= today).Select(d => (d, history.Read(d))).ToList();
+    }
+
+    private static List<(DateOnly, List<MinuteUse>)> Days(DateTime from, ConcurrentDictionary<DateOnly, List<MinuteUse>> known)
+    {
+        var history = NetworkUseService.Instance.History; var today = DateOnly.FromDateTime(DateTime.Now);
+        return history.Days().Where(d => d >= DateOnly.FromDateTime(from) && d <= today)
+            .Select(d => (d, d < today ? known.GetOrAdd(d, history.Read) : history.Read(d))).ToList();
+    }
+
+    private static Found Past(NetworkPeriod period, string? app, string? place, ConcurrentDictionary<DateOnly, List<MinuteUse>> known)
+    {
+        var (from, step, bars) = Reach(period);
+        var days = Days(from, known);
         var summary = NetworkSummary.Of(days, from, step, bars, app, place);
         return new Found(summary, from, step, days.Any(d => d.Item2.Count > 0), new(), new());
     }
@@ -267,17 +334,20 @@ public sealed class NetworkUseViewModel : BaseViewModel
             NetworkPeriod.Now   => Lang.T("Right now"),
             NetworkPeriod.Today => Lang.T("Today"),
             NetworkPeriod.Week  => Lang.T("Last 7 days"),
+            NetworkPeriod.All   => Keep == 365 ? Lang.T("Last 12 months") : Lang.T("Last {0} days", Keep),
             _                   => Lang.T("Last 30 days"),
         });
         (Down, Up, When) = _whole;
 
         long top = s.Bars.Count == 0 ? 0 : s.Bars.Max(b => b.Down + b.Up);
         Top = top > 0 ? Text(top) : "";
+        string weeks = Keep == 365 ? "MMM yyyy" : "d MMM";
         (Start, Middle, End) = period switch
         {
             NetworkPeriod.Now   => (Lang.T("A minute ago"), "", Lang.T("Now")),
             NetworkPeriod.Today => (Clock(_from), Clock(_from + _step * 24), Clock(_from + _step * 48)),
             NetworkPeriod.Week  => (At(0, "ddd d"), At(12, "ddd d"), At(24, "ddd d")),
+            NetworkPeriod.All   => (At(0, weeks), At(s.Bars.Count / 2, weeks), Day(DateTime.Today, weeks)),
             _                   => (At(0, "d MMM"), At(15, "d MMM"), At(29, "d MMM")),
         };
         string At(int bar, string format) => Day(_from + _step * bar, format);
@@ -311,6 +381,44 @@ public sealed class NetworkUseViewModel : BaseViewModel
         }).ToList();
     }
 
+    // ── Saving it as a file ────────────────────────────────────────────────
+
+    private string _saved = "";
+    private DispatcherTimer? _savedGone;
+
+    /// "Save as CSV", and for a moment after, how that went.
+    public string SaveText => _saved.Length > 0 ? _saved : Lang.T("Save as CSV");
+
+    /// Writes what the page shows, the app or place it is narrowed to included, as a table.
+    public async Task Save(string path)
+    {
+        var (from, _, _) = Reach(Period); bool byHour = Period is NetworkPeriod.Month or NetworkPeriod.All;
+        var app = _app; var place = _place; var known = _days;
+        // Excel reads a file laid out with the separator Windows is set to, which is a semicolon
+        // wherever the comma is the decimal point.
+        char separator = CultureInfo.CurrentCulture.TextInfo.ListSeparator == ";" ? ';' : ',';
+        try
+        {
+            await Task.Run(() =>
+            {
+                // With the mark that tells Excel the names are not in an old Windows alphabet.
+                using var to = new StreamWriter(path, append: false, new UTF8Encoding(true));
+                NetworkCsv.Write(to, Days(from, known), from, byHour, separator, NetworkNames.File, p => NetworkNames.Place(p).Name, app, place);
+            });
+            _saved = Lang.T("Saved");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            LogService.Warn(nameof(NetworkUseViewModel), $"Network use could not be saved as a file: {ex.GetType().Name}");
+            _saved = Lang.T("Couldn't save the file");
+        }
+        _savedGone?.Stop();
+        _savedGone = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
+        _savedGone.Tick += (_, _) => { _savedGone!.Stop(); _saved = ""; OnPropertyChanged(nameof(SaveText)); };
+        _savedGone.Start();
+        OnPropertyChanged(nameof(SaveText));
+    }
+
     // ── Clearing ───────────────────────────────────────────────────────────
 
     private bool _sure;
@@ -331,6 +439,7 @@ public sealed class NetworkUseViewModel : BaseViewModel
                 LogService.Warn(nameof(NetworkUseViewModel), $"The network history could not be cleared: {ex.GetType().Name}");
             }
             _app = _place = null;
+            _days = new();
             Refresh();
         }
         else
@@ -377,6 +486,13 @@ internal static class NetworkNames
         return Known.GetOrAdd(file, Read);
     }
 
+    /// An app's name, and the file it is without its folder.
+    public static (string Name, string File) File(string file)
+    {
+        int bar = file.IndexOf('|');
+        return (App(file).Name, bar > 0 ? file[(bar + 1)..] : file.Contains('\\') ? Path.GetFileName(file) : "");
+    }
+
     public static (string Name, string Detail, ImageSource? Icon) Place(string place) => place switch
     {
         ""                          => (Lang.T("Everywhere else"), "", null),
@@ -390,7 +506,7 @@ internal static class NetworkNames
         ImageSource? icon = null;
         try
         {
-            if (File.Exists(file))
+            if (System.IO.File.Exists(file))
             {
                 if (FileVersionInfo.GetVersionInfo(file).FileDescription?.Trim() is { Length: > 0 and < 60 } described) name = described;
                 using var image = System.Drawing.Icon.ExtractAssociatedIcon(file);

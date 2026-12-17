@@ -407,15 +407,7 @@
 
                 <Border CornerRadius="10" Background="{StaticResource Raised}" Padding="20,16,20,16">
                     <StackPanel>
-                        <DockPanel>
-                            <Border DockPanel.Dock="Right" CornerRadius="8" Background="{StaticResource Inset}" Padding="2" VerticalAlignment="Top">
-                                <StackPanel Orientation="Horizontal">
-                                    <Button Style="{StaticResource PeriodBtn}" Tag="{Binding IsNow}" CommandParameter="Now" Click="NetworkPeriod_Click" Content="{v:T 'Now'}"/>
-                                    <Button Style="{StaticResource PeriodBtn}" Tag="{Binding IsToday}" CommandParameter="Today" Click="NetworkPeriod_Click" Content="{v:T 'Today'}"/>
-                                    <Button Style="{StaticResource PeriodBtn}" Tag="{Binding IsWeek}" CommandParameter="Week" Click="NetworkPeriod_Click" Content="{v:T '7 days'}"/>
-                                    <Button Style="{StaticResource PeriodBtn}" Tag="{Binding IsMonth}" CommandParameter="Month" Click="NetworkPeriod_Click" Content="{v:T '30 days'}"/>
-                                </StackPanel>
-                            </Border>
+                        <local:SideBySide Gap="16" RowGap="14">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="{Binding When}" FontSize="12" FontWeight="Medium" Foreground="{StaticResource Text2}" VerticalAlignment="Center"/>
@@ -441,7 +433,17 @@
                                     </StackPanel>
                                 </StackPanel>
                             </StackPanel>
-                        </DockPanel>
+                            <Border CornerRadius="8" Background="{StaticResource Inset}" Padding="2" VerticalAlignment="Top" HorizontalAlignment="Left">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Style="{StaticResource PeriodBtn}" Tag="{Binding IsNow}" CommandParameter="Now" Click="NetworkPeriod_Click" Content="{v:T 'Now'}"/>
+                                    <Button Style="{StaticResource PeriodBtn}" Tag="{Binding IsToday}" CommandParameter="Today" Click="NetworkPeriod_Click" Content="{v:T 'Today'}"/>
+                                    <Button Style="{StaticResource PeriodBtn}" Tag="{Binding IsWeek}" CommandParameter="Week" Click="NetworkPeriod_Click" Content="{v:T '7 days'}"/>
+                                    <Button Style="{StaticResource PeriodBtn}" Tag="{Binding IsMonth}" CommandParameter="Month" Click="NetworkPeriod_Click" Content="{v:T '30 days'}"/>
+                                    <Button Style="{StaticResource PeriodBtn}" Tag="{Binding IsAll}" CommandParameter="All" Click="NetworkPeriod_Click" Content="{Binding AllText}"
+                                            Visibility="{Binding HasAll, Converter={StaticResource BoolToVis}}"/>
+                                </StackPanel>
+                            </Border>
+                        </local:SideBySide>
 
                         <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource Text2}" Margin="0,22,0,10"
                                    Visibility="{Binding HasMessage, Converter={StaticResource BoolToVis}}"/>
@@ -458,12 +460,7 @@
                                 <TextBlock Text="{Binding End}" FontSize="10" Foreground="{StaticResource Text3}" HorizontalAlignment="Right"/>
                             </Grid>
 
-                            <Grid Margin="-8,0,-8,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="24"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
+                            <local:SideBySide Margin="-8,0,-8,0" Halves="300" RowGap="14">
                                 <StackPanel>
                                     <Grid Margin="8,0,8,4">
                                         <TextBlock Text="{v:T 'APPS'}" Style="{StaticResource ColumnHead}" HorizontalAlignment="Left"/>
@@ -474,7 +471,7 @@
                                     <Button Style="{StaticResource QuietBtn}" Content="{Binding MoreApps}" CommandParameter="Apps" Click="NetworkMore_Click" Padding="8,0" HorizontalAlignment="Left"
                                             Visibility="{Binding HasMoreApps, Converter={StaticResource BoolToVis}}"/>
                                 </StackPanel>
-                                <StackPanel Grid.Column="2">
+                                <StackPanel>
                                     <Grid Margin="8,0,8,4">
                                         <TextBlock Text="{v:T 'PLACES'}" Style="{StaticResource ColumnHead}" HorizontalAlignment="Left"/>
                                         <TextBlock Text="{v:T 'RECEIVED'}" Style="{StaticResource ColumnHead}" Margin="0,0,72,0"/>
@@ -484,8 +481,29 @@
                                     <Button Style="{StaticResource QuietBtn}" Content="{Binding MorePlaces}" CommandParameter="Places" Click="NetworkMore_Click" Padding="8,0" HorizontalAlignment="Left"
                                             Visibility="{Binding HasMorePlaces, Converter={StaticResource BoolToVis}}"/>
                                 </StackPanel>
-                            </Grid>
-                            <Button Style="{StaticResource QuietBtn}" Content="{Binding ClearText}" Click="NetworkClear_Click" HorizontalAlignment="Right" Margin="0,8,0,-6" Padding="0"/>
+                            </local:SideBySide>
+                            <local:SideBySide Margin="0,16,0,-4" RowGap="6">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{v:T 'Keep for'}" FontSize="11" Foreground="{StaticResource Text3}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <Border CornerRadius="8" Background="{StaticResource Inset}" Padding="2">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Style="{StaticResource PeriodBtn}" Tag="{Binding IsKept30}" CommandParameter="30" Click="NetworkKeep_Click" Content="{v:T '30 days'}" AutomationProperties.Name="{v:T 'Keep for 30 days'}"/>
+                                            <Button Style="{StaticResource PeriodBtn}" Tag="{Binding IsKept90}" CommandParameter="90" Click="NetworkKeep_Click" Content="{v:T '90 days'}" AutomationProperties.Name="{v:T 'Keep for 90 days'}"/>
+                                            <Button Style="{StaticResource PeriodBtn}" Tag="{Binding IsKeptYear}" CommandParameter="365" Click="NetworkKeep_Click" Content="{v:T '1 year'}" AutomationProperties.Name="{v:T 'Keep for 1 year'}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                                <Grid MinHeight="28">
+                                    <!-- In the buttons' place while it stands, so what the next press does is the only thing said. -->
+                                    <TextBlock Text="{Binding KeepWarning}" FontSize="11" Foreground="{StaticResource Text1}" VerticalAlignment="Center"
+                                               Visibility="{Binding HasKeepWarning, Converter={StaticResource BoolToVis}}"/>
+                                    <StackPanel Orientation="Horizontal" Visibility="{Binding HasKeepWarning, Converter={StaticResource InverseBoolToVis}}">
+                                        <Button Style="{StaticResource QuietBtn}" Content="{Binding SaveText}" Click="NetworkSave_Click" Padding="0" Margin="0,0,20,0"
+                                                Visibility="{Binding IsNow, Converter={StaticResource InverseBoolToVis}}"/>
+                                        <Button Style="{StaticResource QuietBtn}" Content="{Binding ClearText}" Click="NetworkClear_Click" Padding="0"/>
+                                    </StackPanel>
+                                </Grid>
+                            </local:SideBySide>
                         </StackPanel>
                     </StackPanel>
                 </Border>

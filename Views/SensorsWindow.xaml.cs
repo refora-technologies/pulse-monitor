@@ -93,6 +93,23 @@ public partial class SensorsWindow : Window
 
     private void NetworkClear_Click(object sender, RoutedEventArgs e) => _vm.NetworkUse.Clear();
 
+    private void NetworkKeep_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is System.Windows.Controls.Button { CommandParameter: string days })
+            _vm.NetworkUse.KeepFor(int.Parse(days, System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    private async void NetworkSave_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            FileName = $"Pulse network use {DateTime.Now:yyyy-MM-dd}.csv",
+            DefaultExt = ".csv",
+            Filter = "CSV|*.csv",
+        };
+        if (dialog.ShowDialog(this) == true) await _vm.NetworkUse.Save(dialog.FileName);
+    }
+
     private void NetworkBars_Loaded(object sender, RoutedEventArgs e)
     {
         if (sender is not NetworkBars bars) return;
