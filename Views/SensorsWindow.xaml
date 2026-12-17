@@ -561,6 +561,8 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
+                                    <TextBlock Text="{v:T 'None yet. A limit can keep one app in check, such as a game launcher.'}" FontSize="11.5" Foreground="{StaticResource Text3}" TextWrapping="Wrap"
+                                               Visibility="{Binding HasApps, Converter={StaticResource InverseBoolToVis}}"/>
                                     <TextBlock Text="{v:T 'Windows didn\'t let Pulse pause an app. The reason is in Pulse\'s log.'}" FontSize="10.5" Foreground="#EB6263" TextWrapping="Wrap" Margin="0,6,0,0"
                                                Visibility="{Binding IsPauseRefused, Converter={StaticResource BoolToVis}}"/>
                                 </StackPanel>
@@ -569,118 +571,154 @@
                                               Visibility="{Binding ShowLine, Converter={StaticResource BoolToVis}}"/>
                         </StackPanel>
 
-                        <!-- Setting one. -->
-                        <StackPanel Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}" MaxWidth="560" HorizontalAlignment="Left">
-                            <TextBlock Text="{Binding EditTitle}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Text1}" Margin="0,2,0,16"/>
+                        <!-- Setting one. Enter sets it, Escape leaves it. -->
+                        <StackPanel Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}" PreviewKeyDown="LimitForm_KeyDown" Loaded="LimitForm_Loaded">
+                            <DockPanel Margin="0,2,0,14">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource QuietBtn}" Content="✕" Click="LimitCancel_Click" Padding="10,0,0,0" MinHeight="18" AutomationProperties.Name="{v:T 'Close without saving'}"/>
+                                <TextBlock Text="{Binding EditTitle}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Text1}"/>
+                            </DockPanel>
 
-                            <StackPanel Visibility="{Binding IsNew, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Text="{v:T 'For'}" FontSize="11" Foreground="{StaticResource Text2}" Margin="0,0,0,6"/>
-                                <Border Style="{StaticResource SegmentBox}" HorizontalAlignment="Left" Margin="0,0,0,12">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Button Style="{StaticResource PeriodBtn}" Tag="{Binding ForEverything}" CommandParameter="All" Click="LimitFor_Click" Content="{v:T 'Everything on this PC'}"/>
-                                        <Button Style="{StaticResource PeriodBtn}" Tag="{Binding ForOneApp}" CommandParameter="App" Click="LimitFor_Click" Content="{v:T 'One app'}"/>
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
+                            <Border Style="{StaticResource SegmentBox}" HorizontalAlignment="Left" Margin="0,0,0,14" Visibility="{Binding IsNew, Converter={StaticResource BoolToVis}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Style="{StaticResource PeriodBtn}" Tag="{Binding ForEverything}" CommandParameter="All" Click="LimitFor_Click" Content="{v:T 'Everything on this PC'}"/>
+                                    <Button Style="{StaticResource PeriodBtn}" Tag="{Binding ForOneApp}" CommandParameter="App" Click="LimitFor_Click" Content="{v:T 'One app'}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Which app: the list, until one is chosen. -->
                             <StackPanel Visibility="{Binding PicksApp, Converter={StaticResource BoolToVis}}">
-                                <Border Background="{StaticResource Inset}" CornerRadius="8" BorderBrush="{StaticResource Line}" BorderThickness="1" Height="34" Padding="11,0" Margin="0,0,0,6">
-                                    <Grid>
-                                        <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{StaticResource Text3}" VerticalAlignment="Center"/>
-                                        <TextBox Text="{Binding FindApp, UpdateSourceTrigger=PropertyChanged, Delay=150}" Margin="20,0,0,0" Padding="0" VerticalAlignment="Center" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Text1}" CaretBrush="{StaticResource Accent}" FontSize="12" AutomationProperties.Name="{v:T 'Find an app'}"/>
-                                        <TextBlock Text="{v:T 'Find an app'}" FontSize="12" Foreground="{StaticResource Text3}" VerticalAlignment="Center" Margin="22,0,0,0" IsHitTestVisible="False">
+                                <DockPanel Margin="0,0,0,8">
+                                    <TextBlock DockPanel.Dock="Right" Text="{v:T 'Used in the last 30 days'}" FontSize="10.5" Foreground="{StaticResource Text3}" VerticalAlignment="Bottom" Margin="0,0,16,0"/>
+                                    <Border Background="{StaticResource Inset}" CornerRadius="8" BorderBrush="{StaticResource Line}" BorderThickness="1" Height="32" Padding="11,0" Width="300" HorizontalAlignment="Left">
+                                        <Grid>
+                                            <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{StaticResource Text3}" VerticalAlignment="Center"/>
+                                            <TextBox Tag="find" Text="{Binding FindApp, UpdateSourceTrigger=PropertyChanged, Delay=150}" Margin="20,0,0,0" Padding="0" VerticalAlignment="Center" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Text1}" CaretBrush="{StaticResource Accent}" FontSize="12" AutomationProperties.Name="{v:T 'Find an app'}"/>
+                                            <TextBlock Text="{v:T 'Find an app'}" FontSize="12" Foreground="{StaticResource Text3}" VerticalAlignment="Center" Margin="22,0,0,0" IsHitTestVisible="False">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers><DataTrigger Binding="{Binding FindApp}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Grid>
+                                    </Border>
+                                </DockPanel>
+                                <ScrollViewer MaxHeight="238" VerticalScrollBarVisibility="Auto" Margin="-8,0,-8,0" Focusable="False">
+                                    <ItemsControl ItemsSource="{Binding Choices}" Margin="0,0,16,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Click="LimitApp_Click" Cursor="Hand" FocusVisualStyle="{StaticResource FocusRing}" AutomationProperties.Name="{Binding Name}">
+                                                    <Button.Template>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border x:Name="Row" CornerRadius="6" Background="Transparent" Padding="8,7">
+                                                                <DockPanel>
+                                                                    <Grid Width="16" Height="16" Margin="0,0,9,0">
+                                                                        <TextBlock Text="{Binding Glyph}" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource Text3}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                        <Image Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                                    </Grid>
+                                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Used}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Text2}" Margin="12,0,0,0"/>
+                                                                    <TextBlock DockPanel.Dock="Right" Text="{v:T 'has a limit'}" FontSize="10.5" Foreground="{StaticResource Accent}" Margin="12,0,0,0" VerticalAlignment="Center" Visibility="{Binding HasLimit, Converter={StaticResource BoolToVis}}"/>
+                                                                    <TextBlock TextTrimming="CharacterEllipsis" VerticalAlignment="Center"><Run Text="{Binding Name, Mode=OneWay}" FontSize="12" Foreground="{StaticResource Text1}"/><Run Text=" "/><Run Text="{Binding Detail, Mode=OneWay}" FontSize="10.5" Foreground="{StaticResource Text3}"/></TextBlock>
+                                                                </DockPanel>
+                                                            </Border>
+                                                            <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#191920"/></Trigger></ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Button.Template>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                                <TextBlock Text="{v:T 'Nothing found'}" FontSize="12" Foreground="{StaticResource Text3}" Margin="0,4,0,8" Visibility="{Binding NoChoices, Converter={StaticResource BoolToVis}}"/>
+                            </StackPanel>
+
+                            <!-- How much, and what it will do. -->
+                            <local:SideBySide Halves="300" Gap="36" RowGap="18" Visibility="{Binding ShowsForm, Converter={StaticResource BoolToVis}}">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,14" Visibility="{Binding HasApp, Converter={StaticResource BoolToVis}}">
+                                        <Grid Width="20" Height="20" Margin="0,0,10,0">
+                                            <TextBlock Text="{Binding App.Glyph}" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="{StaticResource Text3}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <Image Source="{Binding App.Icon}" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                        </Grid>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource QuietBtn}" Content="{v:T 'Another app'}" Click="LimitAnother_Click" Padding="12,0,0,0" MinHeight="20" Visibility="{Binding CanPickAnother, Converter={StaticResource BoolToVis}}"/>
+                                        <TextBlock Text="{Binding App.Name}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Text1}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    </DockPanel>
+
+                                    <TextBlock Text="{v:T 'At most'}" FontSize="11" Foreground="{StaticResource Text2}" Margin="0,0,0,6"/>
+                                    <WrapPanel>
+                                        <Border Background="{StaticResource Inset}" CornerRadius="8" BorderBrush="{StaticResource Line}" BorderThickness="1" Height="32" Padding="11,0" Width="68" Margin="0,0,6,8"><TextBox Tag="amount" Text="{Binding Amount, UpdateSourceTrigger=PropertyChanged}" MaxLength="9" Padding="0" VerticalAlignment="Center" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Text1}" CaretBrush="{StaticResource Accent}" FontSize="12" AutomationProperties.Name="{v:T 'At most'}"/></Border>
+                                        <Border Style="{StaticResource SegmentBox}" Margin="0,0,6,8">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button Style="{StaticResource PeriodBtn}" Tag="{Binding InMb}" CommandParameter="MB" Click="LimitUnit_Click" Content="MB"/>
+                                                <Button Style="{StaticResource PeriodBtn}" Tag="{Binding InGb}" CommandParameter="GB" Click="LimitUnit_Click" Content="GB"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource SegmentBox}" Margin="0,0,0,8">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button Style="{StaticResource PeriodBtn}" Tag="{Binding IsDay}" CommandParameter="Day" Click="LimitEvery_Click" Content="{v:T 'a day'}"/>
+                                                <Button Style="{StaticResource PeriodBtn}" Tag="{Binding IsWeek}" CommandParameter="Week" Click="LimitEvery_Click" Content="{v:T 'a week'}"/>
+                                                <Button Style="{StaticResource PeriodBtn}" Tag="{Binding IsMonth}" CommandParameter="Month" Click="LimitEvery_Click" Content="{v:T 'a month'}"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </WrapPanel>
+                                    <TextBlock Text="{Binding Problem}" FontSize="11.5" Foreground="#EB6263" Margin="0,0,0,6" TextWrapping="Wrap" Visibility="{Binding HasProblem, Converter={StaticResource BoolToVis}}"/>
+
+                                    <WrapPanel Margin="0,4,0,0">
+                                        <StackPanel Visibility="{Binding IsMonth, Converter={StaticResource BoolToVis}}" Margin="0,0,24,10">
+                                            <TextBlock Text="{v:T 'Starts again on day'}" FontSize="11" Foreground="{StaticResource Text2}" Margin="0,0,0,6"/>
+                                            <Border Background="{StaticResource Inset}" CornerRadius="8" BorderBrush="{StaticResource Line}" BorderThickness="1" Height="32" Padding="11,0" Width="60" HorizontalAlignment="Left"><TextBox Text="{Binding StartDay, UpdateSourceTrigger=PropertyChanged}" MaxLength="2" Padding="0" VerticalAlignment="Center" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Text1}" CaretBrush="{StaticResource Accent}" FontSize="12" AutomationProperties.Name="{v:T 'Starts again on day'}"/></Border>
+                                        </StackPanel>
+                                        <StackPanel Visibility="{Binding ForEverything, Converter={StaticResource BoolToVis}}" Margin="0,0,0,10">
+                                            <TextBlock Text="{v:T 'Already used before Pulse counted, in GB'}" FontSize="11" Foreground="{StaticResource Text2}" Margin="0,0,0,6"/>
+                                            <Border Background="{StaticResource Inset}" CornerRadius="8" BorderBrush="{StaticResource Line}" BorderThickness="1" Height="32" Padding="11,0" Width="78" HorizontalAlignment="Left"><TextBox Text="{Binding Already, UpdateSourceTrigger=PropertyChanged}" MaxLength="9" Padding="0" VerticalAlignment="Center" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Text1}" CaretBrush="{StaticResource Accent}" FontSize="12" AutomationProperties.Name="{v:T 'Already used before Pulse counted, in GB'}"/></Border>
+                                        </StackPanel>
+                                    </WrapPanel>
+
+                                    <DockPanel Margin="0,6,0,0">
+                                        <CheckBox Style="{StaticResource MiniToggle}" IsChecked="{Binding Tell, Mode=TwoWay}" VerticalAlignment="Top" Margin="0,1,10,0" AutomationProperties.Name="{v:T 'Tell me at 80 % and when it is reached'}"/>
+                                        <TextBlock Text="{v:T 'Tell me at 80 % and when it is reached'}" FontSize="12" Foreground="{StaticResource Text1}" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,12,0,0" Visibility="{Binding CanPauseApp, Converter={StaticResource BoolToVis}}">
+                                        <CheckBox Style="{StaticResource MiniToggle}" IsChecked="{Binding PauseApp, Mode=TwoWay}" VerticalAlignment="Top" Margin="0,1,10,0" AutomationProperties.Name="{v:T 'Keep it off the internet until it starts again'}"/>
+                                        <TextBlock Text="{v:T 'Keep it off the internet until it starts again'}" FontSize="12" Foreground="{StaticResource Text1}" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                </StackPanel>
+
+                                <Border Background="{StaticResource Inset}" CornerRadius="8" Padding="16,13,16,14" VerticalAlignment="Top">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Usual}" FontSize="11.5" Foreground="{StaticResource Text2}" TextWrapping="Wrap"/>
+                                        <StackPanel>
+                                            <StackPanel.Style>
+                                                <Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding Rule}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style>
+                                            </StackPanel.Style>
+                                            <TextBlock Text="{Binding Rule}" FontSize="12.5" FontWeight="Medium" Foreground="{StaticResource Text1}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                                            <TextBlock Text="{Binding After}" FontSize="12" Foreground="{StaticResource Text2}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                            <TextBlock Text="{Binding Warning}" FontSize="12" Foreground="#D9A033" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding HasWarning, Converter={StaticResource BoolToVis}}"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{v:T 'Internet providers count a little more than Pulse does, and your other devices count too. Set it below what your plan allows.'}" FontSize="10.5" Foreground="{StaticResource Text3}" TextWrapping="Wrap"
+                                                   Margin="0,10,0,0" Visibility="{Binding ForEverything, Converter={StaticResource BoolToVis}}"/>
+                                        <TextBlock Text="{v:T 'Off the internet only while Pulse is running. The app still reaches this PC and your own network, and you can let it continue at any time.'}" FontSize="10.5" Foreground="{StaticResource Text3}" TextWrapping="Wrap" Margin="0,10,0,0">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="Visibility" Value="Collapsed"/>
-                                                    <Style.Triggers><DataTrigger Binding="{Binding FindApp}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                                                    <Style.Triggers>
+                                                        <MultiDataTrigger>
+                                                            <MultiDataTrigger.Conditions><Condition Binding="{Binding CanPauseApp}" Value="True"/><Condition Binding="{Binding PauseApp}" Value="True"/></MultiDataTrigger.Conditions>
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </MultiDataTrigger>
+                                                    </Style.Triggers>
                                                 </Style>
                                             </TextBlock.Style>
                                         </TextBlock>
-                                    </Grid>
-                                </Border>
-                                <ListBox ItemsSource="{Binding Choices}" SelectedItem="{Binding App, Mode=TwoWay}" Height="170" Background="Transparent" BorderThickness="0" Padding="0" Margin="0,0,0,14"
-                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{v:T 'Apps that used the network'}">
-                                    <ListBox.ItemContainerStyle>
-                                        <Style TargetType="ListBoxItem">
-                                            <Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
-                                            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
-                                            <Setter Property="Template">
-                                                <Setter.Value>
-                                                    <ControlTemplate TargetType="ListBoxItem">
-                                                        <Border x:Name="Bd" CornerRadius="6" Background="Transparent" Padding="8,6"><ContentPresenter/></Border>
-                                                        <ControlTemplate.Triggers>
-                                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#191920"/></Trigger>
-                                                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Bd" Property="Background" Value="#2A2346"/></Trigger>
-                                                        </ControlTemplate.Triggers>
-                                                    </ControlTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                        </Style>
-                                    </ListBox.ItemContainerStyle>
-                                    <ListBox.ItemTemplate>
-                                        <DataTemplate>
-                                            <DockPanel>
-                                                <Grid Width="16" Height="16" Margin="0,0,9,0">
-                                                    <TextBlock Text="{Binding Glyph}" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource Text3}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                    <Image Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality"/>
-                                                </Grid>
-                                                <TextBlock TextTrimming="CharacterEllipsis" VerticalAlignment="Center"><Run Text="{Binding Name, Mode=OneWay}" FontSize="12" Foreground="{StaticResource Text1}"/><Run Text=" "/><Run Text="{Binding Detail, Mode=OneWay}" FontSize="10.5" Foreground="{StaticResource Text3}"/></TextBlock>
-                                            </DockPanel>
-                                        </DataTemplate>
-                                    </ListBox.ItemTemplate>
-                                </ListBox>
-                            </StackPanel>
-                            <TextBlock FontSize="13" FontWeight="Medium" Foreground="{StaticResource Text1}" Margin="0,0,0,14" Text="{Binding App.Name}" Visibility="{Binding ChangesApp, Converter={StaticResource BoolToVis}}"/>
-
-                            <TextBlock Text="{v:T 'At most'}" FontSize="11" Foreground="{StaticResource Text2}" Margin="0,0,0,6"/>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                <Border Background="{StaticResource Inset}" CornerRadius="8" BorderBrush="{StaticResource Line}" BorderThickness="1" Height="34" Padding="11,0" Width="84"><TextBox Text="{Binding Amount, UpdateSourceTrigger=PropertyChanged}" MaxLength="9" Padding="0" VerticalAlignment="Center" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Text1}" CaretBrush="{StaticResource Accent}" FontSize="12" AutomationProperties.Name="{v:T 'At most'}"/></Border>
-                                <Border Style="{StaticResource SegmentBox}" Margin="8,0,0,0">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Button Style="{StaticResource PeriodBtn}" Tag="{Binding InMb}" CommandParameter="MB" Click="LimitUnit_Click" Content="MB"/>
-                                        <Button Style="{StaticResource PeriodBtn}" Tag="{Binding InGb}" CommandParameter="GB" Click="LimitUnit_Click" Content="GB"/>
+                                        <TextBlock Text="{v:T 'Pulse doesn\'t pause parts of Windows: security updates come through them.'}" FontSize="10.5" Foreground="{StaticResource Text3}" TextWrapping="Wrap" Margin="0,10,0,0"
+                                                   Visibility="{Binding CannotPauseApp, Converter={StaticResource BoolToVis}}"/>
                                     </StackPanel>
                                 </Border>
-                                <Border Style="{StaticResource SegmentBox}" Margin="8,0,0,0">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Button Style="{StaticResource PeriodBtn}" Tag="{Binding IsDay}" CommandParameter="Day" Click="LimitEvery_Click" Content="{v:T 'a day'}"/>
-                                        <Button Style="{StaticResource PeriodBtn}" Tag="{Binding IsWeek}" CommandParameter="Week" Click="LimitEvery_Click" Content="{v:T 'a week'}"/>
-                                        <Button Style="{StaticResource PeriodBtn}" Tag="{Binding IsMonth}" CommandParameter="Month" Click="LimitEvery_Click" Content="{v:T 'a month'}"/>
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-                            <TextBlock Text="{v:T 'Internet providers count a little more than Pulse does, and your other devices count too. Set it below what your plan allows.'}" FontSize="10.5" Foreground="{StaticResource Text3}" TextWrapping="Wrap"
-                                       Margin="0,4,0,0" Visibility="{Binding ForEverything, Converter={StaticResource BoolToVis}}"/>
+                            </local:SideBySide>
 
-                            <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
-                                <StackPanel Visibility="{Binding IsMonth, Converter={StaticResource BoolToVis}}" Margin="0,0,28,0">
-                                    <TextBlock Text="{v:T 'Starts again on day'}" FontSize="11" Foreground="{StaticResource Text2}" Margin="0,0,0,6"/>
-                                    <Border Background="{StaticResource Inset}" CornerRadius="8" BorderBrush="{StaticResource Line}" BorderThickness="1" Height="34" Padding="11,0" Width="60" HorizontalAlignment="Left"><TextBox Text="{Binding StartDay, UpdateSourceTrigger=PropertyChanged}" MaxLength="2" Padding="0" VerticalAlignment="Center" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Text1}" CaretBrush="{StaticResource Accent}" FontSize="12" AutomationProperties.Name="{v:T 'Starts again on day'}"/></Border>
-                                </StackPanel>
-                                <StackPanel Visibility="{Binding ForEverything, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="{v:T 'Already used before Pulse counted, in GB'}" FontSize="11" Foreground="{StaticResource Text2}" Margin="0,0,0,6"/>
-                                    <Border Background="{StaticResource Inset}" CornerRadius="8" BorderBrush="{StaticResource Line}" BorderThickness="1" Height="34" Padding="11,0" Width="84" HorizontalAlignment="Left"><TextBox Text="{Binding Already, UpdateSourceTrigger=PropertyChanged}" MaxLength="9" Padding="0" VerticalAlignment="Center" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Text1}" CaretBrush="{StaticResource Accent}" FontSize="12" AutomationProperties.Name="{v:T 'Already used before Pulse counted, in GB'}"/></Border>
-                                </StackPanel>
-                            </StackPanel>
-
-                            <StackPanel Margin="0,18,0,0">
-                                <StackPanel Orientation="Horizontal">
-                                    <CheckBox Style="{StaticResource MiniToggle}" IsChecked="{Binding Tell, Mode=TwoWay}" AutomationProperties.Name="{v:T 'Tell me at 80 % and when it is reached'}"/>
-                                    <TextBlock Text="{v:T 'Tell me at 80 % and when it is reached'}" FontSize="12" Foreground="{StaticResource Text1}" VerticalAlignment="Center" Margin="10,0,0,0"/>
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0" Visibility="{Binding CanPauseApp, Converter={StaticResource BoolToVis}}">
-                                    <CheckBox Style="{StaticResource MiniToggle}" IsChecked="{Binding PauseApp, Mode=TwoWay}" VerticalAlignment="Top" Margin="0,1,0,0" AutomationProperties.Name="{v:T 'Keep it off the internet until it starts again'}"/>
-                                    <StackPanel Margin="10,0,0,0" MaxWidth="480">
-                                        <TextBlock Text="{v:T 'Keep it off the internet until it starts again'}" FontSize="12" Foreground="{StaticResource Text1}"/>
-                                        <TextBlock Text="{v:T 'Only while Pulse is running. It still reaches this PC and your own network, and you can let it continue at any time.'}" FontSize="10.5" Foreground="{StaticResource Text3}" TextWrapping="Wrap" Margin="0,2,0,0"/>
-                                    </StackPanel>
-                                </StackPanel>
-                                <TextBlock Text="{v:T 'Pulse doesn\'t pause parts of Windows: security updates come through them.'}" FontSize="10.5" Foreground="{StaticResource Text3}" TextWrapping="Wrap" Margin="0,12,0,0"
-                                           Visibility="{Binding CannotPauseApp, Converter={StaticResource BoolToVis}}"/>
-                            </StackPanel>
-
-                            <TextBlock Text="{Binding Problem}" FontSize="11.5" Foreground="#EB6263" Margin="0,14,0,0" TextWrapping="Wrap" Visibility="{Binding HasProblem, Converter={StaticResource BoolToVis}}"/>
-                            <StackPanel Orientation="Horizontal" Margin="0,18,0,4">
-                                <Button Style="{StaticResource FormBtn}" Background="#6D3FE0" Foreground="White" Content="{v:T 'Set limit'}" Click="LimitDone_Click"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,18,0,4" Visibility="{Binding ShowsForm, Converter={StaticResource BoolToVis}}">
+                                <Button Style="{StaticResource FormBtn}" Background="#6D3FE0" Foreground="White" Content="{Binding DoneText}" Click="LimitDone_Click"/>
                                 <Button Style="{StaticResource FormBtn}" Content="{v:T 'Cancel'}" Click="LimitCancel_Click" Margin="8,0,0,0"/>
                                 <Button Style="{StaticResource QuietBtn}" Content="{v:T 'Remove this limit'}" Click="LimitRemove_Click" Margin="18,0,0,0" Visibility="{Binding IsNew, Converter={StaticResource InverseBoolToVis}}"/>
                             </StackPanel>
@@ -714,6 +752,8 @@
                                             Visibility="{Binding HasChoice, Converter={StaticResource BoolToVis}}">
                                         <TextBlock><Run Text="{Binding Choice, Mode=OneWay}" Foreground="{StaticResource Accent}"/><Run Text="  ✕"/></TextBlock>
                                     </Button>
+                                    <Button Style="{StaticResource QuietBtn}" Click="LimitThisApp_Click" Margin="14,-6,0,-6" Padding="0" Content="{v:T 'Limit this app'}"
+                                            Visibility="{Binding CanLimitApp, Converter={StaticResource BoolToVis}}"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                                     <StackPanel MinWidth="130" Margin="0,0,24,0">

@@ -135,19 +135,60 @@ public partial class SensorsWindow : Window
     private static LimitRow? RowOf(object sender) => (sender as FrameworkElement)?.DataContext as LimitRow;
     private static string? Asked(object sender) => (sender as System.Windows.Controls.Button)?.CommandParameter as string;
 
-    private void LimitNew_Click(object sender, RoutedEventArgs e)
+    private System.Windows.Controls.Panel? _limitForm;
+    private void LimitForm_Loaded(object sender, RoutedEventArgs e) => _limitForm = sender as System.Windows.Controls.Panel;
+
+    /// Into view, with the caret where typing starts, once the form has taken its shape.
+    private void ShowLimitForm() => Dispatcher.BeginInvoke(() =>
     {
-        Limits.New();
-        if (Asked(sender) == "App") Limits.ChooseFor(everything: false);
+        if (_limitForm is not { IsVisible: true } form) return;
+        form.BringIntoView();
+        var boxes = TextBoxesIn(form).Where(b => b.IsVisible).ToList();
+        if ((boxes.FirstOrDefault(b => Equals(b.Tag, "find")) ?? boxes.FirstOrDefault(b => Equals(b.Tag, "amount"))) is not { } box) return;
+        box.Focus();
+        box.SelectAll();
+    }, System.Windows.Threading.DispatcherPriority.Input);
+
+    private static IEnumerable<System.Windows.Controls.TextBox> TextBoxesIn(DependencyObject parent)
+    {
+        for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
+            if (child is System.Windows.Controls.TextBox box) yield return box;
+            else foreach (var inner in TextBoxesIn(child)) yield return inner;
+        }
     }
 
-    private void LimitEdit_Click(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } row) Limits.Edit(row); }
+    private void LimitForm_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape) { Limits.Cancel(); e.Handled = true; }
+        // Enter on a button or a switch is that button's.
+        else if (e.Key == Key.Enter && e.OriginalSource is System.Windows.Controls.TextBox)
+        {
+            if (Limits.ShowsForm) Limits.Done();
+            else if (Limits.Choices.FirstOrDefault() is { } first) { Limits.Choose(first); ShowLimitForm(); }
+            e.Handled = true;
+        }
+    }
+
+    private void LimitNew_Click(object sender, RoutedEventArgs e) { Limits.New(forApp: Asked(sender) == "App"); ShowLimitForm(); }
+    private void LimitThisApp_Click(object sender, RoutedEventArgs e) { _vm.NetworkUse.LimitApp(); ShowLimitForm(); }
+    private void LimitAnother_Click(object sender, RoutedEventArgs e) { Limits.ChooseAnother(); ShowLimitForm(); }
+
+    private void LimitApp_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not AppChoice app) return;
+        Limits.Choose(app);
+        ShowLimitForm();
+    }
+
+    private void LimitEdit_Click(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } row) { Limits.Edit(row); ShowLimitForm(); } }
     private void LimitLet_Click(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } row) Limits.Let(row); }
     private void LimitLine_Click(object sender, RoutedEventArgs e) => Limits.ToggleLine();
     private void LimitDone_Click(object sender, RoutedEventArgs e) => Limits.Done();
     private void LimitCancel_Click(object sender, RoutedEventArgs e) => Limits.Cancel();
     private void LimitRemove_Click(object sender, RoutedEventArgs e) => Limits.RemoveEdited();
-    private void LimitFor_Click(object sender, RoutedEventArgs e) => Limits.ChooseFor(Asked(sender) == "All");
+    private void LimitFor_Click(object sender, RoutedEventArgs e) { Limits.ChooseFor(Asked(sender) == "All"); ShowLimitForm(); }
     private void LimitUnit_Click(object sender, RoutedEventArgs e) => Limits.ChooseUnit(Asked(sender) == "GB");
     private void LimitEvery_Click(object sender, RoutedEventArgs e) { if (Asked(sender) is { } every) Limits.ChooseEvery(Enum.Parse<Models.Network.LimitEvery>(every)); }
 

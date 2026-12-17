@@ -209,7 +209,12 @@ public sealed class NetworkUseViewModel : BaseViewModel
         foreach (var name in new[] { nameof(HasHours), nameof(IsTotal), nameof(IsByApp), nameof(IsHours), nameof(IsBars), nameof(IsZoomed), nameof(CanZoom), nameof(ShowZoomHint) }) OnPropertyChanged(name);
     }
 
-    private string? _app, _place, _country;
+    private string? _app, _place, _country, _appFile;
+
+    /// An app is chosen, so a limit can be set for it from here.
+    public bool CanLimitApp => IsOn && !string.IsNullOrEmpty(_app) && !string.IsNullOrEmpty(_appFile);
+    public void LimitApp() { if (CanLimitApp) Limits.For(_app!, _appFile!); }
+
     private bool _allApps, _allPlaces, _countries;
 
     /// Chooses a row, or lets go of it when it is the one chosen.
@@ -597,6 +602,8 @@ public sealed class NetworkUseViewModel : BaseViewModel
         NoApps = IsSearching && found.Apps.Count == 0;
         NoPlaces = IsSearching && found.Places.Count == 0;
         Choice = string.Join(" · ", found.Choice);
+        _appFile = _app is null ? null : s.Apps.FirstOrDefault(a => a.Name == _app).File;
+        OnPropertyChanged(nameof(CanLimitApp));
 
         Message = !IsOn && !found.Any ? Lang.T("Switch this on to see which apps use your connection, where the data goes, and how much. It's counted and kept on this PC only.")
                 : found.Any ? ""

@@ -47,7 +47,8 @@ public sealed class NetworkLimitsViewModel : BaseViewModel
     public bool HasEverything => Everything is not null;
 
     private IReadOnlyList<LimitRow> _apps = Array.Empty<LimitRow>();
-    public IReadOnlyList<LimitRow> Apps { get => _apps; private set => Set(ref _apps, value); }
+    public IReadOnlyList<LimitRow> Apps { get => _apps; private set { if (Set(ref _apps, value)) OnPropertyChanged(nameof(HasApps)); } }
+    public bool HasApps => Apps.Count > 0;
 
     private bool _hasAny, _refused;
     public bool HasAny { get => _hasAny; private set => Set(ref _hasAny, value); }
@@ -112,96 +113,220 @@ public sealed class NetworkLimitsViewModel : BaseViewModel
     private AppChoice? _app;
     private List<AppChoice> _all = new();
 
+    /// What each app used on each of the last days, so a limit is chosen knowing it. Empty is everything.
+    private Dictionary<string, Dictionary<DateOnly, long>> _daily = new(StringComparer.OrdinalIgnoreCase);
+
     public bool IsEditing { get => _isEditing; private set => Set(ref _isEditing, value); }
     public bool IsNew => _editing is null;
     public string EditTitle => IsNew ? Lang.T("New data limit") : Lang.T("Change the limit");
+    public string DoneText => IsNew ? Lang.T("Set limit") : Lang.T("Save");
 
-    public bool ForEverything { get => _forEverything; private set { if (Set(ref _forEverything, value)) Shown(); } }
+    public bool ForEverything => _forEverything;
     public bool ForOneApp => !ForEverything;
-    public bool PicksApp => ForOneApp && IsNew;
-    public bool ChangesApp => ForOneApp && !IsNew;
-    public string Amount { get => _amount; set { Set(ref _amount, value); Problem = ""; } }
-    public bool InGb { get => _inGb; private set { if (Set(ref _inGb, value)) OnPropertyChanged(nameof(InMb)); } }
+
+    /// The list of apps stands only until one is chosen; then the rest of the form does.
+    public bool PicksApp => ForOneApp && App is null;
+    public bool HasApp => ForOneApp && App is not null;
+    public bool CanPickAnother => HasApp && IsNew;
+    public bool ShowsForm => ForEverything || App is not null;
+
+    public string Amount { get => _amount; set { if (Set(ref _amount, value)) Typed(); } }
+    public bool InGb => _inGb;
     public bool InMb => !InGb;
     public bool IsDay => _every == LimitEvery.Day;
     public bool IsWeek => _every == LimitEvery.Week;
     public bool IsMonth => _every == LimitEvery.Month;
-    public string StartDay { get => _startDay; set { Set(ref _startDay, value); Problem = ""; } }
+    public string StartDay { get => _startDay; set { if (Set(ref _startDay, value)) Typed(); } }
     /// In GB, for everything only.
-    public string Already { get => _already; set { Set(ref _already, value); Problem = ""; } }
-    public bool Tell { get => _tell; set => Set(ref _tell, value); }
-    public bool PauseApp { get => _pauseApp; set => Set(ref _pauseApp, value); }
+    public string Already { get => _already; set { if (Set(ref _already, value)) Typed(); } }
+    public bool Tell { get => _tell; set { if (Set(ref _tell, value)) Explain(); } }
+    public bool PauseApp { get => _pauseApp; set { if (Set(ref _pauseApp, value)) Explain(); } }
     public string Problem { get => _problem; private set { if (Set(ref _problem, value)) OnPropertyChanged(nameof(HasProblem)); } }
     public bool HasProblem => Problem.Length > 0;
 
     public string FindApp { get => _find; set { if (Set(ref _find, value)) OnPropertyChanged(nameof(Choices)); } }
     public IReadOnlyList<AppChoice> Choices => _all.Where(a => NetworkText.Matches(FindApp, a.Name, a.Detail)).Take(50).ToList();
-    public AppChoice? App { get => _app; set { if (Set(ref _app, value)) { Problem = ""; Shown(); } } }
-    public bool HasApp => App is not null;
+    public bool NoChoices => Choices.Count == 0;
+    public AppChoice? App => _app;
 
     /// Windows and its services are told about, never paused.
-    public bool CanPauseApp => ForOneApp && App is { } a && AppPause.CanPause(a.File);
-    public bool CannotPauseApp => ForOneApp && App is not null && !CanPauseApp;
+    public bool CanPauseApp => HasApp && AppPause.CanPause(App!.File);
+    public bool CannotPauseApp => HasApp && !CanPauseApp;
+
+    // What the limit will do, in words, as it is being set.
+    private string _usual = "", _rule = "", _after = "", _warning = "";
+    public string Usual { get => _usual; private set => Set(ref _usual, value); }
+    public string Rule { get => _rule; private set => Set(ref _rule, value); }
+    public string After { get => _after; private set => Set(ref _after, value); }
+    public string Warning { get => _warning; private set { if (Set(ref _warning, value)) OnPropertyChanged(nameof(HasWarning)); } }
+    public bool HasWarning => Warning.Length > 0;
+
+    private void Typed() { Problem = ""; Explain(); }
 
     private void Shown()
     {
-        foreach (var name in new[] { nameof(IsNew), nameof(EditTitle), nameof(ForEverything), nameof(ForOneApp), nameof(PicksApp), nameof(ChangesApp), nameof(HasApp), nameof(CanPauseApp), nameof(CannotPauseApp), nameof(IsDay), nameof(IsWeek), nameof(IsMonth), nameof(Choices) }) OnPropertyChanged(name);
+        foreach (var name in new[] { nameof(IsNew), nameof(EditTitle), nameof(DoneText), nameof(ForEverything), nameof(ForOneApp), nameof(PicksApp), nameof(HasApp), nameof(CanPickAnother), nameof(ShowsForm), nameof(App),
+                                     nameof(CanPauseApp), nameof(CannotPauseApp), nameof(InGb), nameof(InMb), nameof(IsDay), nameof(IsWeek), nameof(IsMonth), nameof(Choices), nameof(NoChoices) }) OnPropertyChanged(name);
+        Explain();
     }
 
-    public void New()
+    /// A new limit: for everything, or for an app still to be chosen.
+    public void New(bool forApp)
     {
         _editing = null;
-        Fill(new NetworkLimit(), everything: !HasEverything, null);
-        // The apps of the last month, the largest first: one of those is what a limit is for.
-        var history = NetworkUseService.Instance.History;
-        Task.Run(() =>
-        {
-            var from = DateTime.Today.AddDays(-29);
-            var days = history.Days().Where(d => d >= DateOnly.FromDateTime(from)).Select(d => (d, history.Read(d))).ToList();
-            return NetworkSummary.Of(days, from, TimeSpan.FromDays(30), 1).Apps.Where(a => a.File.Length > 0).Select(a => AppChoice.Of(a.Name, a.File)).ToList();
-        }).ContinueWith(task => { if (!task.IsFaulted) { _all = task.Result; OnPropertyChanged(nameof(Choices)); } }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.FromCurrentSynchronizationContext());
+        Fill(new NetworkLimit(), everything: !forApp, null);
+        ReadUse();
+    }
+
+    /// A limit for this app: the one it has, or a new one.
+    public void For(string key, string file)
+    {
+        _editing = NetworkLimitService.Instance.States().FirstOrDefault(s => string.Equals(s.Limit.App, key, StringComparison.OrdinalIgnoreCase))?.Limit;
+        Fill(_editing ?? new NetworkLimit(), everything: false, AppChoice.Of(key, file));
+        ReadUse();
     }
 
     public void Edit(LimitRow row)
     {
         _editing = row.State.Limit;
         Fill(_editing, _editing.IsEverything, _editing.IsEverything ? null : AppChoice.Of(_editing.App, _editing.File));
+        ReadUse();
     }
 
     private void Fill(NetworkLimit limit, bool everything, AppChoice? app)
     {
         bool gb = limit.Bytes == 0 || limit.Bytes >= 1L << 30;
         _inGb = gb; _every = limit.Every; _tell = limit.Tell; _pauseApp = limit.Pause; _problem = ""; _find = "";
-        _amount = limit.Bytes == 0 ? "" : Number(limit.Bytes / (gb ? 1L << 30 : 1L << 20));
+        _amount = limit.Bytes == 0 ? "" : Number(limit.Bytes / (double)(gb ? 1L << 30 : 1L << 20));
         _startDay = limit.StartDay.ToString(CultureInfo.CurrentCulture);
-        var (from, _) = limit.Stretch(DateOnly.FromDateTime(DateTime.Now), CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek);
-        _already = limit.AlreadyIn(from) is > 0 and var a ? Number(a / (double)(1L << 30)) : "";
+        _already = limit.AlreadyIn(Stretch(limit).From) is > 0 and var a ? Number(a / (double)(1L << 30)) : "";
         _forEverything = everything; _app = app;
         OnPropertyChanged("");
+        Explain();
         IsEditing = true;
+    }
+
+    private static (DateOnly From, DateOnly Next) Stretch(NetworkLimit limit) =>
+        limit.Stretch(DateOnly.FromDateTime(DateTime.Now), CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek);
+
+    /// What each app used lately, read off the interface's thread. The largest first: one of those
+    /// is what a limit is for.
+    private void ReadUse()
+    {
+        var history = NetworkUseService.Instance.History;
+        Task.Run(() =>
+        {
+            var daily = new Dictionary<string, Dictionary<DateOnly, long>>(StringComparer.OrdinalIgnoreCase) { [""] = new() };
+            var files = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var keys = new Dictionary<string, string>(StringComparer.Ordinal);
+            var from = DateOnly.FromDateTime(DateTime.Now).AddDays(-30);
+            foreach (var day in history.Days().Where(d => d >= from))
+            {
+                daily[""][day] = 0;         // a day something was recorded on, if only at home
+                foreach (var use in history.Read(day))
+                {
+                    if (PlaceKey.Name(use.Place) == PlaceKey.Local) continue;
+                    if (!keys.TryGetValue(use.App, out var key)) keys[use.App] = key = NetworkSummary.AppKey(use.App);
+                    daily[""][day] += use.Down + use.Up;
+                    if (key.Length == 0) continue;
+                    files[key] = use.App;
+                    if (!daily.TryGetValue(key, out var own)) daily[key] = own = new();
+                    own[day] = own.GetValueOrDefault(day) + use.Down + use.Up;
+                }
+            }
+            var limited = NetworkLimitService.Instance.States().Select(s => s.Limit.App).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var all = daily.Where(d => d.Key.Length > 0).OrderByDescending(d => d.Value.Values.Sum())
+                .Select(d => AppChoice.Of(d.Key, files[d.Key]) with { Used = NetworkText.Amount(d.Value.Values.Sum()), HasLimit = limited.Contains(d.Key) }).ToList();
+            return (daily, all);
+        }).ContinueWith(task =>
+        {
+            if (task.IsFaulted)
+            {
+                LogService.Warn(nameof(NetworkLimitsViewModel), $"What the apps used could not be read: {task.Exception!.InnerException?.GetType().Name}");
+                return;
+            }
+            (_daily, _all) = task.Result;
+            OnPropertyChanged(nameof(Choices)); OnPropertyChanged(nameof(NoChoices));
+            Explain();
+        }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.FromCurrentSynchronizationContext());
     }
 
     private static string Number(double n) => Math.Round(n, 2).ToString("0.##", CultureInfo.CurrentCulture);
 
     public void Cancel() { IsEditing = false; _editing = null; }
-    public void ChooseFor(bool everything) => ForEverything = everything;
-    public void ChooseUnit(bool gb) => InGb = gb;
-    public void ChooseEvery(LimitEvery every) { _every = every; Shown(); }
+    public void ChooseFor(bool everything) { _forEverything = everything; Problem = ""; Shown(); }
+    public void ChooseUnit(bool gb) { _inGb = gb; Problem = ""; Shown(); }
+    public void ChooseEvery(LimitEvery every) { _every = every; Problem = ""; Shown(); }
 
-    public void Done()
+    /// An app from the list. One that has a limit already opens that one, so it is never set twice.
+    public void Choose(AppChoice app)
     {
-        if (ForOneApp && App is null) { Problem = Lang.T("Choose an app first."); return; }
-        if (!Read(Amount, out var amount) || amount <= 0 || amount > 1_000_000) { Problem = Lang.T("How much? A number such as 20."); return; }
+        if (app.HasLimit) { For(app.Key, app.File); return; }
+        _app = app; Problem = "";
+        Shown();
+    }
+
+    public void ChooseAnother() { _app = null; Problem = ""; Shown(); }
+
+    /// What is typed, or what is wrong with it.
+    private (NetworkLimit? Limit, string Problem) Typing()
+    {
+        if (PicksApp) return (null, Lang.T("Choose an app first."));
+        if (!Read(Amount, out var amount) || amount <= 0 || amount > 1_000_000) return (null, Lang.T("How much? A number such as 20."));
         int day = 1; double already = 0;
-        if (IsMonth && (!int.TryParse(StartDay.Trim(), NumberStyles.None, CultureInfo.CurrentCulture, out day) || day is < 1 or > 31)) { Problem = Lang.T("The day of the month is from 1 to 31."); return; }
-        if (ForEverything && Already.Trim().Length > 0 && (!Read(Already, out already) || already < 0 || already > 1_000_000)) { Problem = Lang.T("What is already used is a number of GB, or empty."); return; }
+        if (IsMonth && (!int.TryParse(StartDay.Trim(), NumberStyles.None, CultureInfo.CurrentCulture, out day) || day is < 1 or > 31)) return (null, Lang.T("The day of the month is from 1 to 31."));
+        if (ForEverything && Already.Trim().Length > 0 && (!Read(Already, out already) || already < 0 || already > 1_000_000)) return (null, Lang.T("What is already used is a number of GB, or empty."));
 
         var limit = new NetworkLimit
         {
             App = ForEverything ? "" : App!.Key, File = ForEverything ? "" : App!.File, Bytes = (long)(amount * (InGb ? 1L << 30 : 1L << 20)),
             Every = _every, StartDay = day, Tell = Tell, Pause = PauseApp && CanPauseApp, Already = (long)(already * (1L << 30)),
         };
-        limit.AlreadyFrom = limit.Stretch(DateOnly.FromDateTime(DateTime.Now), CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek).From;
+        limit.AlreadyFrom = Stretch(limit).From;
+        return (limit, "");
+    }
+
+    private void Explain()
+    {
+        if (!ShowsForm) { Usual = Rule = After = Warning = ""; return; }
+        var key = ForEverything ? "" : App!.Key; string name = ForEverything ? Lang.T("This PC") : App!.Name;
+        var own = _daily.GetValueOrDefault(key); int recorded = _daily.TryGetValue("", out var all) ? all.Count : 0;
+
+        // Usual is an average over days there is a record of, not over days Pulse was not there.
+        int length = _every switch { LimitEvery.Day => 1, LimitEvery.Week => 7, _ => 30 };
+        Usual = own is null || recorded == 0 ? Lang.T("Nothing is recorded for it yet.")
+            : recorded < 3 ? Lang.T("Used so far: {0}", NetworkText.Amount(own.Values.Sum()))
+            : _every switch
+            {
+                LimitEvery.Day  => Lang.T("Usually about {0} a day", NetworkText.Amount(own.Values.Sum() / recorded * length)),
+                LimitEvery.Week => Lang.T("Usually about {0} a week", NetworkText.Amount(own.Values.Sum() / recorded * length)),
+                _               => Lang.T("Usually about {0} a month", NetworkText.Amount(own.Values.Sum() / recorded * length)),
+            };
+
+        if (Typing().Limit is not { } limit) { Rule = After = Warning = ""; return; }
+        string most = NetworkText.Plain(NetworkText.Amount(limit.Bytes));
+        var (from, next) = Stretch(limit); var again = NetworkUseViewModel.Day(next.ToDateTime(TimeOnly.MinValue), _every == LimitEvery.Week ? "dddd d MMM" : "d MMM");
+        Rule = _every switch
+        {
+            LimitEvery.Day  => Lang.T("{0}: at most {1} a day. It starts again at midnight.", name, most),
+            LimitEvery.Week => Lang.T("{0}: at most {1} a week. It starts again on {2}.", name, most, again),
+            _               => Lang.T("{0}: at most {1} a month. It starts again on {2}.", name, most, again),
+        };
+        string warn = NetworkText.Plain(NetworkText.Amount(limit.Bytes / 100 * NetworkLimit.WarnPercent));
+        After = limit.Pause ? Tell ? Lang.T("You are told at {0}. At {1} it goes off the internet until it starts again.", warn, most) : Lang.T("At {0} it goes off the internet until it starts again.", most)
+            : Tell ? Lang.T("You are told at {0} and at {1}. Nothing is stopped.", warn, most) : Lang.T("You see it here only. Nothing is stopped.");
+
+        long used = (own?.Where(d => d.Key >= from).Sum(d => d.Value) ?? 0) + limit.AlreadyIn(from);
+        Warning = !limit.IsReached(used) ? ""
+            : limit.Pause ? Lang.T("{0} is used already, so it goes off the internet right away.", NetworkText.Amount(used))
+            : Lang.T("{0} is used already, so the limit is reached right away.", NetworkText.Amount(used));
+    }
+
+    public void Done()
+    {
+        var (limit, problem) = Typing();
+        Problem = problem;
+        if (limit is null) return;
         NetworkLimitService.Instance.Put(limit);
         Cancel(); Refresh(); RefreshLine();
     }
@@ -220,6 +345,10 @@ public sealed class NetworkLimitsViewModel : BaseViewModel
 /// An app a limit can be for.
 public sealed record AppChoice(string Key, string File, string Name, string Detail, ImageSource? Icon)
 {
+    /// Over the last month, for the list.
+    public string Used { get; init; } = "";
+    public bool HasLimit { get; init; }
+
     public static AppChoice Of(string key, string file) { var (name, detail, icon) = NetworkNames.App(file); return new(key, file, name, detail, icon); }
     public string Glyph => Icon is not null ? "" : AppPause.CanPause(File) ? "\uE737" : "\uE713";
 }

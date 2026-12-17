@@ -539,6 +539,14 @@ msgid "Change the limit"
 msgstr "Cambiar el límite"
 
 #: ViewModels/NetworkLimitsViewModel.cs
+msgid "Set limit"
+msgstr "Fijar límite"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Save"
+msgstr "Guardar"
+
+#: ViewModels/NetworkLimitsViewModel.cs
 msgid "Choose an app first."
 msgstr "Elige antes una aplicación."
 
@@ -553,6 +561,78 @@ msgstr "El día del mes va de 1 a 31."
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "What is already used is a number of GB, or empty."
 msgstr "Lo ya usado es un número de GB, o vacío."
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "This PC"
+msgstr "Este PC"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Nothing is recorded for it yet."
+msgstr "Aún no hay nada registrado."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Used so far: {0}"
+msgstr "Usado hasta ahora: {0}"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Usually about {0} a day"
+msgstr "Normalmente unos {0} al día"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Usually about {0} a week"
+msgstr "Normalmente unos {0} a la semana"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Usually about {0} a month"
+msgstr "Normalmente unos {0} al mes"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "{0}: at most {1} a day. It starts again at midnight."
+msgstr "{0}: como máximo {1} al día. Vuelve a empezar a medianoche."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "{0}: at most {1} a week. It starts again on {2}."
+msgstr "{0}: como máximo {1} a la semana. Vuelve a empezar el {2}."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "{0}: at most {1} a month. It starts again on {2}."
+msgstr "{0}: como máximo {1} al mes. Vuelve a empezar el {2}."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "You are told at {0}. At {1} it goes off the internet until it starts again."
+msgstr "Te avisa a los {0}. A los {1} se queda sin internet hasta que vuelva a empezar."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "At {0} it goes off the internet until it starts again."
+msgstr "A los {0} se queda sin internet hasta que vuelva a empezar."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "You are told at {0} and at {1}. Nothing is stopped."
+msgstr "Te avisa a los {0} y a los {1}. No se detiene nada."
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "You see it here only. Nothing is stopped."
+msgstr "Solo lo ves aquí. No se detiene nada."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "{0} is used already, so it goes off the internet right away."
+msgstr "Ya se han usado {0}, así que se queda sin internet enseguida."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "{0} is used already, so the limit is reached right away."
+msgstr "Ya se han usado {0}, así que se llega al límite enseguida."
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkLimitsViewModel.cs
@@ -1953,6 +2033,10 @@ msgid "Let it continue"
 msgstr "Dejarla continuar"
 
 #: Views/SensorsWindow.xaml
+msgid "None yet. A limit can keep one app in check, such as a game launcher."
+msgstr "Ninguna todavía. Un límite sirve para controlar una aplicación, como un lanzador de juegos."
+
+#: Views/SensorsWindow.xaml
 msgid "Windows didn't let Pulse pause an app. The reason is in Pulse's log."
 msgstr "Windows no dejó que Pulse pausara una aplicación. El motivo está en el registro de Pulse."
 
@@ -1961,8 +2045,8 @@ msgid "What is used of the limit, day by day"
 msgstr "Lo usado del límite, día a día"
 
 #: Views/SensorsWindow.xaml
-msgid "For"
-msgstr "Para"
+msgid "Close without saving"
+msgstr "Cerrar sin guardar"
 
 #: Views/SensorsWindow.xaml
 msgid "Everything on this PC"
@@ -1973,20 +2057,28 @@ msgid "One app"
 msgstr "Una aplicación"
 
 #: Views/SensorsWindow.xaml
+msgid "Used in the last 30 days"
+msgstr "Usado en los últimos 30 días"
+
+#: Views/SensorsWindow.xaml
 msgid "Find an app"
 msgstr "Buscar una aplicación"
 
 #: Views/SensorsWindow.xaml
-msgid "Apps that used the network"
-msgstr "Aplicaciones que usaron la red"
+msgid "has a limit"
+msgstr "tiene límite"
+
+#: Views/SensorsWindow.xaml
+msgid "Nothing found"
+msgstr "No se encontró nada"
+
+#: Views/SensorsWindow.xaml
+msgid "Another app"
+msgstr "Otra aplicación"
 
 #: Views/SensorsWindow.xaml
 msgid "At most"
 msgstr "Como máximo"
-
-#: Views/SensorsWindow.xaml
-msgid "Internet providers count a little more than Pulse does, and your other devices count too. Set it below what your plan allows."
-msgstr "Las compañías de internet cuentan un poco más que Pulse, y tus otros dispositivos también cuentan. Fíjalo por debajo de lo que permite tu tarifa."
 
 #: Views/SensorsWindow.xaml
 msgid "Starts again on day"
@@ -2005,16 +2097,16 @@ msgid "Keep it off the internet until it starts again"
 msgstr "Dejarla sin internet hasta que vuelva a empezar"
 
 #: Views/SensorsWindow.xaml
-msgid "Only while Pulse is running. It still reaches this PC and your own network, and you can let it continue at any time."
-msgstr "Solo mientras Pulse está abierto. Sigue llegando a este PC y a tu propia red, y puedes dejarla continuar cuando quieras."
+msgid "Internet providers count a little more than Pulse does, and your other devices count too. Set it below what your plan allows."
+msgstr "Las compañías de internet cuentan un poco más que Pulse, y tus otros dispositivos también cuentan. Fíjalo por debajo de lo que permite tu tarifa."
+
+#: Views/SensorsWindow.xaml
+msgid "Off the internet only while Pulse is running. The app still reaches this PC and your own network, and you can let it continue at any time."
+msgstr "Sin internet solo mientras Pulse está abierto. La aplicación sigue llegando a este PC y a tu propia red, y puedes dejarla continuar cuando quieras."
 
 #: Views/SensorsWindow.xaml
 msgid "Pulse doesn't pause parts of Windows: security updates come through them."
 msgstr "Pulse no pausa partes de Windows: por ellas llegan las actualizaciones de seguridad."
-
-#: Views/SensorsWindow.xaml
-msgid "Set limit"
-msgstr "Fijar límite"
 
 #: Views/SensorsWindow.xaml
 msgid "Remove this limit"
@@ -2039,6 +2131,10 @@ msgstr "Ver todo"
 #: Views/SensorsWindow.xaml
 msgid "Show everything again"
 msgstr "Mostrar todo otra vez"
+
+#: Views/SensorsWindow.xaml
+msgid "Limit this app"
+msgstr "Limitar esta aplicación"
 
 #: Views/SensorsWindow.xaml
 msgid "7 days"
@@ -2099,10 +2195,6 @@ msgstr "RECIBIDO"
 #: Views/SensorsWindow.xaml
 msgid "SENT"
 msgstr "ENVIADO"
-
-#: Views/SensorsWindow.xaml
-msgid "Nothing found"
-msgstr "No se encontró nada"
 
 #: Views/SensorsWindow.xaml
 msgid "PLACES"
