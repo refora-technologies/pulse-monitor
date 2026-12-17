@@ -196,7 +196,7 @@ public sealed class NetworkLimitsViewModel : BaseViewModel
     {
         foreach (var name in new[] { nameof(IsNew), nameof(EditTitle), nameof(DoneText), nameof(ForEverything), nameof(ForOneApp), nameof(PicksApp), nameof(HasApp), nameof(CanPickAnother), nameof(ShowsForm), nameof(App),
                                      nameof(CanPauseApp), nameof(CannotPauseApp), nameof(InGb), nameof(InMb), nameof(IsDay), nameof(IsWeek), nameof(IsMonth) }) OnPropertyChanged(name);
-        Found();
+        if (PicksApp) Found();      // the list is not on show otherwise
         Explain();
     }
 

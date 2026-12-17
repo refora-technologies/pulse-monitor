@@ -253,6 +253,18 @@ MUTATIONS = [
      "the wait before the in-game overlay goes in counts from the game's start",
      "ten more seconds for a game already running"),
 
+    ("Views/PulseStyles.xaml",
+     '<ScrollContentPresenter CanContentScroll="{TemplateBinding CanContentScroll}"/>',
+     '<ScrollContentPresenter/>',
+     "a long list builds only the rows on screen",
+     "every row of a list built at once"),
+
+    ("Views/SensorsWindow.xaml",
+     'ItemsSource="{Binding SearchedParts}"',
+     'ItemsSource="{Binding Parts}"',
+     "the sensor search is built only when searching",
+     "every sensor built behind the overview"),
+
     # Back to pixels.
     ("Views/MainWindow.xaml",
      'Value="{Binding OverlayXPercent, Mode=TwoWay}"',

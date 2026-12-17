@@ -629,6 +629,20 @@ def wiring_guards(src):
           and "TimeSpan.FromSeconds(10)" in ingame_cs,
           "ten more seconds of waiting after allowing a game that has long been running")
 
+    # A list builds only the rows on screen when its scroll box tells it how much that is. The box's
+    # own look left that out, and choosing an app for a limit built all 240 of them: 0.8 s.
+    styles = src.text("Views/PulseStyles.xaml") or ""
+    check("a long list builds only the rows on screen",
+          '<ScrollContentPresenter CanContentScroll="{TemplateBinding CanContentScroll}"/>' in styles,
+          "the window stands still while every row is built")
+
+    # The search page went through every sensor of every part as the window opened.
+    sensors_xaml = src.text("Views/SensorsWindow.xaml") or ""
+    check("the sensor search is built only when searching",
+          'ItemsSource="{Binding SearchedParts}" ItemTemplate="{StaticResource PartPage}"' in sensors_xaml
+          and "SearchedParts => Searching ? Parts : null;" in (src.text("ViewModels/SensorsViewModel.cs") or ""),
+          "opening the Sensors window takes a second, and hidden rows are redrawn at every reading")
+
     check("the core bars fit the in-game block",
           "public const int MaxCoreBars = 64;" in reader and "public const int MaxCores = 64;" in writer,
           "more cores read than the block has room for, cut off without a word")

@@ -171,34 +171,36 @@ public partial class App : WinApplication
         HotkeyService.Instance.Pressed += (_, action) => RunShortcut(action);
         HotkeyService.Instance.Apply();
 
-        SetupTrayIcon();
-
         ShowOverlay();
 
         // After the overlay exists, as it may hide the overlay's content while a game shows the
         // in-game one. Does nothing until the in-game overlay is turned on.
         Services.InGame.InGameOverlayService.Instance.Start();
 
-        if (!e.Args.Contains("--startup"))
-            ShowControlPanel();
+        // The rest one at a time, behind whatever is waiting: the overlay is on screen first, and
+        // answers while the panel is built, rather than everything appearing after the last of it.
+        if (!e.Args.Contains("--startup")) Soon(ShowControlPanel);
+        Soon(SetupTrayIcon);
 
         // The installer opened this Pulse again because an update did not finish (setup.iss,
         // DeinitializeSetup). It leaves the saying to Pulse.
-        if (e.Args.Contains("--update-failed"))
+        if (e.Args.Contains("--update-failed")) Soon(() =>
         {
             Services.LogService.Warn(nameof(App), "The installer reported that the update did not finish.");
             _trayIcon?.ShowBalloonTip(10000, Lang.T("The update could not be installed"),
                 Lang.T("Pulse still has the version you had, and your settings. Try again, or download it from pulse.reforatech.com."),
                 System.Windows.Forms.ToolTipIcon.Warning);
-        }
+        });
 
-        StartUpdateChecks();
+        Soon(StartUpdateChecks);
 
         // Written down, because every "sensors went quiet" or "frame rate stopped" report needs
         // to be read against it. Before this a wake had to be inferred from gaps in the log.
         Microsoft.Win32.SystemEvents.PowerModeChanged += OnPowerModeChanged;
         Microsoft.Win32.SystemEvents.SessionEnding += OnWindowsSessionEnding;
     }
+
+    private void Soon(Action step) => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, step);
 
     private static void OnPowerModeChanged(object? sender, Microsoft.Win32.PowerModeChangedEventArgs e)
     {
@@ -557,9 +559,8 @@ public partial class App : WinApplication
             _trayIcon.Icon = System.Drawing.SystemIcons.Application;
         }
 
-        // Built from the real state rather than a fixed string. This runs before the overlay
-        // exists, so the honest label here is "Show Overlay"; UpdateTrayMenu corrects it the
-        // moment one appears. Hardcoding "Hide Overlay" meant that when the overlay failed to
+        // Built from the real state rather than a fixed string; UpdateTrayMenu corrects it
+        // whenever that changes. Hardcoding "Hide Overlay" meant that when the overlay failed to
         // build, the label nobody had corrected was also the wrong one.
         _overlayToggleItem = new System.Windows.Forms.ToolStripMenuItem(
             IsOverlayVisible ? Lang.T("Hide Overlay") : Lang.T("Show Overlay"), null, (_, _) => ToggleOverlay());

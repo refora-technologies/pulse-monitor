@@ -62,11 +62,16 @@ public sealed class SensorsViewModel : BaseViewModel
             if (!Set(ref _search, value ?? "")) return;
             ApplySearch();
             OnPropertyChanged(nameof(Searching));
+            OnPropertyChanged(nameof(SearchedParts));
             NotifyPage();
         }
     }
 
     public bool Searching => _search.Trim().Length > 0;
+
+    /// The parts the search goes through, and none while there is no search: every sensor of every
+    /// part is a few thousand things to build, for a page that may never be opened.
+    public System.Collections.IEnumerable? SearchedParts => Searching ? Parts : null;
 
     private SensorPart? _selected;
 
@@ -122,6 +127,7 @@ public sealed class SensorsViewModel : BaseViewModel
         _search = "";
         OnPropertyChanged(nameof(Search));
         OnPropertyChanged(nameof(Searching));
+        OnPropertyChanged(nameof(SearchedParts));
         SelectedPart = null;
         Waiting = true;
         BuildReadings();

@@ -104,7 +104,8 @@ public class UpdateService
     /// so callers can tell "you're up to date" apart from "the check failed."</summary>
     public static async Task<(bool Success, UpdateInfo? Info)> CheckForUpdateAsync()
     {
-        var (success, latest) = await FetchLatestAsync();
+        // Off the interface's thread: the first use of the web sets up a good deal before it waits.
+        var (success, latest) = await Task.Run(FetchLatestAsync);
         if (!success) return (false, null);
         return (true, latest != null && latest.Version > CurrentVersion ? latest : null);
     }

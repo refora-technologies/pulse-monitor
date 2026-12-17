@@ -34,7 +34,9 @@
                              reserving its own column, so its presence never narrows the
                              content area or shifts the app's width. -->
                         <Grid>
-                            <ScrollContentPresenter/>
+                            <!-- Passed on, or a list inside builds every row it has rather than
+                                 the ones on screen. -->
+                            <ScrollContentPresenter CanContentScroll="{TemplateBinding CanContentScroll}"/>
                             <ScrollBar HorizontalAlignment="Right" Margin="0,0,1,0"
                                        x:Name="PART_VerticalScrollBar"
                                        Style="{StaticResource ThinScrollBar}" Orientation="Vertical"
