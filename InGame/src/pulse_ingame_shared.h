@@ -15,11 +15,12 @@
 
 namespace pulse_ingame {
 
-// Version 4 (1.3.7) added the per-core loads after the tiles, under a new name so an overlay of
-// version 3 still loaded in a game never maps a block of a size it does not expect.
-constexpr wchar_t kBlockName[] = L"Local\\PulseIngame-v4";
+// Version 4 (1.3.7) added the per-core loads after the tiles. Version 5 (1.4.0) gave the texts more
+// room: a Russian letter takes two bytes and a Chinese character three. Each under a new name, so
+// an older overlay still loaded in a game never maps a block of a size it does not expect.
+constexpr wchar_t kBlockName[] = L"Local\\PulseIngame-v5";
 constexpr uint32_t kMagic = 0x504C5345;  // "PLSE"
-constexpr uint32_t kVersion = 4;
+constexpr uint32_t kVersion = 5;
 constexpr int kMaxTiles = 24;
 constexpr int kMaxCores = 64;
 
@@ -31,9 +32,9 @@ enum Layout : uint8_t { List = 0, Bar = 1 };
 
 struct Tile {
     char id[16];        // "cpu_temp", "fps", ...: the in-game part fills fps and fps_1low itself
-    char label[24];     // "CPU Temp", UTF-8
-    char value[24];     // "62", already formatted; "--" or "asleep" when there is no reading
-    char unit[12];      // "°C"
+    char label[64];     // "CPU Temp", UTF-8
+    char value[48];     // "62", already formatted; "--" or "asleep" when there is no reading
+    char unit[24];      // "°C"
     uint8_t state;      // State
     uint8_t hasBar;     // 1: draw a bar
     uint8_t reserved[2];
@@ -63,11 +64,11 @@ struct Block {
 
 // The layout Pulse writes byte for byte (Services/InGame/InGameBlockWriter.cs). Checked here so a
 // change on either side cannot pass unnoticed.
-static_assert(sizeof(Tile) == 84, "Tile layout changed: update Pulse's writer");
+static_assert(sizeof(Tile) == 160, "Tile layout changed: update Pulse's writer");
 static_assert(offsetof(Block, enabled) == 24 && offsetof(Block, scale) == 28 && offsetof(Block, targetPid) == 48 &&
-              offsetof(Block, tiles) == 72 && offsetof(Block, coreCount) == 2088 && offsetof(Block, cores) == 2092,
+              offsetof(Block, tiles) == 72 && offsetof(Block, coreCount) == 3912 && offsetof(Block, cores) == 3916,
               "Block layout changed: update Pulse's writer");
-static_assert(sizeof(Block) == 2160, "Block layout changed: update Pulse's writer");
+static_assert(sizeof(Block) == 3984, "Block layout changed: update Pulse's writer");
 
 // What the in-game part tells Pulse about itself, per game: whether it is drawing, and if not, why.
 // The game writes this one, so Pulse treats it as a hint: it decides only whether to hide the

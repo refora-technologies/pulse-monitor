@@ -12,6 +12,7 @@
 
 import html
 import re
+import unicodedata
 import sys
 from pathlib import Path
 
@@ -26,9 +27,10 @@ NOT_TRANSLATED = {"MB", "GB",
 }
 
 # The in-game overlay keeps 24 bytes for a tile's name, one of them the end marker.
-LONGEST_TILE_NAME = 23
+LONGEST_TILE_NAME = 23         # in letters; a Chinese, Japanese or Korean one is as wide as two
+MOST_TILE_NAME_BYTES = 63      # InGame/src/pulse_ingame_shared.h, Tile.label without its last zero
 
-TILE_NAME = "The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters."
+TILE_NAME = "The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters."
 PLACES = "{0}, {1}... are filled in by Pulse. Keep each one; they may change places."
 
 failed = 0
@@ -230,6 +232,10 @@ def merge(texts, old):
     return "\n".join(out)
 
 
+def width(text):
+    return sum(2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in text)
+
+
 def places(text):
     return sorted(set(re.findall(r"\{\d+(?::[^{}]*)?\}", text)))
 
@@ -247,7 +253,7 @@ def check_language(path, texts):
              or e.translation.count("{") != e.translation.count("}")]
     check(f"{code}: every {{0}} is where it should be", not wrong, "; ".join(wrong[:3]))
     long = [e.translation for k, e in done.items() if TILE_NAME in texts[k].notes
-            and len(e.translation.encode("utf-8")) > LONGEST_TILE_NAME]
+            and (width(e.translation) > LONGEST_TILE_NAME or len(e.translation.encode("utf-8")) > MOST_TILE_NAME_BYTES)]
     check(f"{code}: the tile names fit the in-game overlay", not long, "; ".join(long[:3]))
     new = [k for k in texts if k not in old]
     check(f"{code}: the file is up to date", not new, f"{len(new)} texts are missing; run languages.py --update" if new else "")

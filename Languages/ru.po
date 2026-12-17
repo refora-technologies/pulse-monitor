@@ -1,0 +1,2521 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"X-Language-Name: Русский\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: App.xaml.cs
+msgid "The update could not be installed"
+msgstr "Не удалось установить обновление"
+
+#: App.xaml.cs
+msgid "Pulse still has the version you had, and your settings. Try again, or download it from pulse.reforatech.com."
+msgstr "Прежняя версия Pulse и ваши настройки сохранены. Попробуйте еще раз или скачайте обновление с pulse.reforatech.com."
+
+#: App.xaml.cs
+msgid "Pulse update available"
+msgstr "Доступно обновление Pulse"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: App.xaml.cs
+msgid "{0} is ready to download. Open the control panel to update."
+msgstr "Версия {0} готова к загрузке. Откройте панель управления, чтобы обновиться."
+
+#: App.xaml.cs
+#: Views/MainWindow.xaml.cs
+#: Views/OverlayWindow.xaml.cs
+msgid "Hide Overlay"
+msgstr "Скрыть оверлей"
+
+#: App.xaml.cs
+#: Views/MainWindow.xaml
+#: Views/MainWindow.xaml.cs
+msgid "Show Overlay"
+msgstr "Показать оверлей"
+
+#: App.xaml.cs
+#: Views/OverlayWindow.xaml.cs
+msgid "Open Control Panel"
+msgstr "Открыть панель управления"
+
+#: App.xaml.cs
+msgid "Exit Pulse"
+msgstr "Выйти из Pulse"
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "CPU Usage"
+msgstr "Загрузка CPU"
+
+#: Models/SensorTileDefinition.cs
+msgid "How much of the processor is being used, across every core."
+msgstr "Общая загрузка процессора по всем ядрам."
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "CPU Temp"
+msgstr "Температура CPU"
+
+#: Models/SensorTileDefinition.cs
+msgid "The processor's temperature, from its own sensor."
+msgstr "Температура процессора по данным его встроенного датчика."
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "CPU Clock"
+msgstr "Частота CPU"
+
+#: Models/SensorTileDefinition.cs
+msgid "The average speed the processor's cores are running at."
+msgstr "Средняя частота, на которой работают ядра процессора."
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "CPU Power"
+msgstr "Потребление CPU"
+
+#: Models/SensorTileDefinition.cs
+msgid "How much power the processor is drawing right now."
+msgstr "Текущее энергопотребление процессора."
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "GPU Usage"
+msgstr "Загрузка GPU"
+
+#: Models/SensorTileDefinition.cs
+msgid "How busy the graphics chip is, as the graphics driver reports it."
+msgstr "Загрузка графического чипа по данным видеодрайвера."
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "GPU Temp"
+msgstr "Температура GPU"
+
+#: Models/SensorTileDefinition.cs
+msgid "The graphics chip's temperature. Where the graphics are built into the processor the two share one piece of silicon, and the tile is renamed to say so."
+msgstr "Температура графического чипа. Если графика встроена в процессор, они находятся на одном кристалле, и название плитки меняется соответственно."
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "GPU Clock"
+msgstr "Частота GPU"
+
+#: Models/SensorTileDefinition.cs
+msgid "The speed the graphics chip is running at."
+msgstr "Текущая частота графического чипа."
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "GPU Power"
+msgstr "Потребление GPU"
+
+#: Models/SensorTileDefinition.cs
+msgid "How much power the graphics card is drawing right now."
+msgstr "Текущее энергопотребление видеокарты."
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "VRAM Used"
+msgstr "Занято VRAM"
+
+#: Models/SensorTileDefinition.cs
+msgid "Video memory in use, out of what the card has. Graphics built into the processor also borrow system memory, so there the tile shows the two together, renamed GPU Memory."
+msgstr "Сколько видеопамяти занято из имеющейся на видеокарте. Встроенная графика использует и оперативную память, поэтому для нее показывается общий объем, а плитка называется «Память GPU»."
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "RAM Used"
+msgstr "Занято RAM"
+
+#: Models/SensorTileDefinition.cs
+msgid "System memory in use, out of what is installed."
+msgstr "Сколько оперативной памяти занято из установленной."
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "FPS"
+msgstr "FPS"
+
+#: Models/SensorTileDefinition.cs
+msgid "Frames presented in the last second by the app in focus."
+msgstr "Сколько кадров вывело активное приложение за последнюю секунду."
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "1% Low"
+msgstr "1% Low"
+
+#: Models/SensorTileDefinition.cs
+msgid "How fast your slowest frames are, measured over the last 2,000 frames. A number well below your FPS means stutter, even when the average looks fine."
+msgstr "Частота самых медленных кадров за последние 2000 кадров. Если она заметно ниже среднего FPS, в игре есть фризы, даже если средний показатель выглядит хорошо."
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "Net Upload"
+msgstr "Сеть: отдача"
+
+#: Models/SensorTileDefinition.cs
+msgid "Data sent over your network connection each second."
+msgstr "Объем данных, отправляемых по сети каждую секунду."
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "Net Download"
+msgstr "Сеть: прием"
+
+#: Models/SensorTileDefinition.cs
+msgid "Data received over your network connection each second."
+msgstr "Объем данных, получаемых по сети каждую секунду."
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "Data Today"
+msgstr "Трафик за сегодня"
+
+#: Models/SensorTileDefinition.cs
+msgid "Everything this PC has received and sent since midnight, while Pulse was running. The Sensors window shows which apps it was."
+msgstr "Весь объем данных, полученных и отправленных этим ПК с полуночи, пока работал Pulse. В окне «Датчики» можно посмотреть разбивку по приложениям."
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "Disk Activity"
+msgstr "Активность диска"
+
+#: Models/SensorTileDefinition.cs
+msgid "How much of the time your drive is busy reading or writing."
+msgstr "Доля времени, в течение которой диск занят чтением или записью."
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
+#: Models/SensorTileDefinition.cs
+#: ViewModels/SensorsViewModel.cs
+msgid "Battery"
+msgstr "Батарея"
+
+#: Models/SensorTileDefinition.cs
+msgid "Charge left in the battery. Amber below 20 percent and red below 10. A machine with no battery leaves the tile empty."
+msgstr "Оставшийся заряд батареи. Желтый ниже 20% и красный ниже 10%. На ПК без батареи плитка остается пустой."
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "CPU+GPU Power"
+msgstr "Потребление CPU+GPU"
+
+#: Models/SensorTileDefinition.cs
+msgid "The processor and graphics power together. With a separate graphics card that is two readings added up. Where the graphics are built into the processor they are one chip drawing one amount, so this matches CPU Power."
+msgstr "Общее энергопотребление процессора и видеокарты. Для дискретной видеокарты эти два значения складываются. Для встроенной графики чип один, поэтому показатель совпадает с «Потребление CPU»."
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "Busiest Core"
+msgstr "Макс. загрузка ядра"
+
+#: Models/SensorTileDefinition.cs
+msgid "How busy the processor's busiest core is. Near full while CPU Usage is low means a game is held back by one core."
+msgstr "Загрузка самого нагруженного ядра процессора. Если оно загружено почти полностью при низкой общей загрузке CPU, игра упирается в производительность одного ядра."
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "CPU Cores"
+msgstr "Ядра CPU"
+
+#: Models/SensorTileDefinition.cs
+msgid "How busy each of the processor's threads is, one bar each, in the order Windows numbers them. Most cores run two threads."
+msgstr "Загрузка каждого потока процессора в виде отдельной шкалы в порядке нумерации Windows. Большинство ядер обрабатывают по два потока."
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "GPU Hot Spot"
+msgstr "Hot Spot GPU"
+
+#: Models/SensorTileDefinition.cs
+msgid "The hottest point on the graphics chip, which runs warmer than GPU Temp. Not every card reports one."
+msgstr "Самая горячая точка графического чипа — она всегда теплее общей температуры GPU. Передается не всеми видеокартами."
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "GPU Memory Clock"
+msgstr "Частота памяти GPU"
+
+#: Models/SensorTileDefinition.cs
+msgid "The speed the graphics card's own memory is running at."
+msgstr "Текущая частота собственной памяти видеокарты."
+
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
+#: Models/SensorTileDefinition.cs
+msgid "GPU Voltage"
+msgstr "Напряжение GPU"
+
+#: Models/SensorTileDefinition.cs
+msgid "The voltage the graphics chip is running at right now."
+msgstr "Текущее напряжение графического чипа."
+
+#: Models/Shortcut.cs
+msgid "Add Alt, Ctrl, Shift or the Windows key — a plain key would stop working everywhere else."
+msgstr "Добавьте Alt, Ctrl, Shift или клавишу Windows — иначе обычная клавиша перестанет работать в других программах."
+
+#: Models/Shortcut.cs
+msgid "Ctrl+Alt is AltGr on many keyboards, and this would stop it typing that character."
+msgstr "Ctrl+Alt на многих клавиатурах работает как AltGr, и такое сочетание помешает вводить символы."
+
+#: Models/Shortcut.cs
+msgid "Hold the modifiers and press another key as well."
+msgstr "Удерживая клавиши-модификаторы, нажмите еще одну клавишу."
+
+#: Models/Shortcut.cs
+msgid "Windows keeps this combination for itself and will not pass it to Pulse."
+msgstr "Это сочетание зарезервировано Windows и не передается в Pulse."
+
+#: Models/Shortcut.cs
+#: Views/MainWindow.xaml
+msgid "Show or hide the overlay"
+msgstr "Показать или скрыть оверлей"
+
+#: Models/Shortcut.cs
+msgid "Open or close the control panel"
+msgstr "Открыть или закрыть панель управления"
+
+#: Models/Shortcut.cs
+msgid "Switch compact mode"
+msgstr "Переключить компактный режим"
+
+#: Services/HotkeyService.cs
+msgid "Shortcuts could not be set up on this system."
+msgstr "Не удалось настроить горячие клавиши в этой системе."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/HotkeyService.cs
+msgid "{0} is already used by another program."
+msgstr "Сочетание {0} уже занято другой программой."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/HotkeyService.cs
+msgid "Windows would not accept {0} (error {1})."
+msgstr "Windows не приняла сочетание {0} (ошибка {1})."
+
+#: Services/InGame/GameCheck.cs
+msgid "Windows does not let Pulse look at it"
+msgstr "Windows не дает Pulse доступа к процессу"
+
+#: Services/InGame/GameCheck.cs
+msgid "it is protected"
+msgstr "процесс защищен"
+
+#: Services/InGame/GameCheck.cs
+msgid "Vulkan games are not supported yet"
+msgstr "игры на Vulkan пока не поддерживаются"
+
+#: Services/InGame/GameCheck.cs
+msgid "it does not use DirectX 11 or 12"
+msgstr "игра не использует DirectX 11 или 12"
+
+#: Services/InGame/GameCheck.cs
+msgid "Microsoft Store and Xbox app games are not supported yet"
+msgstr "игры из Microsoft Store и приложения Xbox пока не поддерживаются"
+
+#: Services/InGame/GameCheck.cs
+msgid "32-bit games are not supported yet"
+msgstr "32-битные игры пока не поддерживаются"
+
+#: Services/InGame/GameCheck.cs
+msgid "it uses anti-cheat"
+msgstr "используется античит"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/GameCheck.cs
+msgid "anti-cheat is loaded in it ({0})"
+msgstr "загружен античит ({0})"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/GameCheck.cs
+msgid "anti-cheat files are in its folder ({0})"
+msgstr "в папке найдены файлы античита ({0})"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Not in {0}: Pulse could not add it to this game"
+msgstr "Нет в {0}: не удалось добавить оверлей в эту игру"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Getting ready in {0}"
+msgstr "Подготовка в {0}"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Waiting for {0} to start"
+msgstr "Ожидание запуска {0}"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Turned off for {0}"
+msgstr "Отключено для {0}"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Ready for {0}: it shows again when the game is back on screen"
+msgstr "Готов для {0}: оверлей снова появится, когда вы вернетесь в игру"
+
+#: Services/InGame/InGameOverlayService.cs
+#: Views/MainWindow.xaml
+msgid "Waiting for a game"
+msgstr "Ожидание игры"
+
+#: Services/InGame/InGameOverlayService.cs
+msgid "the game did not let Pulse in, which often means anti-cheat"
+msgstr "игра не пустила Pulse — обычно это из-за античита"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "{0} is not drawing all the time, so the window overlay is shown"
+msgstr "{0} не перерисовывает экран постоянно, поэтому показан оконный оверлей"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "{0} still has the overlay from before Pulse was updated. Close {0} and open it again to get the new one"
+msgstr "В {0} все еще работает старая версия оверлея. Перезапустите {0}, чтобы применить обновление"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "The overlay is hidden, so nothing is shown in {0}"
+msgstr "Оверлей скрыт, поэтому в {0} ничего не отображается"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Starting in {0}"
+msgstr "Запускается в {0}"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Showing in {0}"
+msgstr "Отображается в {0}"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Ready in {0}"
+msgstr "Готов к показу в {0}"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Not in {0}: it does not use DirectX 11 or 12"
+msgstr "Нет в {0}: игра не использует DirectX 11 или 12"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Not in {0}: it draws its window in parts, so the window overlay is shown"
+msgstr "Нет в {0}: окно отрисовывается по частям, поэтому показан оконный оверлей"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Stopped in {0} after an error; the window overlay is shown"
+msgstr "Остановлено в {0} из-за ошибки; показан оконный оверлей"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Not in {0}: {1}. The game's exclusive full screen can hide the window overlay too; choose borderless or windowed full screen in the game to see it"
+msgstr "Нет в {0}: {1}. Эксклюзивный полноэкранный режим может скрывать и оконный оверлей — чтобы видеть его, выберите в игре режим «Окно без рамки»"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Not in {0}: {1}, so the window overlay is shown"
+msgstr "Нет в {0}: {1}, поэтому показан оконный оверлей"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Not in {0}: it does not look like a game. If it is one, Pulse can show in it"
+msgstr "Нет в {0}: не похоже на игру. Если это игра, вы можете включить в ней Pulse"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Windows is not giving Pulse any frame rates, so it cannot tell when {0} draws. Restarting the PC usually helps"
+msgstr "Windows не передает Pulse данные о кадрах, поэтому он не видит, когда {0} рисует кадр. Обычно помогает перезагрузка ПК"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Getting ready in {0}: it shows when you go back to the game"
+msgstr "Подготовка в {0}: оверлей появится, когда вы вернетесь в игру"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Not in {0}: {1}"
+msgstr "Нет в {0}: {1}"
+
+#: Services/InGame/InGameOverlayService.cs
+msgid "it closed just after Pulse went in. If you closed it yourself, you can turn it back on"
+msgstr "игра закрылась сразу после подключения Pulse. Если вы закрыли ее сами, оверлей можно снова включить"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Turned off for {0}: {1}"
+msgstr "Отключено для {0}: {1}"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "{0}, which started after Pulse's overlay went in"
+msgstr "{0} (запустился после подключения оверлея Pulse)"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/NetworkNotices.cs
+msgid "New on the internet: {0}"
+msgstr "Впервые в сети: {0}"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/NetworkNotices.cs
+msgid "It hasn't used the internet in the last {0} days. Click to see where it connects."
+msgstr "Не выходило в сеть последние {0} дн. Нажмите, чтобы посмотреть, куда оно подключается."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/NetworkNotices.cs
+msgid "New on the internet: {0} apps"
+msgstr "Впервые в сети, приложений: {0}"
+
+#: Services/NetworkNotices.cs
+msgid "Click to see what is using your connection."
+msgstr "Нажмите, чтобы посмотреть, что использует ваше подключение."
+
+#: Services/NetworkNotices.cs
+msgid "It starts again at midnight."
+msgstr "Счетчик сбросится в полночь."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/NetworkNotices.cs
+msgid "It starts again on {0}."
+msgstr "Счетчик сбросится {0}."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/NetworkNotices.cs
+msgid "{0} of your {1} used"
+msgstr "Использовано {0} из {1}"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/NetworkNotices.cs
+msgid "{0} has used {1} of its {2}"
+msgstr "{0}: использовано {1} из {2}"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/NetworkNotices.cs
+msgid "{0} is off the internet until midnight"
+msgstr "{0}: доступ в интернет отключен до полуночи"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/NetworkNotices.cs
+msgid "{0} is off the internet until {1}"
+msgstr "{0}: доступ в интернет отключен до {1}"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/NetworkNotices.cs
+msgid "It reached the {0} you set. Click to open Pulse, where you can let it continue."
+msgstr "Достигнут заданный лимит ({0}). Нажмите, чтобы открыть Pulse и вернуть доступ."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/NetworkNotices.cs
+msgid "Your data limit of {0} is reached"
+msgstr "Достигнут ваш лимит трафика ({0})"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/NetworkNotices.cs
+msgid "{0} has reached its limit of {1}"
+msgstr "{0}: достигнут лимит трафика ({1})"
+
+#: Services/ProcessorCores.cs
+msgid "1 thread"
+msgstr "1 поток"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/ProcessorCores.cs
+msgid "{0} threads"
+msgstr "Потоков: {0}"
+
+#: Services/ProcessorCores.cs
+msgid "1 core"
+msgstr "1 ядро"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/ProcessorCores.cs
+msgid "{0} cores"
+msgstr "Ядер: {0}"
+
+#: Services/SensorDriver.cs
+msgid "The driver installer is not in Pulse's folder. Reinstalling Pulse puts it back."
+msgstr "Установщик драйвера не найден в папке Pulse. Переустановите Pulse, чтобы вернуть его."
+
+#: Services/SensorDriver.cs
+msgid "Windows would not start the driver installer."
+msgstr "Windows не удалось запустить установщик драйвера."
+
+#: Services/SensorDriver.cs
+msgid "The driver installer is taking far longer than it should. It may still finish on its own."
+msgstr "Установка драйвера занимает слишком много времени. Возможно, она еще завершится сама."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/SensorDriver.cs
+msgid "Windows would not start the driver installer: {0}"
+msgstr "Windows не удалось запустить установщик драйвера: {0}"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/SensorDriver.cs
+msgid "Its installer stopped with code {0}. The details are in Pulse's log."
+msgstr "Установщик завершился с кодом {0}. Подробности — в журнале Pulse."
+
+#: Services/UpdateService.cs
+msgid "Updating Pulse"
+msgstr "Обновление Pulse"
+
+#: Services/UpdateService.cs
+msgid "It opens again by itself when this is done"
+msgstr "Приложение откроется само после завершения"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Hide the graph"
+msgstr "Скрыть график"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Show the graph"
+msgstr "Показать график"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "New data limit"
+msgstr "Новый лимит трафика"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+#: Views/SensorsWindow.xaml
+msgid "Change the limit"
+msgstr "Изменить лимит"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Set limit"
+msgstr "Задать лимит"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Save"
+msgstr "Сохранить"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Looking for the apps on this PC…"
+msgstr "Поиск приложений на этом ПК…"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "No app by that name. You can choose its program file instead."
+msgstr "Приложение с таким именем не найдено. Вы можете выбрать его файл вручную."
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Used in the last 30 days"
+msgstr "Использовались за последние 30 дней"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Also on this PC"
+msgstr "Также на этом ПК"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Type how much, such as 20."
+msgstr "Введите объем, например 20."
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "This has to be a number, such as 20 or 1.5."
+msgstr "Введите число, например 20 или 1.5."
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "At least 1 MB."
+msgstr "Минимум 1 MB."
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "That is more than Pulse can count to."
+msgstr "Это значение слишком велико для Pulse."
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "The day of the month is from 1 to 31."
+msgstr "День месяца должен быть от 1 до 31."
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "What is already used is a number of GB, or empty."
+msgstr "Укажите уже потраченный объем в GB или оставьте поле пустым."
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "This PC"
+msgstr "Этот ПК"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Nothing is recorded for it yet."
+msgstr "Данных пока нет."
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Not seen online yet. If it goes online through another program of its own, that one shows in the list once it has."
+msgstr "Пока не замечено в сети. Если оно выходит в сеть через другой свой процесс, он появится в списке после подключения."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Used so far: {0}"
+msgstr "Уже использовано: {0}"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Usually about {0} a day"
+msgstr "Обычно около {0} в день"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Usually about {0} a week"
+msgstr "Обычно около {0} в неделю"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Usually about {0} a month"
+msgstr "Обычно около {0} в месяц"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "{0}: at most {1} a day. It starts again at midnight."
+msgstr "{0}: не более {1} в день. Сброс в полночь."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "{0}: at most {1} a week. It starts again on {2}."
+msgstr "{0}: не более {1} в неделю. Сброс — {2}."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "{0}: at most {1} a month. It starts again on {2}."
+msgstr "{0}: не более {1} в месяц. Сброс — {2}."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "You are told at {0}. At {1} it goes off the internet until it starts again."
+msgstr "Уведомление при {0}. При {1} доступ в интернет отключается до сброса счетчика."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "At {0} it goes off the internet until it starts again."
+msgstr "При {0} доступ в интернет отключается до сброса счетчика."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "You are told at {0} and at {1}. Nothing is stopped."
+msgstr "Уведомление при {0} и {1}. Доступ в интернет не блокируется."
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "You see it here only. Nothing is stopped."
+msgstr "Отображается только здесь. Доступ в интернет не блокируется."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "{0} is used already, so it goes off the internet right away."
+msgstr "Уже использовано {0}, поэтому доступ в интернет будет отключен сразу."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "{0} is used already, so the limit is reached right away."
+msgstr "Уже использовано {0}, поэтому лимит будет достигнут сразу."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "of {0}"
+msgstr "из {0}"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "{0} of {1}"
+msgstr "{0} из {1}"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+#: Views/SensorsWindow.xaml
+msgid "a day"
+msgstr "в день"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+#: Views/SensorsWindow.xaml
+msgid "a week"
+msgstr "в неделю"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+#: Views/SensorsWindow.xaml
+msgid "a month"
+msgstr "в месяц"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+#: ViewModels/NetworkUseViewModel.cs
+#: Views/SensorsWindow.xaml
+msgid "Today"
+msgstr "Сегодня"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "This week"
+msgstr "Эта неделя"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "This month"
+msgstr "Этот месяц"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "starts again at midnight"
+msgstr "сброс в полночь"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "starts again on {0}"
+msgstr "сброс — {0}"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "The limit is reached."
+msgstr "Лимит достигнут."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "About {0} by the end, at this pace"
+msgstr "При таком темпе к концу периода будет около {0}"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Too early to say where it is heading."
+msgstr "Пока рано делать прогноз."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "{0} too much"
+msgstr "превышено на {0}"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Off the internet until midnight"
+msgstr "Без интернета до полуночи"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Off the internet until {0}"
+msgstr "Без интернета до {0}"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Reached, and let to continue"
+msgstr "Достигнут, доступ возвращен"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Reached"
+msgstr "Достигнут"
+
+#: ViewModels/NetworkUseViewModel.cs
+#: Views/SensorsWindow.xaml
+msgid "1 year"
+msgstr "1 год"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkUseViewModel.cs
+msgid "{0} days"
+msgstr "{0} дней"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Press again to delete what is older"
+msgstr "Нажмите еще раз, чтобы удалить старые данные"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Starts once {0} days are recorded, so your usual apps are known."
+msgstr "Заработает, когда накопится статистика за {0} дн., чтобы знать ваши обычные приложения."
+
+#: ViewModels/NetworkUseViewModel.cs
+#: Views/SensorsWindow.xaml
+msgid "Received"
+msgstr "Получено"
+
+#: ViewModels/NetworkUseViewModel.cs
+#: Views/SensorsWindow.xaml
+msgid "Sent"
+msgstr "Отправлено"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Everything else"
+msgstr "Всё остальное"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Nothing"
+msgstr "Без трафика"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Usually"
+msgstr "Обычно"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Received and sent"
+msgstr "Получено и отправлено"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkUseViewModel.cs
+msgid "{0} seconds ago"
+msgstr "{0} сек. назад"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Right now"
+msgstr "Прямо сейчас"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Last 7 days"
+msgstr "Последние 7 дней"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Last 12 months"
+msgstr "Последние 12 месяцев"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Last {0} days"
+msgstr "Последние {0} дней"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Last 30 days"
+msgstr "Последние 30 дней"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkUseViewModel.cs
+msgid "{0} minutes ago"
+msgstr "{0} мин. назад"
+
+#: ViewModels/NetworkUseViewModel.cs
+#: Views/SensorsWindow.xaml
+msgid "Now"
+msgstr "Сейчас"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Switch this on to see which apps use your connection, where the data goes, and how much. It's counted and kept on this PC only."
+msgstr "Включите, чтобы видеть, какие приложения используют сеть, куда уходят данные и в каком объеме. Вся статистика хранится только на этом ПК."
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Getting what Windows recorded before Pulse was here…"
+msgstr "Загрузка данных, которые Windows собрала до запуска Pulse…"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Windows didn't let Pulse count network use. Pulse tries again every minute, and the reason is in its log."
+msgstr "Windows не дала Pulse учитывать сетевой трафик. Pulse пробует снова каждую минуту; причина записана в журнале."
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Waiting for the first numbers. They come with the sensor readings."
+msgstr "Ожидание первых данных. Они поступят вместе с показателями датчиков."
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Nothing has used the network yet."
+msgstr "Сетевой активности пока не было."
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Show fewer"
+msgstr "Свернуть"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Show {0} more"
+msgstr "Показать еще: {0}"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Save as CSV"
+msgstr "Сохранить как CSV"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Saved"
+msgstr "Сохранено"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Couldn't save the file"
+msgstr "Не удалось сохранить файл"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Press again to delete it all"
+msgstr "Нажмите еще раз, чтобы удалить всё"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Clear history"
+msgstr "Очистить историю"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Programs that have closed"
+msgstr "Закрытые программы"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "file sharing and Windows itself"
+msgstr "общий доступ к файлам и сама Windows"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Windows service"
+msgstr "служба Windows"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Everywhere else"
+msgstr "Всё остальное"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Your own network"
+msgstr "Локальная сеть"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Not known"
+msgstr "Неизвестно"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "from Windows' own record"
+msgstr "из журнала Windows"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "address with no name"
+msgstr "адрес без имени"
+
+#: ViewModels/OverlayViewModel.cs
+msgid "GPU Memory"
+msgstr "Память GPU"
+
+#: ViewModels/OverlayViewModel.cs
+msgid "GPU Die Temp"
+msgstr "Темп. кристалла GPU"
+
+#: ViewModels/OverlayViewModel.cs
+#: ViewModels/SensorsViewModel.cs
+msgid "asleep"
+msgstr "в режиме сна"
+
+#: ViewModels/OverlayViewModel.cs
+msgid "Initializing..."
+msgstr "Инициализация..."
+
+#: ViewModels/OverlayViewModel.cs
+msgid "Sensors unavailable — see About for details"
+msgstr "Датчики недоступны — подробности в разделе «О программе»"
+
+#: ViewModels/OverlayViewModel.cs
+msgid "All systems nominal"
+msgstr "Все показатели в норме"
+
+#: ViewModels/OverlayViewModel.cs
+msgid "Reading sensors..."
+msgstr "Чтение датчиков..."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/OverlayViewModel.cs
+msgid "Running hot — {0:F0}°C peak"
+msgstr "Сильный нагрев — пик {0:F0}°C"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/OverlayViewModel.cs
+msgid "Warming up — {0:F0}°C peak"
+msgstr "Нагрев — пик {0:F0}°C"
+
+#: ViewModels/SensorsViewModel.cs
+msgid "CPU"
+msgstr "CPU"
+
+#: ViewModels/SensorsViewModel.cs
+msgid "Memory"
+msgstr "Память"
+
+#: ViewModels/SensorsViewModel.cs
+msgid "Drives"
+msgstr "Диски"
+
+#: ViewModels/SensorsViewModel.cs
+msgid "Network"
+msgstr "Сеть"
+
+#: ViewModels/SensorsViewModel.cs
+msgid "Games"
+msgstr "Игры"
+
+#: ViewModels/SensorsViewModel.cs
+msgid "Graphics"
+msgstr "Видеокарта"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SensorsViewModel.cs
+msgid "{0:0.#} GB installed"
+msgstr "Установлено {0:0.#} GB"
+
+#: ViewModels/SensorsViewModel.cs
+msgid "Frame rate of the game you are playing"
+msgstr "Частота кадров в запущенной игре"
+
+#: ViewModels/SensorsViewModel.cs
+msgid "asleep, so Pulse leaves it alone"
+msgstr "в режиме сна — Pulse не будит ее"
+
+#: ViewModels/SensorsViewModel.cs
+msgid "your overlay reads this one"
+msgstr "используется в оверлее"
+
+#: ViewModels/SensorsViewModel.cs
+msgid "not the one your overlay shows"
+msgstr "не используется в оверлее"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SensorsViewModel.cs
+msgid "{0} sensors"
+msgstr "Датчиков: {0}"
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Temperatures"
+msgstr "Температуры"
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Load"
+msgstr "Загрузка"
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Clocks"
+msgstr "Частоты"
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Power"
+msgstr "Мощность"
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Voltages"
+msgstr "Напряжения"
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Current"
+msgstr "Сила тока"
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Fans"
+msgstr "Вентиляторы"
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Fan control"
+msgstr "Управление вентиляторами"
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Throughput"
+msgstr "Пропускная способность"
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Memory"
+msgstr "Память"
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Data"
+msgstr "Данные"
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Levels"
+msgstr "Уровни"
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Energy"
+msgstr "Энергия"
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Frequency"
+msgstr "Частота"
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Factors"
+msgstr "Коэффициенты"
+
+#: ViewModels/SensorsViewModel.cs
+msgctxt "kind of sensor"
+msgid "Time"
+msgstr "Время"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SensorsViewModel.cs
+msgid "Pulse: {0}"
+msgstr "Pulse: {0}"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "PAUSED"
+msgstr "ПАУЗА"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Needs the sensor driver. Click to see how to turn it on."
+msgstr "Требуется драйвер датчиков. Нажмите, чтобы узнать, как его включить."
+
+#: ViewModels/SettingsViewModel.cs
+msgid "The sensor driver is installed but not running. Click for details."
+msgstr "Драйвер датчиков установлен, но не запущен. Нажмите для подробностей."
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Not available on this PC. Click for details."
+msgstr "Недоступно на этом ПК. Нажмите для подробностей."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "{0}, needs the sensor driver"
+msgstr "{0}: требуется драйвер датчиков"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "{0}, sensor driver not running"
+msgstr "{0}: драйвер датчиков не запущен"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "{0}, not available on this PC"
+msgstr "{0}: недоступно на этом ПК"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+#: Views/MainWindow.xaml
+msgid "{0} is available"
+msgstr "Показатель «{0}» доступен"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Games, and other programs while they draw all the time, such as benchmarks and emulators. Pulse steps back when the drawing stops."
+msgstr "Игры и другие программы с постоянной отрисовкой, например бенчмарки и эмуляторы. Когда отрисовка прекращается, Pulse отключается."
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Also video players and creative apps while they draw all the time. Some may not get on with it: you can turn it off for any of them. Never in browsers, chat apps or Windows itself."
+msgstr "Также видеоплееры и программы для творчества с постоянной отрисовкой. С некоторыми возможны конфликты — для любой из них оверлей можно отключить. Никогда не включается в браузерах, мессенджерах и самой Windows."
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Only in programs Pulse recognises as games."
+msgstr "Только в программах, которые Pulse распознает как игры."
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Show Pulse in this game"
+msgstr "Показывать Pulse в этой игре"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Turn back on for this game"
+msgstr "Снова включить для этой игры"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Turn off for this game"
+msgstr "Отключить для этой игры"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Pulse shows only in programs that look like games. Say this one is, and Pulse remembers it. It still stays out of games with anti-cheat."
+msgstr "Pulse работает только в программах, похожих на игры. Отметьте ее как игру, и Pulse запомнит это. Игры с античитом по-прежнему не затрагиваются."
+
+#: ViewModels/SettingsViewModel.cs
+msgid "For a game that does not get on with overlays. Pulse remembers it, and shows the window overlay there instead."
+msgstr "Для игр, которые конфликтуют с оверлеями. Pulse запомнит это и будет показывать в них оконный оверлей."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "{0} is already set to “{1}”."
+msgstr "Для действия «{0}» уже назначено «{1}»."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "Across the room the overlay has on {0}: 50 % is the middle, 0 and 100 % put it against the edges"
+msgstr "По всей доступной области на {0}: 50% — центр, 0% и 100% — по краям"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Across the room the overlay has: 50 % is the middle, 0 and 100 % put it against the edges"
+msgstr "По всей доступной области: 50% — центр, 0% и 100% — по краям"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Automatic"
+msgstr "Автоматически"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Picks the discrete GPU"
+msgstr "Выбирает дискретную видеокарту"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Discrete"
+msgstr "Дискретная"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Integrated"
+msgstr "Встроенная"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Auto picks the GPU with dedicated video memory, which is the discrete one on a laptop."
+msgstr "Автовыбор предпочитает GPU с выделенной видеопамятью — на ноутбуках это дискретная видеокарта."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "Currently reading {0}, because {1} is asleep. Auto goes back to it as soon as it wakes."
+msgstr "Сейчас читаются данные {0}, так как {1} в режиме сна. Автовыбор вернется к ней, как только она проснется."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "Currently reading {0}. The GPU you selected is not available right now, so Pulse is using what is left. Your choice is kept and it goes back as soon as that GPU returns."
+msgstr "Сейчас читаются данные {0}. Выбранная видеокарта недоступна, поэтому используется доступная. Ваш выбор сохранен — Pulse вернется к ней, как только она снова появится."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "Currently reading {0}. It is the only graphics adapter available right now; if another comes back, Pulse picks it up on its own."
+msgstr "Сейчас читаются данные {0}. Сейчас это единственный доступный видеоадаптер; если появится другой, Pulse подхватит его автоматически."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "Currently reading {0}. Auto picks the GPU with dedicated video memory, which is the discrete one on a laptop."
+msgstr "Сейчас читаются данные {0}. Автовыбор предпочитает GPU с выделенной видеопамятью — на ноутбуках это дискретная видеокарта."
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Checking for updates…"
+msgstr "Проверка обновлений…"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "You're on the latest version"
+msgstr "У вас последняя версия"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Couldn't check for updates — try again later"
+msgstr "Не удалось проверить обновления — попробуйте позже"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Pulse couldn't read your saved preferences when it started, so it's using the defaults for now and won't write over the saved ones. Restart Pulse to get them back."
+msgstr "Pulse не удалось прочитать сохраненные настройки при запуске, поэтому сейчас используются стандартные, а старые не перезаписываются. Перезапустите Pulse, чтобы вернуть их."
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Your preferences can't be saved to disk, so changes will be lost when Pulse closes. Check that there is free space and that Pulse is allowed to write to your AppData folder."
+msgstr "Не удается сохранить настройки на диск — изменения пропадут после закрытия Pulse. Проверьте, достаточно ли свободного места и есть ли права на запись в папку AppData."
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Downloading…"
+msgstr "Загрузка…"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Installing the update…"
+msgstr "Установка обновления…"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "Downloading… {0}%"
+msgstr "Загрузка… {0}%"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Update failed verification — download blocked for your safety"
+msgstr "Обновление не прошло проверку — загрузка заблокирована ради вашей безопасности"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Can't verify this update yet — download it manually from the release page"
+msgstr "Пока не удается проверить это обновление — скачайте его вручную со страницы релиза"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Can't secure the download folder — install manually from the release page"
+msgstr "Не удается защитить папку загрузки — установите обновление вручную со страницы релиза"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "The download stopped responding — check your connection and try again"
+msgstr "Загрузка перестала отвечать — проверьте подключение и попробуйте снова"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Download failed — click Update Now to retry"
+msgstr "Ошибка загрузки — нажмите «Обновить сейчас», чтобы повторить"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Driver installed"
+msgstr "Драйвер установлен"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Restart Windows to finish"
+msgstr "Перезагрузите Windows для завершения"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "The driver didn't install"
+msgstr "Не удалось установить драйвер"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "{0} needs the sensor driver"
+msgstr "{0}: требуется драйвер датчиков"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "The sensor driver isn't running"
+msgstr "Драйвер датчиков не запущен"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "{0} isn't available on this PC"
+msgstr "{0}: недоступно на этом ПК"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "{0} is ready"
+msgstr "Показатель «{0}» готов"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "{0} is on."
+msgstr "Показатель «{0}» включен."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "{0} are ready too, whenever you want them."
+msgstr "Также готовы: {0} — можете включить их в любой момент."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "The driver is installed, and Windows will start it after a restart. {0} will turn on by itself then."
+msgstr "Драйвер установлен, Windows запустит его после перезагрузки. После этого показатель «{0}» включится сам."
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Pulse reads this straight from the processor, which needs a small driver called PawnIO. It isn't installed on this PC."
+msgstr "Pulse считывает эти данные напрямую с процессора — для этого нужен небольшой драйвер PawnIO. На этом ПК он не установлен."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "Installing it also turns on {0}."
+msgstr "Его установка также включит: {0}."
+
+#: ViewModels/SettingsViewModel.cs
+msgid "The driver's installer isn't in Pulse's folder. Reinstalling Pulse puts it back."
+msgstr "Установщик драйвера не найден в папке Pulse. Переустановите Pulse, чтобы вернуть его."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "PawnIO is installed, but Windows isn't running it, so {0} has nothing to read. Restarting Windows usually fixes this, especially straight after installing. If it keeps happening, something on this PC is stopping it from loading. FACEIT's anti-cheat is known to do this."
+msgstr "PawnIO установлен, но Windows не запускает его, поэтому для «{0}» нет данных. Обычно помогает перезагрузка Windows, особенно сразу после установки. Если проблема повторяется, что-то на ПК мешает загрузке драйвера — например, античит FACEIT."
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Windows reports no battery in this PC, so there's nothing to read. On a laptop this tile shows the charge left."
+msgstr "Windows сообщает, что в этом ПК нет батареи, поэтому считывать нечего. На ноутбуке эта плитка показывает оставшийся заряд."
+
+#: ViewModels/SettingsViewModel.cs
+msgid "FACEIT is installed on this PC. FACEIT's anti-cheat won't start while this driver is installed. You can remove the driver any time from Windows Settings, Apps, where it's listed as PawnIO."
+msgstr "На этом ПК установлен FACEIT. Античит FACEIT не запустится, пока установлен этот драйвер. Вы можете удалить его в любой момент в «Параметрах Windows» → «Приложения» под именем PawnIO."
+
+#: ViewModels/SettingsViewModel.cs
+msgid "FACEIT's anti-cheat won't start while this driver is installed. You can remove it any time from Windows Settings, Apps, where it's listed as PawnIO."
+msgstr "Античит FACEIT не запустится, пока установлен этот драйвер. Его можно удалить в любой момент в «Параметрах Windows» → «Приложения» под именем PawnIO."
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Try again"
+msgstr "Повторить"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Reinstall driver"
+msgstr "Переустановить драйвер"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Install driver"
+msgstr "Установить драйвер"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Done"
+msgstr "Готово"
+
+#: ViewModels/SettingsViewModel.cs
+#: Views/WhatsNewWindow.xaml
+msgid "Not now"
+msgstr "Не сейчас"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Got it"
+msgstr "Понятно"
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Same as Windows"
+msgstr "Как в Windows"
+
+#: ViewModels/ShortcutRowViewModel.cs
+msgid "Press a combination…  Esc to cancel"
+msgstr "Нажмите сочетание…  Esc — отмена"
+
+#: ViewModels/ShortcutRowViewModel.cs
+msgid "Not set"
+msgstr "Не задано"
+
+#: Views/InGameNoteWindow.xaml
+#: Views/MainWindow.xaml
+msgid "Show Pulse inside games"
+msgstr "Показывать Pulse в играх"
+
+#: Views/InGameNoteWindow.xaml
+#: Views/MainWindow.xaml
+msgid "IN-GAME OVERLAY"
+msgstr "ВНУТРИИГРОВОЙ ОВЕРЛЕЙ"
+
+#: Views/InGameNoteWindow.xaml
+msgid "Pulse will draw its overlay inside your games, so it stays visible in full-screen games too. To do that, a small part of Pulse runs inside the game. It only draws your readings: it never reads or changes the game."
+msgstr "Pulse будет выводить оверлей прямо в играх, чтобы он оставался видимым даже в полноэкранном режиме. Для этого внутри игры работает небольшой модуль Pulse. Он только рисует показатели и никогда не читает и не изменяет саму игру."
+
+#: Views/InGameNoteWindow.xaml
+msgid "It does not work in games with anti-cheat, for example Valorant, Fortnite, Apex Legends or Counter-Strike 2. In those games Pulse keeps showing the window overlay, so your account stays safe."
+msgstr "Это не работает в играх с античитом, например Valorant, Fortnite, Apex Legends или Counter-Strike 2. В них Pulse продолжит показывать оконный оверлей, чтобы ваш аккаунт оставался в безопасности."
+
+#: Views/InGameNoteWindow.xaml
+msgid "Pulse is not signed, so some antivirus programs may question it. You can turn this off at any time."
+msgstr "У Pulse нет цифровой подписи, поэтому некоторые антивирусы могут предупреждать о нем. Вы можете отключить эту функцию в любой момент."
+
+#: Views/InGameNoteWindow.xaml
+#: Views/MainWindow.xaml
+#: Views/SensorsWindow.xaml
+msgid "Cancel"
+msgstr "Отмена"
+
+#: Views/InGameNoteWindow.xaml
+msgid "Turn on"
+msgstr "Включить"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Views/LimitGraph.cs
+msgid "told at {0} %"
+msgstr "уведомление при {0}%"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Views/LimitGraph.cs
+msgid "your limit, {0}"
+msgstr "ваш лимит: {0}"
+
+#: Views/MainWindow.xaml
+msgid "Pulse — Control Panel"
+msgstr "Pulse — Панель управления"
+
+#: Views/MainWindow.xaml
+msgid "All sensors"
+msgstr "Все датчики"
+
+#: Views/MainWindow.xaml
+msgid "All sensors: opens the Sensors window"
+msgstr "Все датчики: открывает окно «Датчики»"
+
+#: Views/MainWindow.xaml
+msgid "Opens the Sensors window: every reading this PC reports, with graphs, and the switches that put a reading on your overlay"
+msgstr "Открывает окно «Датчики»: все показатели этого ПК, графики и переключатели для вывода показателей в оверлей"
+
+#: Views/MainWindow.xaml
+msgid "Minimize the control panel"
+msgstr "Свернуть панель управления"
+
+#: Views/MainWindow.xaml
+#: Views/SensorsWindow.xaml
+msgid "Minimize"
+msgstr "Свернуть"
+
+#: Views/MainWindow.xaml
+msgid "Close the control panel"
+msgstr "Закрыть панель управления"
+
+#: Views/MainWindow.xaml
+#: Views/SensorsWindow.xaml
+msgid "Close"
+msgstr "Закрыть"
+
+#: Views/MainWindow.xaml
+msgid "Control Panel"
+msgstr "Панель управления"
+
+#: Views/MainWindow.xaml
+msgid "Configure sensors, overlay style, and preferences."
+msgstr "Настройте датчики, внешний вид оверлея и параметры."
+
+#: Views/MainWindow.xaml
+msgid "Update Now installs it and opens Pulse again"
+msgstr "«Обновить сейчас» установит обновление и снова откроет Pulse"
+
+#: Views/MainWindow.xaml
+msgid "Update Now"
+msgstr "Обновить сейчас"
+
+#: Views/MainWindow.xaml
+msgid "Dismiss"
+msgstr "Закрыть"
+
+#: Views/MainWindow.xaml
+msgid "Pulse closes, updates and opens again by itself."
+msgstr "Pulse закроется, обновится и откроется сам."
+
+#: Views/MainWindow.xaml
+msgid "Stop downloading this update"
+msgstr "Остановить загрузку обновления"
+
+#: Views/MainWindow.xaml
+msgid "ACTIVE TILES"
+msgstr "АКТИВНЫЕ ПЛИТКИ"
+
+#: Views/MainWindow.xaml
+msgid "Reset order"
+msgstr "Сбросить порядок"
+
+#: Views/MainWindow.xaml
+msgid "Put the tiles back to the default arrangement"
+msgstr "Вернуть стандартный порядок плиток"
+
+#: Views/MainWindow.xaml
+msgctxt "after a number of tiles"
+msgid "selected"
+msgstr "выбрано"
+
+#: Views/MainWindow.xaml
+msgctxt "after a number of tiles"
+msgid "paused"
+msgstr "на паузе"
+
+#: Views/MainWindow.xaml
+msgid "Space toggles this tile. Alt with an arrow key moves it."
+msgstr "Пробел включает или выключает плитку. Alt + стрелка перемещает ее."
+
+#: Views/MainWindow.xaml
+msgid "Enter explains what this tile needs. Alt with an arrow key moves it."
+msgstr "Enter покажет, что нужно для этой плитки. Alt + стрелка перемещает ее."
+
+#: Views/MainWindow.xaml
+msgid "Drag to reorder"
+msgstr "Перетащите, чтобы изменить порядок"
+
+#: Views/MainWindow.xaml
+msgid "Installing the driver…"
+msgstr "Установка драйвера…"
+
+#: Views/MainWindow.xaml
+msgid "Turn tile off"
+msgstr "Отключить плитку"
+
+#: Views/MainWindow.xaml
+msgid "Turn this tile off, so it does not come back on its own"
+msgstr "Отключить эту плитку, чтобы она не включалась сама"
+
+#: Views/MainWindow.xaml
+msgid "Select sensors to display, and drag the handle on a tile to reorder. The overlay uses this order. With a tile focused, Alt and an arrow key moves it."
+msgstr "Выберите датчики для отображения и перетащите плитку за маркер, чтобы изменить порядок. Оверлей использует этот порядок. Когда плитка в фокусе, ее можно двигать с помощью Alt + стрелка."
+
+#: Views/MainWindow.xaml
+msgid "GPU SOURCE"
+msgstr "ИСТОЧНИК GPU"
+
+#: Views/MainWindow.xaml
+msgid "Which GPU the GPU tiles read from"
+msgstr "С какой видеокарты считываются показатели GPU"
+
+#: Views/MainWindow.xaml
+msgid "Looking for graphics adapters…"
+msgstr "Поиск видеоадаптеров…"
+
+#: Views/MainWindow.xaml
+msgid "APPEARANCE"
+msgstr "ВНЕШНИЙ ВИД"
+
+#: Views/MainWindow.xaml
+msgid "Opacity"
+msgstr "Непрозрачность"
+
+#: Views/MainWindow.xaml
+msgid "How visible the overlay is over your games"
+msgstr "Насколько хорошо виден оверлей поверх игр"
+
+#: Views/MainWindow.xaml
+msgid "Overlay opacity"
+msgstr "Непрозрачность оверлея"
+
+#: Views/MainWindow.xaml
+msgctxt "how solid the panel behind the readings is"
+msgid "Background"
+msgstr "Фон"
+
+#: Views/MainWindow.xaml
+msgid "100 is solid. All the way down leaves just the readings, and the overlay can still be dragged by its empty space"
+msgstr "100 — сплошной фон. На минимуме остаются только показатели, но оверлей всё равно можно перетаскивать за пустое место"
+
+#: Views/MainWindow.xaml
+msgid "Overlay background"
+msgstr "Фон оверлея"
+
+#: Views/MainWindow.xaml
+msgctxt "how large the overlay is"
+msgid "Size"
+msgstr "Размер"
+
+#: Views/MainWindow.xaml
+msgid "How large the overlay is on screen"
+msgstr "Размер оверлея на экране"
+
+#: Views/MainWindow.xaml
+msgid "Overlay size"
+msgstr "Размер оверлея"
+
+#: Views/MainWindow.xaml
+msgid "Reset to default look"
+msgstr "Сбросить внешний вид"
+
+#: Views/MainWindow.xaml
+msgid "Reset overlay opacity, background and size to their defaults"
+msgstr "Сбросить непрозрачность, фон и размер оверлея к стандартным"
+
+#: Views/MainWindow.xaml
+msgid "Puts opacity, background and size back to how Pulse looks out of the box. Use this if the overlay has been resized larger than the screen."
+msgstr "Возвращает непрозрачность, фон и размер оверлея к стандартным значениям. Полезно, если оверлей случайно стал больше экрана."
+
+#: Views/MainWindow.xaml
+msgid "Polling Rate"
+msgstr "Частота опроса"
+
+#: Views/MainWindow.xaml
+msgid "How often sensor values refresh"
+msgstr "Как часто обновляются значения датчиков"
+
+#: Views/MainWindow.xaml
+msgid "0.5 sec"
+msgstr "0,5 сек"
+
+#: Views/MainWindow.xaml
+msgid "1 sec"
+msgstr "1 сек"
+
+#: Views/MainWindow.xaml
+msgid "2 sec"
+msgstr "2 сек"
+
+#: Views/MainWindow.xaml
+msgid "5 sec"
+msgstr "5 сек"
+
+#: Views/MainWindow.xaml
+msgid "Network Units"
+msgstr "Единицы скорости сети"
+
+#: Views/MainWindow.xaml
+msgid "Megabytes like a download, or megabits like Task Manager"
+msgstr "Мегабайты, как при загрузке, или мегабиты, как в Диспетчере задач"
+
+#: Views/MainWindow.xaml
+msgid "Megabytes per second, the way a browser or a game launcher reports a download"
+msgstr "Мегабайты в секунду — так скорость загрузки показывают браузеры и игровые лаунчеры"
+
+#: Views/MainWindow.xaml
+msgid "Megabits per second, the way Task Manager, speed tests and internet plans report a connection. Roughly eight times the same number: a byte is eight bits, and the two scales differ slightly as well."
+msgstr "Мегабиты в секунду — так скорость показывают Диспетчер задач, спидтесты и провайдеры. Число примерно в восемь раз больше: в одном байте восемь бит, к тому же сами шкалы немного различаются."
+
+#: Views/MainWindow.xaml
+msgid "Overlay look"
+msgstr "Вид оверлея"
+
+#: Views/MainWindow.xaml
+msgid "Tiles with bars, a compact list of values, or every value on one straight line"
+msgstr "Плитки со шкалами, компактный список значений или все показатели в одну строку"
+
+#: Views/MainWindow.xaml
+msgctxt "layout, readings as tiles"
+msgid "Tiles"
+msgstr "Плитки"
+
+#: Views/MainWindow.xaml
+msgid "Overlay look: tiles with bars"
+msgstr "Вид оверлея: плитки со шкалами"
+
+#: Views/MainWindow.xaml
+msgctxt "layout, one reading per line"
+msgid "List"
+msgstr "Список"
+
+#: Views/MainWindow.xaml
+msgid "Overlay look: compact, one reading per line"
+msgstr "Вид оверлея: компактный, по одному показателю на строку"
+
+#: Views/MainWindow.xaml
+msgctxt "layout, all readings on one line"
+msgid "Straight"
+msgstr "В строку"
+
+#: Views/MainWindow.xaml
+msgid "Overlay look: compact, all readings on one line"
+msgstr "Вид оверлея: компактный, все показатели в одну строку"
+
+#: Views/MainWindow.xaml
+msgid "Status Bar"
+msgstr "Строка состояния"
+
+#: Views/MainWindow.xaml
+msgid "Health summary at the bottom of the overlay"
+msgstr "Краткая сводка состояния системы внизу оверлея"
+
+#: Views/MainWindow.xaml
+msgid "Show Max Values"
+msgstr "Показывать макс. объем"
+
+#: Views/MainWindow.xaml
+msgid "RAM and VRAM show as used / total"
+msgstr "Отображать RAM и VRAM в формате «занято / всего»"
+
+#: Views/MainWindow.xaml
+msgid "POSITION"
+msgstr "ПОЛОЖЕНИЕ"
+
+#: Views/MainWindow.xaml
+msgid "Free Drag"
+msgstr "Свободное перемещение"
+
+#: Views/MainWindow.xaml
+msgid "Unlock the overlay to drag it anywhere on screen"
+msgstr "Разблокировать оверлей, чтобы перетаскивать его в любое место экрана"
+
+#: Views/MainWindow.xaml
+msgctxt "a monitor"
+msgid "Display"
+msgstr "Монитор"
+
+#: Views/MainWindow.xaml
+msgid "Which monitor to place the overlay on"
+msgstr "На каком мониторе отображать оверлей"
+
+#: Views/MainWindow.xaml
+msgid "Snap to corner"
+msgstr "Привязка к углу"
+
+#: Views/MainWindow.xaml
+msgid "Snap overlay to the top left"
+msgstr "Привязать оверлей к верхнему левому углу"
+
+#: Views/MainWindow.xaml
+msgid "Snap overlay to the top right"
+msgstr "Привязать оверлей к верхнему правому углу"
+
+#: Views/MainWindow.xaml
+msgid "Snap overlay to the bottom left"
+msgstr "Привязать оверлей к нижнему левому углу"
+
+#: Views/MainWindow.xaml
+msgid "Snap overlay to the bottom right"
+msgstr "Привязать оверлей к нижнему правому углу"
+
+#: Views/MainWindow.xaml
+msgid "Exact position"
+msgstr "Точное положение"
+
+#: Views/MainWindow.xaml
+msgid "Left to right"
+msgstr "По горизонтали"
+
+#: Views/MainWindow.xaml
+msgid "Overlay position from left to right, in percent"
+msgstr "Положение оверлея слева направо, в процентах"
+
+#: Views/MainWindow.xaml
+msgid "Top to bottom"
+msgstr "По вертикали"
+
+#: Views/MainWindow.xaml
+msgid "Overlay position from top to bottom, in percent"
+msgstr "Положение оверлея сверху вниз, в процентах"
+
+#: Views/MainWindow.xaml
+msgid "Drag for a rough spot, then use the arrow keys to move one percent at a time"
+msgstr "Перетащите примерно куда нужно, а затем клавишами со стрелками сдвигайте с шагом в один процент"
+
+#: Views/MainWindow.xaml
+msgid "Your readings drawn in the game itself, so they stay visible in full-screen games"
+msgstr "Ваши показатели рисуются прямо в игре, оставаясь видимыми в полноэкранном режиме"
+
+#: Views/MainWindow.xaml
+msgid "Works in 64-bit DirectX 11 and 12 games. Not in games with anti-cheat, such as Valorant, Fortnite or Counter-Strike 2: there the window overlay stays, so your account stays safe."
+msgstr "Работает в 64-битных играх на DirectX 11 и 12. Не работает в играх с античитом, таких как Valorant, Fortnite или Counter-Strike 2 — там остается оконный оверлей, чтобы ваш аккаунт был в безопасности."
+
+#: Views/MainWindow.xaml
+msgid "Turned off for"
+msgstr "Отключено для"
+
+#: Views/MainWindow.xaml
+msgid "Turn back on"
+msgstr "Включить снова"
+
+#: Views/MainWindow.xaml
+msgid "Show the in-game overlay here again"
+msgstr "Снова показывать здесь внутриигровой оверлей"
+
+#: Views/MainWindow.xaml
+msgid "Where it shows"
+msgstr "Где показывать"
+
+#: Views/MainWindow.xaml
+msgctxt "where the in-game overlay shows"
+msgid "Games"
+msgstr "Игры"
+
+#: Views/MainWindow.xaml
+msgid "Show it in games only"
+msgstr "Показывать только в играх"
+
+#: Views/MainWindow.xaml
+msgctxt "where the in-game overlay shows"
+msgid "Heavy apps too"
+msgstr "И тяжелые программы"
+
+#: Views/MainWindow.xaml
+msgid "Show it in games and heavy apps"
+msgstr "Показывать в играх и тяжелых приложениях"
+
+#: Views/MainWindow.xaml
+msgctxt "where the in-game overlay shows"
+msgid "Most apps"
+msgstr "Почти везде"
+
+#: Views/MainWindow.xaml
+msgid "Show it in most apps"
+msgstr "Показывать в большинстве приложений"
+
+#: Views/MainWindow.xaml
+msgid "Use its own position and look"
+msgstr "Свое положение и вид"
+
+#: Views/MainWindow.xaml
+msgid "Off: it sits where the window overlay does, at the same size and opacity"
+msgstr "Выкл.: используются положение, размер и непрозрачность оконного оверлея"
+
+#: Views/MainWindow.xaml
+msgid "Layout"
+msgstr "Компоновка"
+
+#: Views/MainWindow.xaml
+msgid "One reading per line, or all of them on one straight line"
+msgstr "По одному показателю на строку или все в одну строку"
+
+#: Views/MainWindow.xaml
+msgid "Layout: one reading per line"
+msgstr "Компоновка: по одному показателю на строку"
+
+#: Views/MainWindow.xaml
+msgid "Layout: all readings on one line"
+msgstr "Компоновка: все показатели в одну строку"
+
+#: Views/MainWindow.xaml
+msgid "In-game overlay in the top left"
+msgstr "Внутриигровой оверлей в верхнем левом углу"
+
+#: Views/MainWindow.xaml
+msgid "In-game overlay in the top right"
+msgstr "Внутриигровой оверлей в верхнем правом углу"
+
+#: Views/MainWindow.xaml
+msgid "In-game overlay in the bottom left"
+msgstr "Внутриигровой оверлей в нижнем левом углу"
+
+#: Views/MainWindow.xaml
+msgid "In-game overlay in the bottom right"
+msgstr "Внутриигровой оверлей в нижнем правом углу"
+
+#: Views/MainWindow.xaml
+msgid "A share of the screen, so it lands in the same place at every resolution"
+msgstr "Доля экрана, чтобы оверлей оставался в том же месте при любом разрешении"
+
+#: Views/MainWindow.xaml
+msgid "In-game overlay position from the left"
+msgstr "Положение внутриигрового оверлея от левого края"
+
+#: Views/MainWindow.xaml
+msgid "In-game overlay position from the top"
+msgstr "Положение внутриигрового оверлея от верхнего края"
+
+#: Views/MainWindow.xaml
+msgid "In-game overlay opacity"
+msgstr "Непрозрачность внутриигрового оверлея"
+
+#: Views/MainWindow.xaml
+msgid "In-game overlay background"
+msgstr "Фон внутриигрового оверлея"
+
+#: Views/MainWindow.xaml
+msgid "In-game overlay size"
+msgstr "Размер внутриигрового оверлея"
+
+#: Views/MainWindow.xaml
+msgid "Reset the in-game overlay's position, layout, opacity, background and size"
+msgstr "Сбросить положение, компоновку, непрозрачность, фон и размер внутриигрового оверлея"
+
+#: Views/MainWindow.xaml
+msgid "Choose different readings for games"
+msgstr "Выбрать отдельные показатели для игр"
+
+#: Views/MainWindow.xaml
+msgid "ADVANCED"
+msgstr "ДОПОЛНИТЕЛЬНО"
+
+#: Views/MainWindow.xaml
+msgid "Off: the same readings as the window overlay"
+msgstr "Выкл.: те же показатели, что и в оконном оверлее"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Views/MainWindow.xaml
+msgid "{0}, in games"
+msgstr "{0}, в играх"
+
+#: Views/MainWindow.xaml
+msgid "Space chooses this reading for games. Alt with an arrow key moves it."
+msgstr "Пробел выбирает этот показатель для игр. Alt + стрелка перемещает его."
+
+#: Views/MainWindow.xaml
+msgctxt "after a number of readings"
+msgid "chosen. Drag the handle on a tile to reorder; the in-game overlay uses this order. Frame rate and 1% low are measured from the game's own frames."
+msgstr "выбрано. Перетащите плитку за маркер, чтобы изменить порядок — он используется во внутриигровом оверлее. FPS и 1% Low измеряются напрямую по кадрам игры."
+
+#: Views/MainWindow.xaml
+msgid "Put these back in the window overlay's order"
+msgstr "Вернуть порядок как в оконном оверлее"
+
+#: Views/MainWindow.xaml
+msgid "SYSTEM"
+msgstr "СИСТЕМА"
+
+#: Views/MainWindow.xaml
+msgid "Launch with Windows"
+msgstr "Запускать вместе с Windows"
+
+#: Views/MainWindow.xaml
+msgid "Pulse starts automatically when you sign in"
+msgstr "Pulse запускается автоматически при входе в систему"
+
+#: Views/MainWindow.xaml
+msgid "Language"
+msgstr "Язык"
+
+#: Views/MainWindow.xaml
+msgid "Minimize to tray"
+msgstr "Сворачивать в трей"
+
+#: Views/MainWindow.xaml
+msgid "Closing keeps Pulse running in the system tray"
+msgstr "При закрытии Pulse продолжает работать в системном трее"
+
+#: Views/MainWindow.xaml
+msgid "SHORTCUTS"
+msgstr "ГОРЯЧИЕ КЛАВИШИ"
+
+#: Views/MainWindow.xaml
+msgid "Keyboard shortcuts"
+msgstr "Горячие клавиши"
+
+#: Views/MainWindow.xaml
+msgid "Work anywhere, including while a game is running. Off until you turn them on, because a shortcut stops that combination reaching other programs."
+msgstr "Работают везде, в том числе во время игры. По умолчанию выключены, так как перехватывают сочетание клавиш у других программ."
+
+#: Views/MainWindow.xaml
+msgid "Clear this shortcut"
+msgstr "Очистить сочетание"
+
+#: Views/MainWindow.xaml
+msgid "Reset shortcuts"
+msgstr "Сбросить сочетания"
+
+#: Views/MainWindow.xaml
+msgid "ABOUT"
+msgstr "О ПРОГРАММЕ"
+
+#: Views/MainWindow.xaml
+msgid "Sensors unavailable"
+msgstr "Датчики недоступны"
+
+#: Views/MainWindow.xaml
+msgid "Pulse keeps trying to open them. Saving diagnostics below records what happened."
+msgstr "Pulse продолжает попытки подключиться к ним. Сохраните диагностику ниже, чтобы записать причину."
+
+#: Views/MainWindow.xaml
+msgid "Version"
+msgstr "Версия"
+
+#: Views/MainWindow.xaml
+msgid "Check for updates"
+msgstr "Проверить обновления"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Views/MainWindow.xaml
+msgid "Download {0}"
+msgstr "Скачать {0}"
+
+#: Views/MainWindow.xaml
+msgid "Checking…"
+msgstr "Проверка…"
+
+#: Views/MainWindow.xaml
+msgid "Pulse checks automatically on startup"
+msgstr "Pulse проверяет обновления автоматически при запуске"
+
+#: Views/MainWindow.xaml
+msgid "Open the Pulse website in your browser"
+msgstr "Открыть сайт Pulse в браузере"
+
+#: Views/MainWindow.xaml
+msgid "Website"
+msgstr "Сайт"
+
+#: Views/MainWindow.xaml
+msgid "Send feedback by email"
+msgstr "Отправить отзыв по эл. почте"
+
+#: Views/MainWindow.xaml
+msgid "Send feedback"
+msgstr "Отправить отзыв"
+
+#: Views/MainWindow.xaml
+msgid "Report a problem on GitHub"
+msgstr "Сообщить о проблеме на GitHub"
+
+#: Views/MainWindow.xaml
+msgid "Open the source code on GitHub"
+msgstr "Открыть исходный код на GitHub"
+
+#: Views/MainWindow.xaml
+msgid "Source code"
+msgstr "Исходный код"
+
+#: Views/MainWindow.xaml
+msgid "Save a diagnostics file to your desktop"
+msgstr "Сохранить файл диагностики на рабочий стол"
+
+#: Views/MainWindow.xaml
+#: Views/MainWindow.xaml.cs
+msgid "Save diagnostics to desktop"
+msgstr "Сохранить диагностику на рабочий стол"
+
+#: Views/MainWindow.xaml
+#: Views/MainWindow.xaml.cs
+msgid "Creates a text file describing recent errors. Nothing is sent anywhere."
+msgstr "Создает текстовый файл с описанием недавних ошибок. Данные никуда не отправляются."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Views/MainWindow.xaml.cs
+#: Views/OverlayWindow.xaml.cs
+msgid "Display {0}"
+msgstr "Монитор {0}"
+
+#: Views/MainWindow.xaml.cs
+msgid "Saving…"
+msgstr "Сохранение…"
+
+#: Views/MainWindow.xaml.cs
+msgid "Collecting logs and hardware details."
+msgstr "Сбор журналов и данных об оборудовании."
+
+#: Views/MainWindow.xaml.cs
+msgid "Couldn't save diagnostics"
+msgstr "Не удалось сохранить диагностику"
+
+#: Views/MainWindow.xaml.cs
+msgid "The file could not be written. Check that your desktop folder is writable."
+msgstr "Не удалось записать файл. Проверьте права на запись в папку рабочего стола."
+
+#: Views/MainWindow.xaml.cs
+msgid "Saved to desktop"
+msgstr "Сохранено на рабочий стол"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Views/MainWindow.xaml.cs
+msgid "Saved as {0}. Attach this file to a bug report."
+msgstr "Сохранено как {0}. Приложите этот файл к сообщению об ошибке."
+
+#: Views/SensorsWindow.xaml
+msgid "Pulse — Sensors"
+msgstr "Pulse — Датчики"
+
+#: Views/SensorsWindow.xaml
+msgid "Advanced"
+msgstr "Дополнительно"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Views/SensorsWindow.xaml
+msgid "{0} on the overlay"
+msgstr "{0} в оверлее"
+
+#: Views/SensorsWindow.xaml
+msgid "Overlay"
+msgstr "Оверлей"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Views/SensorsWindow.xaml
+msgid "{0} in game"
+msgstr "{0} в игре"
+
+#: Views/SensorsWindow.xaml
+msgid "In game"
+msgstr "В игре"
+
+#: Views/SensorsWindow.xaml
+msgid "Not on this PC"
+msgstr "Нет на этом ПК"
+
+#: Views/SensorsWindow.xaml
+msgid "This PC only, without your own network"
+msgstr "Только этот ПК, без учета локальной сети"
+
+#: Views/SensorsWindow.xaml
+msgid "DATA LIMITS"
+msgstr "ЛИМИТЫ ТРАФИКА"
+
+#: Views/SensorsWindow.xaml
+msgid "Set a limit"
+msgstr "Задать лимит"
+
+#: Views/SensorsWindow.xaml
+msgid "No data limit. Set one if your internet plan has a monthly amount, or to keep an app in check."
+msgstr "Лимит трафика не задан. Установите его, если у вашего тарифа есть месячный лимит или вы хотите ограничить отдельное приложение."
+
+#: Views/SensorsWindow.xaml
+msgid "Change"
+msgstr "Изменить"
+
+#: Views/SensorsWindow.xaml
+msgid "The white mark is where an even pace would be now."
+msgstr "Белая отметка показывает уровень при равномерном расходе к текущему моменту."
+
+#: Views/SensorsWindow.xaml
+msgid "Everything together"
+msgstr "Всё вместе"
+
+#: Views/SensorsWindow.xaml
+msgid "Set a limit for this PC"
+msgstr "Задать лимит для этого ПК"
+
+#: Views/SensorsWindow.xaml
+msgid "Add a limit"
+msgstr "Добавить лимит"
+
+#: Views/SensorsWindow.xaml
+msgid "Single apps"
+msgstr "Отдельные приложения"
+
+#: Views/SensorsWindow.xaml
+msgid "Let it continue"
+msgstr "Вернуть доступ"
+
+#: Views/SensorsWindow.xaml
+msgid "None yet. A limit can keep one app in check, such as a game launcher."
+msgstr "Пока нет. Лимит помогает ограничить трафик отдельного приложения, например игрового лаунчера."
+
+#: Views/SensorsWindow.xaml
+msgid "Windows didn't let Pulse pause an app. The reason is in Pulse's log."
+msgstr "Windows не дала Pulse ограничить доступ приложения в сеть. Причина записана в журнале Pulse."
+
+#: Views/SensorsWindow.xaml
+msgid "What is used of the limit, day by day"
+msgstr "Расход лимита по дням"
+
+#: Views/SensorsWindow.xaml
+msgid "Close without saving"
+msgstr "Закрыть без сохранения"
+
+#: Views/SensorsWindow.xaml
+msgid "Everything on this PC"
+msgstr "Всё на этом ПК"
+
+#: Views/SensorsWindow.xaml
+msgid "One app"
+msgstr "Одно приложение"
+
+#: Views/SensorsWindow.xaml
+msgid "Choose a program file…"
+msgstr "Выбрать файл программы…"
+
+#: Views/SensorsWindow.xaml
+msgid "Find an app"
+msgstr "Найти приложение"
+
+#: Views/SensorsWindow.xaml
+msgid "has a limit"
+msgstr "есть лимит"
+
+#: Views/SensorsWindow.xaml
+msgid "Another app"
+msgstr "Другое приложение"
+
+#: Views/SensorsWindow.xaml
+msgid "At most"
+msgstr "Не более"
+
+#: Views/SensorsWindow.xaml
+msgid "Starts again on day"
+msgstr "День сброса"
+
+#: Views/SensorsWindow.xaml
+msgid "Already used before Pulse counted, in GB"
+msgstr "Уже потрачено до учета в Pulse, в GB"
+
+#: Views/SensorsWindow.xaml
+msgid "Tell me at 80 % and when it is reached"
+msgstr "Уведомить при 80% и при достижении лимита"
+
+#: Views/SensorsWindow.xaml
+msgid "Keep it off the internet until it starts again"
+msgstr "Отключить от интернета до сброса счетчика"
+
+#: Views/SensorsWindow.xaml
+msgid "Internet providers count a little more than Pulse does, and your other devices count too. Set it below what your plan allows."
+msgstr "Провайдеры учитывают немного больше трафика, чем Pulse, плюс расходуют другие ваши устройства. Задайте значение чуть ниже лимита тарифа."
+
+#: Views/SensorsWindow.xaml
+msgid "Off the internet only while Pulse is running. The app still reaches this PC and your own network, and you can let it continue at any time."
+msgstr "Интернет блокируется, только пока работает Pulse. Приложению по-прежнему доступны этот ПК и локальная сеть, и вы можете вернуть доступ в любой момент."
+
+#: Views/SensorsWindow.xaml
+msgid "Pulse doesn't pause parts of Windows: security updates come through them."
+msgstr "Pulse не блокирует компоненты Windows, так как через них приходят обновления безопасности."
+
+#: Views/SensorsWindow.xaml
+msgid "Remove this limit"
+msgstr "Удалить этот лимит"
+
+#: Views/SensorsWindow.xaml
+msgid "Counts how much each app uses and where it goes. It all stays on this PC. Switched off, nothing is counted, your data limits stop, and apps they paused go online again. What was recorded stays until you clear it."
+msgstr "Учитывает, сколько трафика расходует каждое приложение и куда он уходит. Все данные хранятся только на этом ПК. При отключении учет и лимиты останавливаются, а заблокированные приложения снова получают доступ в сеть. Собранная история сохраняется, пока вы ее не очистите."
+
+#: Views/SensorsWindow.xaml
+msgid "Count network use"
+msgstr "Учитывать сетевой трафик"
+
+#: Views/SensorsWindow.xaml
+msgid "Count network use by app"
+msgstr "Учитывать сетевой трафик по приложениям"
+
+#: Views/SensorsWindow.xaml
+msgid "WHAT USED YOUR CONNECTION"
+msgstr "ЧТО ИСПОЛЬЗОВАЛО СЕТЬ"
+
+#: Views/SensorsWindow.xaml
+msgid "Show it all"
+msgstr "Показать всё"
+
+#: Views/SensorsWindow.xaml
+msgid "Show everything again"
+msgstr "Снова показать всё"
+
+#: Views/SensorsWindow.xaml
+msgid "Limit this app"
+msgstr "Ограничить это приложение"
+
+#: Views/SensorsWindow.xaml
+msgid "7 days"
+msgstr "7 дней"
+
+#: Views/SensorsWindow.xaml
+msgid "30 days"
+msgstr "30 дней"
+
+#: Views/SensorsWindow.xaml
+msgid "Total"
+msgstr "Всего"
+
+#: Views/SensorsWindow.xaml
+msgid "By app"
+msgstr "По приложениям"
+
+#: Views/SensorsWindow.xaml
+msgid "Hours of the day"
+msgstr "По часам суток"
+
+#: Views/SensorsWindow.xaml
+msgid "Drag across the graph to look closer"
+msgstr "Выделите область на графике, чтобы приблизить"
+
+#: Views/SensorsWindow.xaml
+msgid "Less"
+msgstr "Меньше"
+
+#: Views/SensorsWindow.xaml
+msgid "More"
+msgstr "Больше"
+
+#: Views/SensorsWindow.xaml
+msgid "Getting your data…"
+msgstr "Загрузка данных…"
+
+#: Views/SensorsWindow.xaml
+msgid "Network use over time"
+msgstr "Расход трафика по времени"
+
+#: Views/SensorsWindow.xaml
+msgid "Network use by hour of the day"
+msgstr "Расход трафика по часам суток"
+
+#: Views/SensorsWindow.xaml
+msgid "Some of this is from Windows' own record, for times Pulse wasn't running. It knows the app and the amount, but not where the data went."
+msgstr "Часть данных взята из журнала Windows за время, когда Pulse не работал. Там указаны приложение и объем, но не адреса серверов."
+
+#: Views/SensorsWindow.xaml
+msgid "Find an app, website or country"
+msgstr "Найти приложение, сайт или страну"
+
+#: Views/SensorsWindow.xaml
+msgid "Clear the search"
+msgstr "Очистить поиск"
+
+#: Views/SensorsWindow.xaml
+msgid "APPS"
+msgstr "ПРИЛОЖЕНИЯ"
+
+#: Views/SensorsWindow.xaml
+msgid "RECEIVED"
+msgstr "ПОЛУЧЕНО"
+
+#: Views/SensorsWindow.xaml
+msgid "SENT"
+msgstr "ОТПРАВЛЕНО"
+
+#: Views/SensorsWindow.xaml
+msgid "Nothing found"
+msgstr "Ничего не найдено"
+
+#: Views/SensorsWindow.xaml
+msgid "PLACES"
+msgstr "АДРЕСА"
+
+#: Views/SensorsWindow.xaml
+msgid "COUNTRIES"
+msgstr "СТРАНЫ"
+
+#: Views/SensorsWindow.xaml
+msgid "Country data by DB-IP.com. Looked up on this PC."
+msgstr "База стран от DB-IP.com. Поиск выполняется локально на этом ПК."
+
+#: Views/SensorsWindow.xaml
+msgid "Tell me when an app uses the internet for the first time"
+msgstr "Уведомлять, когда приложение впервые выходит в сеть"
+
+#: Views/SensorsWindow.xaml
+msgid "Keep for"
+msgstr "Хранить"
+
+#: Views/SensorsWindow.xaml
+msgid "Keep for 30 days"
+msgstr "Хранить 30 дней"
+
+#: Views/SensorsWindow.xaml
+msgid "90 days"
+msgstr "90 дней"
+
+#: Views/SensorsWindow.xaml
+msgid "Keep for 90 days"
+msgstr "Хранить 90 дней"
+
+#: Views/SensorsWindow.xaml
+msgid "Keep for 1 year"
+msgstr "Хранить 1 год"
+
+#: Views/SensorsWindow.xaml
+msgid "Last minute"
+msgstr "Последняя минута"
+
+#: Views/SensorsWindow.xaml
+msgid "Switch a reading on to show it on your overlay"
+msgstr "Включите показатель, чтобы вывести его в оверлей"
+
+#: Views/SensorsWindow.xaml
+msgid "PULSE'S READINGS"
+msgstr "ПОКАЗАТЕЛИ PULSE"
+
+#: Views/SensorsWindow.xaml
+msgid "This graphics card is asleep. Pulse doesn't read it while it sleeps, so it can stay asleep and save power. Its sensors show here when it wakes."
+msgstr "Эта видеокарта в режиме сна. Pulse не опрашивает ее, чтобы она могла экономить энергию. Ее датчики появятся здесь, когда она проснется."
+
+#: Views/SensorsWindow.xaml
+msgid "Lowest and highest since this window opened"
+msgstr "Минимум и максимум с момента открытия этого окна"
+
+#: Views/SensorsWindow.xaml
+msgid "EVERY SENSOR"
+msgstr "ВСЕ ДАТЧИКИ"
+
+#: Views/SensorsWindow.xaml
+msgid "SENSOR"
+msgstr "ДАТЧИК"
+
+#: Views/SensorsWindow.xaml
+msgctxt "column heading, the reading now"
+msgid "NOW"
+msgstr "СЕЙЧАС"
+
+#: Views/SensorsWindow.xaml
+msgid "LOWEST"
+msgstr "МИН."
+
+#: Views/SensorsWindow.xaml
+msgid "HIGHEST"
+msgstr "МАКС."
+
+#: Views/SensorsWindow.xaml
+msgid "LAST MINUTE"
+msgstr "ПОСЛЕДНЯЯ МИНУТА"
+
+#: Views/SensorsWindow.xaml
+msgid "OVERLAY"
+msgstr "ОВЕРЛЕЙ"
+
+#: Views/SensorsWindow.xaml
+msgid "IN GAME"
+msgstr "В ИГРЕ"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Views/SensorsWindow.xaml
+msgid "Open {0}"
+msgstr "Открыть «{0}»"
+
+#: Views/SensorsWindow.xaml
+msgid "Sensors"
+msgstr "Датчики"
+
+#: Views/SensorsWindow.xaml
+msgid "Search every sensor by name or kind"
+msgstr "Поиск датчиков по названию или типу"
+
+#: Views/SensorsWindow.xaml
+msgid "Search sensors"
+msgstr "Поиск датчиков"
+
+#: Views/SensorsWindow.xaml
+msgid "Minimize the Sensors window"
+msgstr "Свернуть окно «Датчики»"
+
+#: Views/SensorsWindow.xaml
+msgid "Close the Sensors window"
+msgstr "Закрыть окно «Датчики»"
+
+#: Views/SensorsWindow.xaml
+msgid "Lowest, highest and the graphs start when this window opens."
+msgstr "Минимум, максимум и графики начинают отсчет при открытии этого окна."
+
+#: Views/SensorsWindow.xaml
+msgid "Overview of every part"
+msgstr "Обзор всех компонентов"
+
+#: Views/SensorsWindow.xaml
+msgid "Overview"
+msgstr "Обзор"
+
+#: Views/SensorsWindow.xaml
+msgid "PARTS"
+msgstr "КОМПОНЕНТЫ"
+
+#: Views/SensorsWindow.xaml
+msgid "Reading every sensor..."
+msgstr "Чтение всех датчиков..."
+
+#: Views/SensorsWindow.xaml
+msgid "Every part of this PC at a glance. Open one for all its sensors, and to put a reading on your overlay."
+msgstr "Краткий обзор всех компонентов этого ПК. Откройте любой из них, чтобы увидеть все датчики и добавить показатели в оверлей."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Views/SensorsWindow.xaml
+msgid "Sensors matching “{0}”"
+msgstr "Датчики по запросу «{0}»"
+
+#: Views/SensorsWindow.xaml.cs
+msgid "Choose a program file"
+msgstr "Выберите файл программы"
+
+#: Views/SensorsWindow.xaml.cs
+msgid "Programs"
+msgstr "Программы"
+
+#: Views/WhatsNewWindow.xaml
+msgid "What's New"
+msgstr "Что нового"
+
+#: Views/WhatsNewWindow.xaml
+msgid "UPDATE AVAILABLE"
+msgstr "ДОСТУПНО ОБНОВЛЕНИЕ"
+
+#: Views/WhatsNewWindow.xaml
+msgctxt "before a version number"
+msgid "What's New in "
+msgstr "Что нового в "
+
+#: Views/WhatsNewWindow.xaml
+msgid "Download and Install"
+msgstr "Скачать и установить"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Views/WhatsNewWindow.xaml.cs
+msgid "Download size {0:F0} MB"
+msgstr "Размер загрузки: {0:F0} MB"
+
+#: Views/WhatsNewWindow.xaml.cs
+msgid "These notes were shortened to fit."
+msgstr "Список изменений сокращен, чтобы поместиться."
+
+#: Views/WhatsNewWindow.xaml.cs
+msgid "No release notes were provided for this version."
+msgstr "Для этой версии нет описания изменений."

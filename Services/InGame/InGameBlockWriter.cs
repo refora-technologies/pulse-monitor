@@ -45,23 +45,23 @@ internal sealed record InGameFrame(
 /// </remarks>
 internal sealed class InGameBlockWriter : IDisposable
 {
-    // Version 4 (1.3.7) added the per-core loads after the tiles. A new name as well as a new
-    // number, so a game still holding a version 3 overlay from the Pulse before never maps a
-    // block of a size it does not expect.
-    public const string Name = @"Local\PulseIngame-v4";
+    // Version 4 (1.3.7) added the per-core loads after the tiles, version 5 (1.4.0) gave the texts
+    // more room for other alphabets. A new name as well as a new number, so a game still holding
+    // the overlay of the Pulse before never maps a block of a size it does not expect.
+    public const string Name = @"Local\PulseIngame-v5";
     public const uint Magic = 0x504C5345;   // "PLSE"
-    public const uint Version = 4;
+    public const uint Version = 5;
     public const int MaxTiles = 24;
     public const int MaxCores = 64;
 
     // Byte offsets, matching the C++ structs.
-    public const int TileSize = 84, TileId = 0, TileLabel = 16, TileValue = 40, TileUnit = 64, TileState = 76, TileHasBar = 77, TileBar = 80;
+    public const int TileSize = 160, TileId = 0, TileLabel = 16, TileValue = 80, TileUnit = 128, TileState = 152, TileHasBar = 153, TileBar = 156;
     public const int OffMagic = 0, OffVersion = 4, OffSequence = 8, OffTileCount = 12, OffWrittenAt = 16, OffEnabled = 24, OffLayout = 25,
                      OffScale = 28, OffAnchorX = 32, OffAnchorY = 36, OffPanel = 40, OffOverlay = 44, OffTarget = 48, OffTiles = 72;
-    public const int OffCoreCount = OffTiles + MaxTiles * TileSize, OffCores = OffCoreCount + 4;  // 2088, 2092
+    public const int OffCoreCount = OffTiles + MaxTiles * TileSize, OffCores = OffCoreCount + 4;  // 3912, 3916
     // Four bytes of padding at the end: the C++ struct holds a 64-bit field, so its size is a
     // multiple of eight, and the C++ side states them rather than leaving them implied.
-    public const int BlockSize = OffCores + MaxCores + 4;  // 2160
+    public const int BlockSize = OffCores + MaxCores + 4;  // 3984
 
     private IntPtr _mapping, _view;
     private uint _sequence;
@@ -190,9 +190,9 @@ internal sealed class InGameBlockWriter : IDisposable
             var t = frame.Tiles[i];
             int at = OffTiles + i * TileSize;
             PutText(b, at + TileId, 16, t.Id);
-            PutText(b, at + TileLabel, 24, t.Label);
-            PutText(b, at + TileValue, 24, t.Value);
-            PutText(b, at + TileUnit, 12, t.Unit);
+            PutText(b, at + TileLabel, 64, t.Label);
+            PutText(b, at + TileValue, 48, t.Value);
+            PutText(b, at + TileUnit, 24, t.Unit);
             b[at + TileState] = t.State;
             b[at + TileHasBar] = t.HasBar ? (byte)1 : (byte)0;
             BitConverter.TryWriteBytes(b.AsSpan(at + TileBar), Math.Clamp(t.BarFraction, 0f, 1f));

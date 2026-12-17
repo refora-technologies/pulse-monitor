@@ -1451,7 +1451,7 @@
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
-                                            <Button Grid.Column="0" Content="0.5s" Style="{StaticResource SegBtn}"
+                                            <Button Grid.Column="0" Content="{v:T '0.5 sec'}" Style="{StaticResource SegBtn}"
                                                     Tag="0.5" Click="PollRate_Click"/>
                                             <Button Grid.Column="1" Content="{v:T '1 sec'}" Style="{StaticResource SegBtn}"
                                                     Tag="1" Click="PollRate_Click"/>

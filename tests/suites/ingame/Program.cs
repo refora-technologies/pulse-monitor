@@ -107,12 +107,12 @@ class Program
               Const(w, "OffPanel") == 40 && Const(w, "OffOverlay") == 44 &&
               Regex.IsMatch(h, @"uint8_t enabled;[^\n]*\n\s*uint8_t layout;[^\n]*\n\s*uint8_t reserved4\[2\];[^\n]*\n\s*float scale;[^\n]*\n\s*float anchorX, anchorY;[^\n]*\n\s*float panelOpacity;[^\n]*\n\s*float overlayOpacity;[^\n]*\n\s*uint32_t targetPid;"));
         Check("tile fields follow the C++ order",
-              Const(w, "TileId") == 0 && Const(w, "TileLabel") == 16 && Const(w, "TileValue") == 40 &&
-              Const(w, "TileUnit") == 64 && Const(w, "TileState") == 76 && Const(w, "TileHasBar") == 77 && Const(w, "TileBar") == 80 &&
-              Regex.IsMatch(h, @"char id\[16\];[^\n]*\n\s*char label\[24\];[^\n]*\n\s*char value\[24\];[^\n]*\n\s*char unit\[12\];"));
+              Const(w, "TileId") == 0 && Const(w, "TileLabel") == 16 && Const(w, "TileValue") == 80 &&
+              Const(w, "TileUnit") == 128 && Const(w, "TileState") == 152 && Const(w, "TileHasBar") == 153 && Const(w, "TileBar") == 156 &&
+              Regex.IsMatch(h, @"char id\[16\];[^\n]*\n\s*char label\[64\];[^\n]*\n\s*char value\[48\];[^\n]*\n\s*char unit\[24\];"));
         Check("the name and version agree",
-              h.Contains("Local\\\\PulseIngame-v4") && (string)w.GetField("Name", Any)!.GetValue(null)! == @"Local\PulseIngame-v4" &&
-              Regex.IsMatch(h, @"kVersion = 4;"));
+              h.Contains("Local\\\\PulseIngame-v5") && (string)w.GetField("Name", Any)!.GetValue(null)! == @"Local\PulseIngame-v5" &&
+              Regex.IsMatch(h, @"kVersion = 5;"));
         Check("room for the same number of cores on both sides",
               Regex.IsMatch(h, @"kMaxCores = 64;") && Const(w, "MaxCores") == 64);
     }
@@ -181,9 +181,9 @@ class Program
         };
         var b = Encode(Frame(true, true, 1.25f, 1f, 0.5f, 0.4f, 0.85f, tiles, 4242));
 
-        Check("block is 2160 bytes", b.Length == 2160, b.Length.ToString());
+        Check("block is 3984 bytes", b.Length == 3984, b.Length.ToString());
         Check("magic and version", BitConverter.ToUInt32(b, 0) == 0x504C5345 && BitConverter.ToUInt32(b, 4) == 4);
-        Check("no cores when the CPU Cores tile is not shown", BitConverter.ToUInt32(b, 2088) == 0);
+        Check("no cores when the CPU Cores tile is not shown", BitConverter.ToUInt32(b, 3912) == 0);
         Check("sequence left for the writer", BitConverter.ToUInt32(b, 8) == 0);
         Check("tile count", BitConverter.ToUInt32(b, 12) == 2);
         Check("enabled and the straight layout", b[24] == 1 && b[25] == 1);
@@ -191,10 +191,10 @@ class Program
               BitConverter.ToSingle(b, 28) == 1.25f && BitConverter.ToSingle(b, 32) == 1f && BitConverter.ToSingle(b, 36) == 0.5f &&
               BitConverter.ToSingle(b, 40) == 0.4f && BitConverter.ToSingle(b, 44) == 0.85f);
         Check("the one game that may draw", BitConverter.ToUInt32(b, 48) == 4242);
-        Check("first tile's text", Text(b, 72, 16) == "cpu_temp" && Text(b, 72 + 16, 24) == "CPU Temp" &&
-              Text(b, 72 + 40, 24) == "62" && Text(b, 72 + 64, 12) == "°C");
-        Check("first tile's state and bar", b[72 + 76] == 1 && b[72 + 77] == 1 && BitConverter.ToSingle(b, 72 + 80) == 0.62f);
-        Check("second tile starts 84 bytes on", Text(b, 72 + 84, 16) == "fps" && Text(b, 72 + 84 + 40, 24) == "144");
+        Check("first tile's text", Text(b, 72, 16) == "cpu_temp" && Text(b, 72 + 16, 64) == "CPU Temp" &&
+              Text(b, 72 + 80, 48) == "62" && Text(b, 72 + 128, 24) == "°C");
+        Check("first tile's state and bar", b[72 + 152] == 1 && b[72 + 153] == 1 && BitConverter.ToSingle(b, 72 + 156) == 0.62f);
+        Check("second tile starts 160 bytes on", Text(b, 72 + 160, 16) == "fps" && Text(b, 72 + 160 + 80, 48) == "144");
 
         var off = Encode(Frame(false, false, 1, 0, 0, 1, 1, new List<object>(), 0));
         Check("turned off: nothing enabled, no tiles, no game named",
@@ -202,20 +202,20 @@ class Program
 
         var many = Enumerable.Range(0, 30).Select(i => Tile($"t{i}", "L", "1", "", 0, false, 0)).ToList();
         var full = Encode(Frame(true, false, 1, 0, 0, 1, 1, many, 1));
-        Check("more tiles than fit: the first 24, and no overrun", BitConverter.ToUInt32(full, 12) == 24 && full.Length == 2160);
+        Check("more tiles than fit: the first 24, and no overrun", BitConverter.ToUInt32(full, 12) == 24 && full.Length == 3984);
 
         // The CPU Cores tile's bars: each core a whole percentage, nothing out of range, at most 64.
         var coreTiles = new List<object> { Tile("cpu_cores", "CPU Cores", "55", "", 1, false, 0f) };
         var withCores = Encode(Frame(true, false, 1, 0, 0, 1, 1, coreTiles, 1, new[] { 12.4f, 99.6f, 0f, 55f }));
         Check("each core's load follows the tiles",
-              BitConverter.ToUInt32(withCores, 2088) == 4 && withCores[2092] == 12 && withCores[2093] == 100 &&
+              BitConverter.ToUInt32(withCores, 3912) == 4 && withCores[3916] == 12 && withCores[3917] == 100 &&
               withCores[2094] == 0 && withCores[2095] == 55);
         var odd = Encode(Frame(true, false, 1, 0, 0, 1, 1, coreTiles, 1, new[] { -5f, 250f, float.NaN }));
         Check("a load outside 0 to 100, or none at all, is held inside it",
-              odd[2092] == 0 && odd[2093] == 100 && odd[2094] == 0);
+              odd[3916] == 0 && odd[3917] == 100 && odd[2094] == 0);
         var lots = Encode(Frame(true, false, 1, 0, 0, 1, 1, coreTiles, 1, Enumerable.Repeat(50f, 100).ToArray()));
         Check("more cores than fit: the first 64, and no overrun",
-              BitConverter.ToUInt32(lots, 2088) == 64 && lots.Length == 2160 && lots[2092 + 63] == 50);
+              BitConverter.ToUInt32(lots, 3912) == 64 && lots.Length == 3984 && lots[3916 + 63] == 50);
 
         var wild = Encode(Frame(true, false, 1, 0, 0, 1, 1, new List<object> { Tile("x", "X", "1", "", 0, true, 7f) }, 1));
         Check("a bar beyond full is held at full", BitConverter.ToSingle(wild, 72 + 80) == 1f);

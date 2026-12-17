@@ -42,7 +42,7 @@ msgstr "Abrir el panel de control"
 msgid "Exit Pulse"
 msgstr "Salir de Pulse"
 
-#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "CPU Usage"
 msgstr "Uso de CPU"
@@ -51,7 +51,7 @@ msgstr "Uso de CPU"
 msgid "How much of the processor is being used, across every core."
 msgstr "Qué parte del procesador se está usando, contando todos sus núcleos."
 
-#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "CPU Temp"
 msgstr "Temp. CPU"
@@ -60,7 +60,7 @@ msgstr "Temp. CPU"
 msgid "The processor's temperature, from its own sensor."
 msgstr "La temperatura del procesador, según su propio sensor."
 
-#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "CPU Clock"
 msgstr "Reloj CPU"
@@ -69,7 +69,7 @@ msgstr "Reloj CPU"
 msgid "The average speed the processor's cores are running at."
 msgstr "La velocidad media a la que funcionan los núcleos del procesador."
 
-#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "CPU Power"
 msgstr "Consumo CPU"
@@ -78,7 +78,7 @@ msgstr "Consumo CPU"
 msgid "How much power the processor is drawing right now."
 msgstr "Cuánta energía consume el procesador en este momento."
 
-#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "GPU Usage"
 msgstr "Uso de GPU"
@@ -87,7 +87,7 @@ msgstr "Uso de GPU"
 msgid "How busy the graphics chip is, as the graphics driver reports it."
 msgstr "Lo ocupado que está el chip gráfico, según su controlador."
 
-#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "GPU Temp"
 msgstr "Temp. GPU"
@@ -96,7 +96,7 @@ msgstr "Temp. GPU"
 msgid "The graphics chip's temperature. Where the graphics are built into the processor the two share one piece of silicon, and the tile is renamed to say so."
 msgstr "La temperatura del chip gráfico. Cuando los gráficos están integrados en el procesador, ambos comparten el mismo chip y el indicador cambia de nombre para dejarlo claro."
 
-#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "GPU Clock"
 msgstr "Reloj GPU"
@@ -105,7 +105,7 @@ msgstr "Reloj GPU"
 msgid "The speed the graphics chip is running at."
 msgstr "La velocidad a la que funciona el chip gráfico."
 
-#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "GPU Power"
 msgstr "Consumo GPU"
@@ -114,7 +114,7 @@ msgstr "Consumo GPU"
 msgid "How much power the graphics card is drawing right now."
 msgstr "Cuánta energía consume la tarjeta gráfica en este momento."
 
-#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "VRAM Used"
 msgstr "VRAM en uso"
@@ -123,7 +123,7 @@ msgstr "VRAM en uso"
 msgid "Video memory in use, out of what the card has. Graphics built into the processor also borrow system memory, so there the tile shows the two together, renamed GPU Memory."
 msgstr "Memoria de vídeo en uso, del total que tiene la tarjeta. Los gráficos integrados en el procesador también toman prestada memoria del sistema, así que en ese caso el indicador muestra las dos juntas y se llama Memoria GPU."
 
-#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "RAM Used"
 msgstr "RAM en uso"
@@ -132,7 +132,7 @@ msgstr "RAM en uso"
 msgid "System memory in use, out of what is installed."
 msgstr "Memoria del sistema en uso, del total instalado."
 
-#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "FPS"
 msgstr "FPS"
@@ -141,7 +141,7 @@ msgstr "FPS"
 msgid "Frames presented in the last second by the app in focus."
 msgstr "Fotogramas mostrados en el último segundo por la aplicación activa."
 
-#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "1% Low"
 msgstr "1% bajo"
@@ -150,7 +150,7 @@ msgstr "1% bajo"
 msgid "How fast your slowest frames are, measured over the last 2,000 frames. A number well below your FPS means stutter, even when the average looks fine."
 msgstr "Lo rápidos que son tus fotogramas más lentos, medidos en los últimos 2000. Un número muy por debajo de tus FPS indica tirones, aunque la media parezca buena."
 
-#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "Net Upload"
 msgstr "Subida de red"
@@ -159,7 +159,7 @@ msgstr "Subida de red"
 msgid "Data sent over your network connection each second."
 msgstr "Datos enviados por tu conexión de red cada segundo."
 
-#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "Net Download"
 msgstr "Bajada de red"
@@ -168,7 +168,7 @@ msgstr "Bajada de red"
 msgid "Data received over your network connection each second."
 msgstr "Datos recibidos por tu conexión de red cada segundo."
 
-#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "Data Today"
 msgstr "Datos de hoy"
@@ -177,7 +177,7 @@ msgstr "Datos de hoy"
 msgid "Everything this PC has received and sent since midnight, while Pulse was running. The Sensors window shows which apps it was."
 msgstr "Todo lo que este PC ha recibido y enviado desde la medianoche, mientras Pulse estaba abierto. La ventana Sensores muestra qué aplicaciones fueron."
 
-#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "Disk Activity"
 msgstr "Actividad disco"
@@ -186,7 +186,7 @@ msgstr "Actividad disco"
 msgid "How much of the time your drive is busy reading or writing."
 msgstr "Qué parte del tiempo pasa tu unidad leyendo o escribiendo."
 
-#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 #: ViewModels/SensorsViewModel.cs
 msgid "Battery"
@@ -196,7 +196,7 @@ msgstr "Batería"
 msgid "Charge left in the battery. Amber below 20 percent and red below 10. A machine with no battery leaves the tile empty."
 msgstr "Carga que queda en la batería. Ámbar por debajo del 20 por ciento y rojo por debajo del 10. En un equipo sin batería, el indicador queda vacío."
 
-#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "CPU+GPU Power"
 msgstr "Consumo CPU+GPU"
@@ -205,7 +205,7 @@ msgstr "Consumo CPU+GPU"
 msgid "The processor and graphics power together. With a separate graphics card that is two readings added up. Where the graphics are built into the processor they are one chip drawing one amount, so this matches CPU Power."
 msgstr "El consumo del procesador y de los gráficos juntos. Con una tarjeta gráfica independiente, es la suma de las dos lecturas. Cuando los gráficos están integrados en el procesador, son un solo chip con un solo consumo, así que coincide con Consumo CPU."
 
-#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "Busiest Core"
 msgstr "Núcleo más activo"
@@ -214,7 +214,7 @@ msgstr "Núcleo más activo"
 msgid "How busy the processor's busiest core is. Near full while CPU Usage is low means a game is held back by one core."
 msgstr "Lo ocupado que está el núcleo más activo del procesador. Si está casi al máximo mientras Uso de CPU es bajo, un solo núcleo está limitando el juego."
 
-#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "CPU Cores"
 msgstr "Núcleos CPU"
@@ -223,7 +223,7 @@ msgstr "Núcleos CPU"
 msgid "How busy each of the processor's threads is, one bar each, in the order Windows numbers them. Most cores run two threads."
 msgstr "Lo ocupado que está cada hilo del procesador, una barra por hilo, en el orden en que los numera Windows. La mayoría de los núcleos ejecuta dos hilos."
 
-#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "GPU Hot Spot"
 msgstr "Punto caliente GPU"
@@ -232,7 +232,7 @@ msgstr "Punto caliente GPU"
 msgid "The hottest point on the graphics chip, which runs warmer than GPU Temp. Not every card reports one."
 msgstr "El punto más caliente del chip gráfico, siempre por encima de Temp. GPU. No todas las tarjetas lo indican."
 
-#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "GPU Memory Clock"
 msgstr "Reloj memoria GPU"
@@ -241,7 +241,7 @@ msgstr "Reloj memoria GPU"
 msgid "The speed the graphics card's own memory is running at."
 msgstr "La velocidad a la que funciona la memoria de la tarjeta gráfica."
 
-#. The name of a tile on the overlay. Short: at most 23 letters, or 7 Chinese characters.
+#. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "GPU Voltage"
 msgstr "Voltaje GPU"
@@ -1641,6 +1641,10 @@ msgstr "Frecuencia de lectura"
 #: Views/MainWindow.xaml
 msgid "How often sensor values refresh"
 msgstr "Cada cuánto se actualizan los valores de los sensores"
+
+#: Views/MainWindow.xaml
+msgid "0.5 sec"
+msgstr "0,5 s"
 
 #: Views/MainWindow.xaml
 msgid "1 sec"

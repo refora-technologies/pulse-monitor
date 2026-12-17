@@ -25,7 +25,7 @@ Write your translation between the quotation marks after `msgstr`, and leave the
 - **`{0}` and `{1}`** stand for something Pulse fills in, such as a name or a number. Keep each
   one exactly as it is. They may go in a different order.
 - **Lines starting with `#.`** are notes for you. A `msgctxt` line says where a text is used.
-- **Tile names are short.** The in-game overlay has room for 23 letters, or 7 Chinese characters.
+- **Tile names are short.** The in-game overlay has room for 23 letters, or 11 Chinese characters.
 - **Names stay as they are:** Pulse, PawnIO, FACEIT, DirectX, and units such as MB/s.
 - **Not sure, or no time?** Leave it empty. Pulse shows English for anything not translated, so
   an unfinished translation works.

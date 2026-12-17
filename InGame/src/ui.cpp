@@ -83,8 +83,8 @@ std::vector<Row> Rows(const Block& b) {
     std::vector<Row> rows;
     for (uint32_t i = 0; i < b.tileCount; ++i) {
         const Tile& t = b.tiles[i];
-        char v[24];
-        std::snprintf(v, sizeof v, "%.23s", t.value);
+        char v[sizeof t.value];
+        std::snprintf(v, sizeof v, "%.*s", int(sizeof v) - 1, t.value);
         uint8_t state = t.state;
         float x;
         if (!std::strncmp(t.id, "fps", sizeof t.id)) {
@@ -318,18 +318,20 @@ bool LoadFonts() {
 // reading first needs it: most players never do, and a game should not carry what is not drawn.
 // The file is mapped, not read in, so of its 15 to 20 MB only the few letters used take memory.
 enum Script { Other, Han, Kana, Hangul, ScriptCount };
-constexpr struct { const char* medium; const char* bold; } kScriptFonts[ScriptCount] = {
-    {"segoeui.ttf", "segoeuib.ttf"},      // Cyrillic, Greek, Vietnamese...
-    {"msyh.ttc", "msyhbd.ttc"},           // Chinese
-    {"YuGothM.ttc", "YuGothB.ttc"},       // Japanese, its Chinese characters included
-    {"malgun.ttf", "malgunbd.ttf"},       // Korean
+// The size is beside Plus Jakarta Sans at 16. Segoe UI's letters are smaller at the same size, which
+// shows where the two stand in one word or line ("Температура GPU"): at 18.2 they are as tall.
+constexpr struct { const char* medium; const char* bold; float size; } kScriptFonts[ScriptCount] = {
+    {"segoeui.ttf", "segoeuib.ttf", 18.2f},  // Cyrillic, Greek, Vietnamese...
+    {"msyh.ttc", "msyhbd.ttc", 16},           // Chinese
+    {"YuGothM.ttc", "YuGothB.ttc", 16},       // Japanese, its Chinese characters included
+    {"malgun.ttf", "malgunbd.ttf", 16},       // Korean
 };
 
 struct MappedFile { HANDLE mapping; void* data; };
 std::vector<MappedFile> g_fontFiles;      // kept until the fonts are gone, as ImGui reads from them
 bool g_scriptLoaded[ScriptCount] = {};
 
-void AddWindowsFont(ImFont* to, const char* name) {
+void AddWindowsFont(ImFont* to, const char* name, float pixels) {
     char path[MAX_PATH];
     UINT n = GetWindowsDirectoryA(path, MAX_PATH);
     if (!to || n == 0 || n > MAX_PATH - 40) return;
@@ -348,7 +350,7 @@ void AddWindowsFont(ImFont* to, const char* name) {
     config.MergeMode = true;
     config.DstFont = to;
     config.FontDataOwnedByAtlas = false;
-    if (!ImGui::GetIO().Fonts->AddFontFromMemoryTTF(data, (int)size.QuadPart, 16.0f, &config)) Log("%s could not be used", name);
+    if (!ImGui::GetIO().Fonts->AddFontFromMemoryTTF(data, (int)size.QuadPart, pixels, &config)) Log("%s could not be used", name);
 }
 
 // Which writing systems a text needs beyond Plus Jakarta Sans. The signs Pulse itself uses, such
@@ -380,8 +382,8 @@ void AddMissingFonts(const Block& b) {
     for (Script s : {Other, Kana, Hangul, Han}) {
         if (!needed[s] || g_scriptLoaded[s]) continue;
         g_scriptLoaded[s] = true;   // tried once, found or not
-        AddWindowsFont(g_medium, kScriptFonts[s].medium);
-        if (g_bold != g_medium) AddWindowsFont(g_bold, kScriptFonts[s].bold);
+        AddWindowsFont(g_medium, kScriptFonts[s].medium, kScriptFonts[s].size);
+        if (g_bold != g_medium) AddWindowsFont(g_bold, kScriptFonts[s].bold, kScriptFonts[s].size);
     }
 }
 
