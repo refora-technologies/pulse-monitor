@@ -147,6 +147,9 @@ public partial class AppSettings
     /// PC only (Services/NetworkUseService.cs). Off stops the counting, not only the showing.
     public bool CountNetworkUse { get; set; } = true;
 
+    /// Tell when an app uses the internet that is not in what is kept. Off unless asked for.
+    public bool TellNewApps { get; set; } = false;
+
     /// How many days of it are kept.
     public int NetworkKeepDays { get; set; } = 90;
 

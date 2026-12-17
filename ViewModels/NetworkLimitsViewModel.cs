@@ -141,8 +141,22 @@ public sealed class NetworkLimitsViewModel : BaseViewModel
     public string Already { get => _already; set { if (Set(ref _already, value)) Typed(); } }
     public bool Tell { get => _tell; set { if (Set(ref _tell, value)) Explain(); } }
     public bool PauseApp { get => _pauseApp; set { if (Set(ref _pauseApp, value)) Explain(); } }
-    public string Problem { get => _problem; private set { if (Set(ref _problem, value)) OnPropertyChanged(nameof(HasProblem)); } }
-    public bool HasProblem => Problem.Length > 0;
+
+    /// What is wrong, and in which box. Said once Set limit is pressed, and taken back with the next key.
+    public string Problem => _problem;
+    private enum Box { None, Amount, Day, Already }
+    private Box _wrong;
+    public bool IsAmountWrong => _wrong == Box.Amount;
+    public bool IsDayWrong => _wrong == Box.Day;
+    public bool IsAlreadyWrong => _wrong == Box.Already;
+    public bool IsLowerWrong => IsDayWrong || IsAlreadyWrong;
+
+    private void Say(Box wrong, string problem)
+    {
+        if (_wrong == wrong && _problem == problem) return;
+        (_wrong, _problem) = (wrong, problem);
+        foreach (var name in new[] { nameof(Problem), nameof(IsAmountWrong), nameof(IsDayWrong), nameof(IsAlreadyWrong), nameof(IsLowerWrong) }) OnPropertyChanged(name);
+    }
 
     public string FindApp { get => _find; set { if (Set(ref _find, value)) OnPropertyChanged(nameof(Choices)); } }
     public IReadOnlyList<AppChoice> Choices => _all.Where(a => NetworkText.Matches(FindApp, a.Name, a.Detail)).Take(50).ToList();
@@ -161,7 +175,7 @@ public sealed class NetworkLimitsViewModel : BaseViewModel
     public string Warning { get => _warning; private set { if (Set(ref _warning, value)) OnPropertyChanged(nameof(HasWarning)); } }
     public bool HasWarning => Warning.Length > 0;
 
-    private void Typed() { Problem = ""; Explain(); }
+    private void Typed() { Say(Box.None, ""); Explain(); }
 
     private void Shown()
     {
@@ -196,7 +210,7 @@ public sealed class NetworkLimitsViewModel : BaseViewModel
     private void Fill(NetworkLimit limit, bool everything, AppChoice? app)
     {
         bool gb = limit.Bytes == 0 || limit.Bytes >= 1L << 30;
-        _inGb = gb; _every = limit.Every; _tell = limit.Tell; _pauseApp = limit.Pause; _problem = ""; _find = "";
+        _inGb = gb; _every = limit.Every; _tell = limit.Tell; _pauseApp = limit.Pause; _wrong = Box.None; _problem = ""; _find = "";
         _amount = limit.Bytes == 0 ? "" : Number(limit.Bytes / (double)(gb ? 1L << 30 : 1L << 20));
         _startDay = limit.StartDay.ToString(CultureInfo.CurrentCulture);
         _already = limit.AlreadyIn(Stretch(limit).From) is > 0 and var a ? Number(a / (double)(1L << 30)) : "";
@@ -254,28 +268,31 @@ public sealed class NetworkLimitsViewModel : BaseViewModel
     private static string Number(double n) => Math.Round(n, 2).ToString("0.##", CultureInfo.CurrentCulture);
 
     public void Cancel() { IsEditing = false; _editing = null; }
-    public void ChooseFor(bool everything) { _forEverything = everything; Problem = ""; Shown(); }
-    public void ChooseUnit(bool gb) { _inGb = gb; Problem = ""; Shown(); }
-    public void ChooseEvery(LimitEvery every) { _every = every; Problem = ""; Shown(); }
+    public void ChooseFor(bool everything) { _forEverything = everything; Say(Box.None, ""); Shown(); }
+    public void ChooseUnit(bool gb) { _inGb = gb; Say(Box.None, ""); Shown(); }
+    public void ChooseEvery(LimitEvery every) { _every = every; Say(Box.None, ""); Shown(); }
 
     /// An app from the list. One that has a limit already opens that one, so it is never set twice.
     public void Choose(AppChoice app)
     {
         if (app.HasLimit) { For(app.Key, app.File); return; }
-        _app = app; Problem = "";
+        _app = app; Say(Box.None, "");
         Shown();
     }
 
-    public void ChooseAnother() { _app = null; Problem = ""; Shown(); }
+    public void ChooseAnother() { _app = null; Say(Box.None, ""); Shown(); }
 
     /// What is typed, or what is wrong with it.
-    private (NetworkLimit? Limit, string Problem) Typing()
+    private (NetworkLimit? Limit, Box Wrong, string Problem) Typing()
     {
-        if (PicksApp) return (null, Lang.T("Choose an app first."));
-        if (!Read(Amount, out var amount) || amount <= 0 || amount > 1_000_000) return (null, Lang.T("How much? A number such as 20."));
+        if (PicksApp) return (null, Box.None, "");
+        if (Amount.Trim().Length == 0) return (null, Box.Amount, Lang.T("Type how much, such as 20."));
+        if (!Read(Amount, out var amount)) return (null, Box.Amount, Lang.T("This has to be a number, such as 20 or 1.5."));
+        if (amount * (InGb ? 1024 : 1) < 1) return (null, Box.Amount, Lang.T("At least 1 MB."));
+        if (amount / (InGb ? 1 : 1024) > 1_000_000) return (null, Box.Amount, Lang.T("That is more than Pulse can count to."));
         int day = 1; double already = 0;
-        if (IsMonth && (!int.TryParse(StartDay.Trim(), NumberStyles.None, CultureInfo.CurrentCulture, out day) || day is < 1 or > 31)) return (null, Lang.T("The day of the month is from 1 to 31."));
-        if (ForEverything && Already.Trim().Length > 0 && (!Read(Already, out already) || already < 0 || already > 1_000_000)) return (null, Lang.T("What is already used is a number of GB, or empty."));
+        if (IsMonth && (!int.TryParse(StartDay.Trim(), NumberStyles.None, CultureInfo.CurrentCulture, out day) || day is < 1 or > 31)) return (null, Box.Day, Lang.T("The day of the month is from 1 to 31."));
+        if (ForEverything && Already.Trim().Length > 0 && (!Read(Already, out already) || already < 0 || already > 1_000_000)) return (null, Box.Already, Lang.T("What is already used is a number of GB, or empty."));
 
         var limit = new NetworkLimit
         {
@@ -283,7 +300,7 @@ public sealed class NetworkLimitsViewModel : BaseViewModel
             Every = _every, StartDay = day, Tell = Tell, Pause = PauseApp && CanPauseApp, Already = (long)(already * (1L << 30)),
         };
         limit.AlreadyFrom = Stretch(limit).From;
-        return (limit, "");
+        return (limit, Box.None, "");
     }
 
     private void Explain()
@@ -324,8 +341,8 @@ public sealed class NetworkLimitsViewModel : BaseViewModel
 
     public void Done()
     {
-        var (limit, problem) = Typing();
-        Problem = problem;
+        var (limit, wrong, problem) = Typing();
+        Say(wrong, problem);
         if (limit is null) return;
         NetworkLimitService.Instance.Put(limit);
         Cancel(); Refresh(); RefreshLine();

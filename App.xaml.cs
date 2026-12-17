@@ -24,9 +24,10 @@ public partial class App : WinApplication
     private MainWindow?    _mainWindow;
     private OverlayWindow? _overlayWindow;
     private System.Windows.Forms.NotifyIcon? _trayIcon;
-    private LimitNotices? _limitNotices;
-    /// The last notice was about a data limit, so a click on it opens the Network page.
-    private bool _limitNoticeShown;
+    private NetworkNotices? _networkNotices;
+    /// The last notice was about the network, so a click on it opens that page, at this app.
+    private bool _networkNoticeShown;
+    private string? _networkNoticeApp;
     private System.Windows.Forms.ToolStripMenuItem? _overlayToggleItem;
 
     /// <summary>Whether the overlay is currently visible.</summary>
@@ -155,12 +156,14 @@ public partial class App : WinApplication
         _ = OverlayViewModel.Instance;
         _ = SettingsViewModel.Instance;
         NetworkUseService.Instance.Start();
-        _limitNotices = new LimitNotices((title, text) =>
+        _networkNotices = new NetworkNotices((title, text, app) =>
         {
-            _limitNoticeShown = true;
+            _networkNoticeShown = true;
+            _networkNoticeApp = app;
             _trayIcon?.ShowBalloonTip(8000, title, text, System.Windows.Forms.ToolTipIcon.None);
         });
         NetworkLimitService.Instance.Start();
+        NewAppService.Instance.Start();
 
         // After the view models, because a shortcut arriving before they exist would build one
         // from the message pump. Registered here rather than lazily so a combination claimed by
@@ -347,7 +350,7 @@ public partial class App : WinApplication
                 && SettingsViewModel.Instance.BannerVersion != _announcedVersion)
             {
                 _announcedVersion = SettingsViewModel.Instance.BannerVersion;
-                _limitNoticeShown = false;
+                _networkNoticeShown = false;
                 _trayIcon?.ShowBalloonTip(6000, Lang.T("Pulse update available"),
                     Lang.T("{0} is ready to download. Open the control panel to update.", SettingsViewModel.Instance.BannerVersion),
                     System.Windows.Forms.ToolTipIcon.Info);
@@ -578,9 +581,9 @@ public partial class App : WinApplication
         _trayIcon.DoubleClick     += (_, _) => ShowControlPanel();
         _trayIcon.BalloonTipClicked += (_, _) =>
         {
-            if (!_limitNoticeShown) return;
+            if (!_networkNoticeShown) return;
             ShowControlPanel();
-            _mainWindow?.ShowNetworkPage();
+            _mainWindow?.ShowNetworkPage(_networkNoticeApp);
         };
     }
 

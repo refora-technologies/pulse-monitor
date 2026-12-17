@@ -429,47 +429,66 @@ msgstr "Desactivado para {0}: {1}"
 msgid "{0}, which started after Pulse's overlay went in"
 msgstr "{0}, iniciado después de que entrara la superposición de Pulse"
 
-#: Services/LimitNotices.cs
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/NetworkNotices.cs
+msgid "New on the internet: {0}"
+msgstr "Nueva en internet: {0}"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/NetworkNotices.cs
+msgid "It hasn't used the internet in the last {0} days. Click to see where it connects."
+msgstr "No ha usado internet en los últimos {0} días. Haz clic para ver adónde se conecta."
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/NetworkNotices.cs
+msgid "New on the internet: {0} apps"
+msgstr "Nuevas en internet: {0} aplicaciones"
+
+#: Services/NetworkNotices.cs
+msgid "Click to see what is using your connection."
+msgstr "Haz clic para ver qué usa tu conexión."
+
+#: Services/NetworkNotices.cs
 msgid "It starts again at midnight."
 msgstr "Vuelve a empezar a medianoche."
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
-#: Services/LimitNotices.cs
+#: Services/NetworkNotices.cs
 msgid "It starts again on {0}."
 msgstr "Vuelve a empezar el {0}."
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
-#: Services/LimitNotices.cs
+#: Services/NetworkNotices.cs
 msgid "{0} of your {1} used"
 msgstr "{0} usados de tus {1}"
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
-#: Services/LimitNotices.cs
+#: Services/NetworkNotices.cs
 msgid "{0} has used {1} of its {2}"
 msgstr "{0} ha usado {1} de sus {2}"
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
-#: Services/LimitNotices.cs
+#: Services/NetworkNotices.cs
 msgid "{0} is off the internet until midnight"
 msgstr "{0} se queda sin internet hasta medianoche"
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
-#: Services/LimitNotices.cs
+#: Services/NetworkNotices.cs
 msgid "{0} is off the internet until {1}"
 msgstr "{0} se queda sin internet hasta el {1}"
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
-#: Services/LimitNotices.cs
+#: Services/NetworkNotices.cs
 msgid "It reached the {0} you set. Click to open Pulse, where you can let it continue."
 msgstr "Ha llegado a los {0} que fijaste. Haz clic para abrir Pulse, donde puedes dejarla continuar."
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
-#: Services/LimitNotices.cs
+#: Services/NetworkNotices.cs
 msgid "Your data limit of {0} is reached"
 msgstr "Has llegado a tu límite de datos de {0}"
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
-#: Services/LimitNotices.cs
+#: Services/NetworkNotices.cs
 msgid "{0} has reached its limit of {1}"
 msgstr "{0} ha llegado a su límite de {1}"
 
@@ -547,12 +566,20 @@ msgid "Save"
 msgstr "Guardar"
 
 #: ViewModels/NetworkLimitsViewModel.cs
-msgid "Choose an app first."
-msgstr "Elige antes una aplicación."
+msgid "Type how much, such as 20."
+msgstr "Escribe cuánto, por ejemplo 20."
 
 #: ViewModels/NetworkLimitsViewModel.cs
-msgid "How much? A number such as 20."
-msgstr "¿Cuánto? Un número, como 20."
+msgid "This has to be a number, such as 20 or 1.5."
+msgstr "Tiene que ser un número, como 20 o 1,5."
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "At least 1 MB."
+msgstr "Como mínimo 1 MB."
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "That is more than Pulse can count to."
+msgstr "Es más de lo que Pulse puede contar."
 
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "The day of the month is from 1 to 31."
@@ -730,6 +757,11 @@ msgstr "{0} días"
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Press again to delete what is older"
 msgstr "Pulsa otra vez para borrar lo más antiguo"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Starts once {0} days are recorded, so your usual apps are known."
+msgstr "Empieza cuando haya {0} días registrados, para conocer tus aplicaciones habituales."
 
 #: ViewModels/NetworkUseViewModel.cs
 #: Views/SensorsWindow.xaml
@@ -2207,6 +2239,10 @@ msgstr "PAÍSES"
 #: Views/SensorsWindow.xaml
 msgid "Country data by DB-IP.com. Looked up on this PC."
 msgstr "Datos de países de DB-IP.com. Se consultan en este equipo."
+
+#: Views/SensorsWindow.xaml
+msgid "Tell me when an app uses the internet for the first time"
+msgstr "Avísame cuando una aplicación use internet por primera vez"
 
 #: Views/SensorsWindow.xaml
 msgid "Keep for"

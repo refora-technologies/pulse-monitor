@@ -1241,8 +1241,10 @@ def network_use_guards(src):
         src.text("Models/Network/NetworkCsv.cs") or "",
         src.text("Models/Network/NetworkLimit.cs") or "",
         src.text("Services/NetworkLimitService.cs") or "",
-        src.text("Services/LimitNotices.cs") or "",
+        src.text("Services/NetworkNotices.cs") or "",
         src.text("Services/AppPause.cs") or "",
+        src.text("Services/NewAppService.cs") or "",
+        src.text("Models/Network/NewApps.cs") or "",
         src.text("ViewModels/NetworkLimitsViewModel.cs") or "",
     ]
 

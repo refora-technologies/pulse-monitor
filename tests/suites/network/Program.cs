@@ -37,7 +37,7 @@ class Program
     static int Main()
     {
         Console.WriteLine("Network use\n");
-        Events(); Addresses(); Tally(); Names(); Where(); Graph(); Limits(); Line(); History(); Damage(); Tidy(); Summary(); Table(); Texts(); Cost();
+        Events(); Addresses(); Tally(); Names(); Where(); Graph(); Limits(); FirstTime(); Line(); History(); Damage(); Tidy(); Summary(); Table(); Texts(); Cost();
         Console.WriteLine($"\n{_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
     }
@@ -434,6 +434,22 @@ class Program
             Check("a damaged file is no limits, never a crash", safe && NetworkLimit.Load(path) is [{ Bytes: 7 }]);
         }
         finally { Directory.Delete(folder, true); }
+    }
+
+    static void FirstTime()
+    {
+        Console.WriteLine("\nAn app's first time:");
+        NetworkReading Use(string app, string place = "x.com", long down = 5) => Reading(new NetworkUse(app, place, down, 0));
+        var n = new NewApps();
+        n.Learn(new[] { new List<MinuteUse> { new(1, @"C:\Apps\Chat\app-1.0.5\Chat.exe", "x.com\tUS", 5, 5), new(2, @"C:\Apps\Local.exe", "local", 5, 5) }, new List<MinuteUse>(), new List<MinuteUse> { new(1, @"C:\Apps\b.exe", "y.com", 1, 1) } });
+        Check("the days there are", n.Days == 3);
+        Check("an app in the record is known, after an update too", n.In(Use(@"C:\Apps\b.exe")).Count == 0 && n.In(Use(@"c:\apps\chat\app-1.0.9\chat.exe")).Count == 0);
+        Check("one that is not is new, and only once", n.In(Use(@"C:\Apps\New.exe")) is [@"C:\Apps\New.exe"] && n.In(Use(@"C:\Apps\New.exe")).Count == 0);
+        Check("the home network is not the internet", n.In(Use(@"C:\Apps\Local.exe", "local")).Count == 0 && n.In(Use(@"C:\Apps\Local.exe")).Count == 1);
+        Check("Windows, its services and closed programs are no news", n.In(Use("System")).Count == 0 && n.In(Use("")).Count == 0 && n.In(Use(@"C:\Windows\System32\svchost.exe|wuauserv")).Count == 0);
+        Check("nor is one that exchanged nothing", n.In(Use(@"C:\Apps\Idle.exe", down: 0)).Count == 0 && n.In(Use(@"C:\Apps\Idle.exe")).Count == 1);
+        n.Learn(Array.Empty<List<MinuteUse>>());
+        Check("with the history cleared, so are the apps", n.Days == 0 && n.In(Use(@"C:\Apps\b.exe")).Count == 1);
     }
 
     static void Table()

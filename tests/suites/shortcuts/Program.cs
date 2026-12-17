@@ -42,6 +42,7 @@ class Program
         Console.WriteLine("Keyboard shortcuts\n");
 
         WhatWeRefuseToTake();
+        BoxesForNumbers();
         ReadingAndWriting();
         TheDefaults();
         SettingsAreRepairedNotTrusted();
@@ -625,5 +626,52 @@ class Program
         Check("and it is driven straight from the hotkey message",
               app.Contains("Windows grants foreground rights"),
               "which is what lets it genuinely come to the front");
+    }
+
+    /// <summary>
+    /// The boxes a number is typed into. Typed text goes in the way Windows delivers it, so what is
+    /// refused here is refused at the keyboard.
+    /// </summary>
+    static void BoxesForNumbers()
+    {
+        Console.WriteLine("\nBoxes for numbers:");
+        var type = _asm.GetType("Pulse.Views.NumberBox");
+        if (type == null) { Check("the box is there", false); return; }
+
+        System.Windows.Controls.TextBox Box(bool whole, int most = 31)
+        {
+            var box = (System.Windows.Controls.TextBox)Activator.CreateInstance(type);
+            type.GetProperty("Whole").SetValue(box, whole);
+            if (whole) type.GetProperty("Most").SetValue(box, most);
+            return box;
+        }
+        // What is in the box after these keys, each one taken or refused on its own.
+        string Type(System.Windows.Controls.TextBox box, string keys)
+        {
+            foreach (var key in keys)
+            {
+                var typed = new System.Windows.Input.TextCompositionEventArgs(null, new System.Windows.Input.TextComposition(System.Windows.Input.InputManager.Current, box, key.ToString()))
+                    { RoutedEvent = System.Windows.UIElement.PreviewTextInputEvent };
+                box.RaiseEvent(typed);
+                if (!typed.Handled) { box.Text += key; box.CaretIndex = box.Text.Length; }
+            }
+            return box.Text;
+        }
+        string Paste(System.Windows.Controls.TextBox box, string text)
+        {
+            box.RaiseEvent(new System.Windows.DataObjectPastingEventArgs(new System.Windows.DataObject(text), false, System.Windows.DataFormats.UnicodeText));
+            return box.Text;
+        }
+
+        Check("letters are not taken", Type(Box(false), "gfd20gdf") == "20");
+        Check("a decimal point or comma is, once", Type(Box(false), "1.5.2") == "1.52" && Type(Box(false), "1,5") == "1,5");
+        Check("nor a minus, or a third decimal", Type(Box(false), "-1.255") == "1.25");
+        Check("a day is from 1 to 31", Type(Box(true), "1n") == "1" && Type(Box(true), "0") == "" && Type(Box(true), "32") == "3" && Type(Box(true), "31") == "31" && Type(Box(true), "1.5") == "15");
+        Check("pasting takes the number out of the text", Paste(Box(false), "20 GB") == "20" && Paste(Box(false), "about 1,5 a day") == "1,5" && Paste(Box(false), "fgfdg") == "");
+        Check("and nothing that does not fit", Paste(Box(true), "45") == "" && Paste(Box(true), "15") == "15");
+        var selected = Box(false); selected.Text = "20"; selected.SelectAll();
+        var over = new System.Windows.Input.TextCompositionEventArgs(null, new System.Windows.Input.TextComposition(System.Windows.Input.InputManager.Current, selected, "x")) { RoutedEvent = System.Windows.UIElement.PreviewTextInputEvent };
+        selected.RaiseEvent(over);
+        Check("a letter does not wipe what is selected", over.Handled && selected.Text == "20");
     }
 }

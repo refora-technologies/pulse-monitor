@@ -647,7 +647,18 @@
 
                                     <TextBlock Text="{v:T 'At most'}" FontSize="11" Foreground="{StaticResource Text2}" Margin="0,0,0,6"/>
                                     <WrapPanel>
-                                        <Border Background="{StaticResource Inset}" CornerRadius="8" BorderBrush="{StaticResource Line}" BorderThickness="1" Height="32" Padding="11,0" Width="68" Margin="0,0,6,8"><TextBox Tag="amount" Text="{Binding Amount, UpdateSourceTrigger=PropertyChanged}" MaxLength="9" Padding="0" VerticalAlignment="Center" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Text1}" CaretBrush="{StaticResource Accent}" FontSize="12" AutomationProperties.Name="{v:T 'At most'}"/></Border>
+                                        <Border Background="{StaticResource Inset}" CornerRadius="8" BorderThickness="1" Height="32" Padding="11,0" Width="68" Margin="0,0,6,8">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+                                                    <Style.Triggers>
+                                                        <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="#4B3D80"/></Trigger>
+                                                        <DataTrigger Binding="{Binding IsAmountWrong}" Value="True"><Setter Property="BorderBrush" Value="#EB6263"/></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <local:NumberBox Hint="20" Tag="amount" Text="{Binding Amount, UpdateSourceTrigger=PropertyChanged}" Padding="0" VerticalAlignment="Center" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Text1}" CaretBrush="{StaticResource Accent}" FontSize="12" AutomationProperties.Name="{v:T 'At most'}"/>
+                                        </Border>
                                         <Border Style="{StaticResource SegmentBox}" Margin="0,0,6,8">
                                             <StackPanel Orientation="Horizontal">
                                                 <Button Style="{StaticResource PeriodBtn}" Tag="{Binding InMb}" CommandParameter="MB" Click="LimitUnit_Click" Content="MB"/>
@@ -662,18 +673,41 @@
                                             </StackPanel>
                                         </Border>
                                     </WrapPanel>
-                                    <TextBlock Text="{Binding Problem}" FontSize="11.5" Foreground="#EB6263" Margin="0,0,0,6" TextWrapping="Wrap" Visibility="{Binding HasProblem, Converter={StaticResource BoolToVis}}"/>
+                                    <TextBlock Text="{Binding Problem}" FontSize="11.5" Foreground="#EB6263" Margin="0,0,0,6" TextWrapping="Wrap" Visibility="{Binding IsAmountWrong, Converter={StaticResource BoolToVis}}"/>
 
                                     <WrapPanel Margin="0,4,0,0">
                                         <StackPanel Visibility="{Binding IsMonth, Converter={StaticResource BoolToVis}}" Margin="0,0,24,10">
                                             <TextBlock Text="{v:T 'Starts again on day'}" FontSize="11" Foreground="{StaticResource Text2}" Margin="0,0,0,6"/>
-                                            <Border Background="{StaticResource Inset}" CornerRadius="8" BorderBrush="{StaticResource Line}" BorderThickness="1" Height="32" Padding="11,0" Width="60" HorizontalAlignment="Left"><TextBox Text="{Binding StartDay, UpdateSourceTrigger=PropertyChanged}" MaxLength="2" Padding="0" VerticalAlignment="Center" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Text1}" CaretBrush="{StaticResource Accent}" FontSize="12" AutomationProperties.Name="{v:T 'Starts again on day'}"/></Border>
+                                            <Border Background="{StaticResource Inset}" CornerRadius="8" BorderThickness="1" Height="32" Padding="11,0" Width="60" HorizontalAlignment="Left">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+                                                        <Style.Triggers>
+                                                            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="#4B3D80"/></Trigger>
+                                                            <DataTrigger Binding="{Binding IsDayWrong}" Value="True"><Setter Property="BorderBrush" Value="#EB6263"/></DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <local:NumberBox Whole="True" Most="31" Hint="1" Text="{Binding StartDay, UpdateSourceTrigger=PropertyChanged}" Padding="0" VerticalAlignment="Center" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Text1}" CaretBrush="{StaticResource Accent}" FontSize="12" AutomationProperties.Name="{v:T 'Starts again on day'}"/>
+                                            </Border>
                                         </StackPanel>
                                         <StackPanel Visibility="{Binding ForEverything, Converter={StaticResource BoolToVis}}" Margin="0,0,0,10">
                                             <TextBlock Text="{v:T 'Already used before Pulse counted, in GB'}" FontSize="11" Foreground="{StaticResource Text2}" Margin="0,0,0,6"/>
-                                            <Border Background="{StaticResource Inset}" CornerRadius="8" BorderBrush="{StaticResource Line}" BorderThickness="1" Height="32" Padding="11,0" Width="78" HorizontalAlignment="Left"><TextBox Text="{Binding Already, UpdateSourceTrigger=PropertyChanged}" MaxLength="9" Padding="0" VerticalAlignment="Center" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Text1}" CaretBrush="{StaticResource Accent}" FontSize="12" AutomationProperties.Name="{v:T 'Already used before Pulse counted, in GB'}"/></Border>
+                                            <Border Background="{StaticResource Inset}" CornerRadius="8" BorderThickness="1" Height="32" Padding="11,0" Width="78" HorizontalAlignment="Left">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+                                                        <Style.Triggers>
+                                                            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="#4B3D80"/></Trigger>
+                                                            <DataTrigger Binding="{Binding IsAlreadyWrong}" Value="True"><Setter Property="BorderBrush" Value="#EB6263"/></DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <local:NumberBox Hint="0" Text="{Binding Already, UpdateSourceTrigger=PropertyChanged}" Padding="0" VerticalAlignment="Center" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Text1}" CaretBrush="{StaticResource Accent}" FontSize="12" AutomationProperties.Name="{v:T 'Already used before Pulse counted, in GB'}"/>
+                                            </Border>
                                         </StackPanel>
                                     </WrapPanel>
+                                    <TextBlock Text="{Binding Problem}" FontSize="11.5" Foreground="#EB6263" Margin="0,-2,0,8" TextWrapping="Wrap" Visibility="{Binding IsLowerWrong, Converter={StaticResource BoolToVis}}"/>
 
                                     <DockPanel Margin="0,6,0,0">
                                         <CheckBox Style="{StaticResource MiniToggle}" IsChecked="{Binding Tell, Mode=TwoWay}" VerticalAlignment="Top" Margin="0,1,10,0" AutomationProperties.Name="{v:T 'Tell me at 80 % and when it is reached'}"/>
@@ -943,7 +977,11 @@
                                                Visibility="{Binding ShowsCountries, Converter={StaticResource BoolToVis}}"/>
                                 </StackPanel>
                             </local:SideBySide>
-                            <local:SideBySide Margin="0,16,0,-4" RowGap="6">
+                            <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                                <CheckBox Style="{StaticResource MiniToggle}" IsChecked="{Binding TellNewApps, Mode=TwoWay}" AutomationProperties.Name="{v:T 'Tell me when an app uses the internet for the first time'}"/>
+                                <TextBlock FontSize="11" VerticalAlignment="Center" Margin="9,0,0,0"><Run Text="{v:T 'Tell me when an app uses the internet for the first time'}" Foreground="{StaticResource Text2}"/><Run Text="  "/><Run Text="{Binding NewAppsNote, Mode=OneWay}" Foreground="{StaticResource Text3}" FontSize="10.5"/></TextBlock>
+                            </StackPanel>
+                            <local:SideBySide Margin="0,10,0,-4" RowGap="6">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="{v:T 'Keep for'}" FontSize="11" Foreground="{StaticResource Text3}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                     <Border CornerRadius="8" Background="{StaticResource Inset}" Padding="2">

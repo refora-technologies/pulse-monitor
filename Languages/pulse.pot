@@ -429,47 +429,66 @@ msgstr ""
 msgid "{0}, which started after Pulse's overlay went in"
 msgstr ""
 
-#: Services/LimitNotices.cs
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/NetworkNotices.cs
+msgid "New on the internet: {0}"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/NetworkNotices.cs
+msgid "It hasn't used the internet in the last {0} days. Click to see where it connects."
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/NetworkNotices.cs
+msgid "New on the internet: {0} apps"
+msgstr ""
+
+#: Services/NetworkNotices.cs
+msgid "Click to see what is using your connection."
+msgstr ""
+
+#: Services/NetworkNotices.cs
 msgid "It starts again at midnight."
 msgstr ""
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
-#: Services/LimitNotices.cs
+#: Services/NetworkNotices.cs
 msgid "It starts again on {0}."
 msgstr ""
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
-#: Services/LimitNotices.cs
+#: Services/NetworkNotices.cs
 msgid "{0} of your {1} used"
 msgstr ""
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
-#: Services/LimitNotices.cs
+#: Services/NetworkNotices.cs
 msgid "{0} has used {1} of its {2}"
 msgstr ""
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
-#: Services/LimitNotices.cs
+#: Services/NetworkNotices.cs
 msgid "{0} is off the internet until midnight"
 msgstr ""
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
-#: Services/LimitNotices.cs
+#: Services/NetworkNotices.cs
 msgid "{0} is off the internet until {1}"
 msgstr ""
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
-#: Services/LimitNotices.cs
+#: Services/NetworkNotices.cs
 msgid "It reached the {0} you set. Click to open Pulse, where you can let it continue."
 msgstr ""
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
-#: Services/LimitNotices.cs
+#: Services/NetworkNotices.cs
 msgid "Your data limit of {0} is reached"
 msgstr ""
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
-#: Services/LimitNotices.cs
+#: Services/NetworkNotices.cs
 msgid "{0} has reached its limit of {1}"
 msgstr ""
 
@@ -547,11 +566,19 @@ msgid "Save"
 msgstr ""
 
 #: ViewModels/NetworkLimitsViewModel.cs
-msgid "Choose an app first."
+msgid "Type how much, such as 20."
 msgstr ""
 
 #: ViewModels/NetworkLimitsViewModel.cs
-msgid "How much? A number such as 20."
+msgid "This has to be a number, such as 20 or 1.5."
+msgstr ""
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "At least 1 MB."
+msgstr ""
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "That is more than Pulse can count to."
 msgstr ""
 
 #: ViewModels/NetworkLimitsViewModel.cs
@@ -729,6 +756,11 @@ msgstr ""
 
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Press again to delete what is older"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Starts once {0} days are recorded, so your usual apps are known."
 msgstr ""
 
 #: ViewModels/NetworkUseViewModel.cs
@@ -2206,6 +2238,10 @@ msgstr ""
 
 #: Views/SensorsWindow.xaml
 msgid "Country data by DB-IP.com. Looked up on this PC."
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Tell me when an app uses the internet for the first time"
 msgstr ""
 
 #: Views/SensorsWindow.xaml

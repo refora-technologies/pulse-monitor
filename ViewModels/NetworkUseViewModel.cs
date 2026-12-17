@@ -226,6 +226,14 @@ public sealed class NetworkUseViewModel : BaseViewModel
         Refresh();
     }
 
+    /// Only this app, whatever was chosen before: for a notice about it.
+    public void ShowApp(string key)
+    {
+        (_app, _place, _country, _search) = (key, null, null, "");
+        OnPropertyChanged(nameof(Search)); OnPropertyChanged(nameof(IsSearching));
+        if (Period == NetworkPeriod.Now) Period = NetworkPeriod.Today; else Refresh();
+    }
+
     public void ChooseAll() { _app = _place = _country = null; Refresh(); }
 
     /// Beside the apps stand the places, or the countries they are in.
@@ -257,6 +265,23 @@ public sealed class NetworkUseViewModel : BaseViewModel
             Refresh();
         }
     }
+
+    /// Told when an app uses the internet for the first time.
+    public bool TellNewApps
+    {
+        get => SettingsService.Instance.Settings.TellNewApps;
+        set
+        {
+            if (TellNewApps == value) return;
+            SettingsService.Instance.Settings.TellNewApps = value;
+            SettingsService.Instance.Save();
+            OnPropertyChanged(); OnPropertyChanged(nameof(NewAppsNote));
+        }
+    }
+
+    /// Why there may be nothing told yet: with no record, every app would be new.
+    public string NewAppsNote => TellNewApps && NewAppService.Instance.IsLearning
+        ? Lang.T("Starts once {0} days are recorded, so your usual apps are known.", NewAppService.DaysToLearn) : "";
 
     // ── What is shown ──────────────────────────────────────────────────────
 
@@ -598,6 +623,7 @@ public sealed class NetworkUseViewModel : BaseViewModel
         Apps = found.Apps.Take(_allApps ? Long : Short).Select(a => IsByApp ? a with { Colour = Colour(a.Key) } : a).ToList();
         Places = found.Places.Take(_allPlaces ? Long : Short).ToList();
         MoreApps = More(found.Apps.Count, _allApps);
+        OnPropertyChanged(nameof(NewAppsNote));
         MorePlaces = More(found.Places.Count, _allPlaces);
         NoApps = IsSearching && found.Apps.Count == 0;
         NoPlaces = IsSearching && found.Places.Count == 0;

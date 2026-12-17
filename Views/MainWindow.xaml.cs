@@ -1027,10 +1027,11 @@ public partial class MainWindow : Window
         if (_vm != null) SensorsWindow.ShowFor(_vm.Sensors);
     }
 
-    /// The Sensors window at its Network page, for a notice about a data limit.
-    public void ShowNetworkPage()
+    /// The Sensors window at its Network page, narrowed to this app if there is one, for a notice.
+    public void ShowNetworkPage(string? app)
     {
         if (_vm == null) return;
+        if (app != null) _vm.Sensors.NetworkUse.ShowApp(app);
         _vm.Sensors.OpenAt(PartKind.Network);
         SensorsWindow.ShowFor(_vm.Sensors);
     }
