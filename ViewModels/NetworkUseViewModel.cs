@@ -47,6 +47,32 @@ public sealed class NetworkUseViewModel : BaseViewModel
     {
         _again = new DispatcherTimer(DispatcherPriority.Background, _dispatcher) { Interval = TimeSpan.FromSeconds(15) };
         _again.Tick += (_, _) => { if (Period != NetworkPeriod.Now) Refresh(); };
+        _slow = new DispatcherTimer(DispatcherPriority.Normal, _dispatcher) { Interval = TimeSpan.FromMilliseconds(150) };
+        _slow.Tick += (_, _) => { _slow.Stop(); IsLoading = true; };
+    }
+
+    // ── While it is read ───────────────────────────────────────────────────
+
+    private readonly DispatcherTimer _slow;
+    private bool _isLoading, _isNaming, _hasShown;
+
+    /// What was asked for is still being read. Only said when it takes long enough to notice: a
+    /// flash of it would look like a fault.
+    public bool IsLoading { get => _isLoading; private set { if (Set(ref _isLoading, value)) { OnPropertyChanged(nameof(IsListLoading)); OnPropertyChanged(nameof(ShowsGraph)); OnPropertyChanged(nameof(ShowsHours)); } } }
+
+    /// The graph is there, the names and icons of its apps not yet.
+    public bool IsListLoading => _isNaming || IsLoading;
+    public bool ShowsGraph => IsBars && !IsLoading;
+    public bool ShowsHours => IsHours && !IsLoading;
+
+    /// Asked for something else than what is on show, so what is on show is not it.
+    private void Asking() { _slow.Stop(); _slow.Start(); }
+
+    private void Arrived(bool named)
+    {
+        _slow.Stop(); _hasShown = true;
+        if (_isNaming == named) { _isNaming = !named; OnPropertyChanged(nameof(IsListLoading)); }
+        IsLoading = false;
     }
 
     /// The data limits card, over what used the connection.
@@ -65,13 +91,14 @@ public sealed class NetworkUseViewModel : BaseViewModel
                 NetworkUseService.Instance.Updated += OnUpdated;
                 Limits.Watching = true;
                 _again.Start();
+                if (!_hasShown) Asking();
                 Refresh();
             }
             else
             {
                 NetworkUseService.Instance.Updated -= OnUpdated;
                 Limits.Watching = false;
-                _again.Stop();
+                _again.Stop(); _slow.Stop();
                 _days = new();
                 _slots.Clear();
             }
@@ -206,7 +233,8 @@ public sealed class NetworkUseViewModel : BaseViewModel
     private void Looked()
     {
         Tip = null;
-        foreach (var name in new[] { nameof(HasHours), nameof(IsTotal), nameof(IsByApp), nameof(IsHours), nameof(IsBars), nameof(IsZoomed), nameof(CanZoom), nameof(ShowZoomHint) }) OnPropertyChanged(name);
+        if (_watching) Asking();
+        foreach (var name in new[] { nameof(HasHours), nameof(IsTotal), nameof(IsByApp), nameof(IsHours), nameof(IsBars), nameof(ShowsGraph), nameof(ShowsHours), nameof(IsZoomed), nameof(CanZoom), nameof(ShowZoomHint) }) OnPropertyChanged(name);
     }
 
     private string? _app, _place, _country, _appFile;
@@ -462,11 +490,17 @@ public sealed class NetworkUseViewModel : BaseViewModel
         int asked = ++_asked;
         var period = Period; var app = _app; var place = _place; var country = _country; bool countries = _countries;
         var known = _days; var zoom = _zoom; var view = View; var typed = _search;
+        bool waitedFor = _slow.IsEnabled || IsLoading;
 
         Task.Run(() =>
         {
             var found = period == NetworkPeriod.Now ? Now(app, place, country) : Past(period, zoom, view, app, place, country, known);
             var s = found.Summary;
+
+            // The names and icons are read from the programs themselves, and an antivirus may hold
+            // up the first look into each. The graph does not wait for them.
+            if (waitedFor && s.Apps.Take(Long).Any(a => !NetworkNames.IsKnown(a.File)))
+                _dispatcher.BeginInvoke(() => { if (asked == _asked && _watching) Show(found, period, named: false); });
             return found with
             {
                 Apps = Rows(s.Apps, NetworkList.Apps, app, period, typed),
@@ -481,9 +515,10 @@ public sealed class NetworkUseViewModel : BaseViewModel
             if (task.IsFaulted)
             {
                 LogService.Warn(nameof(NetworkUseViewModel), $"Network use could not be shown: {task.Exception!.InnerException?.GetType().Name}");
+                Arrived(named: true);
                 return;
             }
-            Show(task.Result, period);
+            Show(task.Result, period, named: true);
         }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.FromCurrentSynchronizationContext());
     }
 
@@ -567,8 +602,9 @@ public sealed class NetworkUseViewModel : BaseViewModel
         return new Found(all.AsSpeeds(ms, line, LiveSeconds), default, default, recent.Count > 0, new(), new(), new());
     }
 
-    private void Show(Found found, NetworkPeriod period)
+    private void Show(Found found, NetworkPeriod period, bool named)
     {
+        Arrived(named);
         var s = found.Summary;
         _from = found.From; _step = found.Step; _count = s.Bars.Count; _shown = s;
 
@@ -590,7 +626,7 @@ public sealed class NetworkUseViewModel : BaseViewModel
             var rest = new long[s.Bars.Count];
             for (int i = 0; i < rest.Length; i++) rest[i] = s.Bars[i].Down + s.Bars[i].Up - drawn.Sum(a => s.AppBars[a][i]);
             Series = drawn.Select(a => new GraphSeries(Colour(a), s.AppBars[a])).Append(new GraphSeries(OtherBrush, rest)).ToList();
-            Keys = drawn.Select(a => new GraphKey(Colour(a), NetworkNames.App(s.Apps.First(x => x.Name == a).File).Name, ""))
+            Keys = drawn.Select(a => new GraphKey(Colour(a), NetworkNames.Quick(s.Apps.First(x => x.Name == a).File), ""))
                 .Concat(rest.Any(v => v > 0) ? new[] { new GraphKey(OtherBrush, Lang.T("Everything else"), "") } : Array.Empty<GraphKey>()).ToList();
         }
         else Series = new[] { new GraphSeries(ReceivedBrush, s.Bars.Select(b => b.Down).ToList()), new GraphSeries(SentBrush, s.Bars.Select(b => b.Up).ToList()) };
@@ -625,9 +661,9 @@ public sealed class NetworkUseViewModel : BaseViewModel
         MoreApps = More(found.Apps.Count, _allApps);
         OnPropertyChanged(nameof(NewAppsNote));
         MorePlaces = More(found.Places.Count, _allPlaces);
-        NoApps = IsSearching && found.Apps.Count == 0;
-        NoPlaces = IsSearching && found.Places.Count == 0;
-        Choice = string.Join(" · ", found.Choice);
+        NoApps = named && IsSearching && found.Apps.Count == 0;
+        NoPlaces = named && IsSearching && found.Places.Count == 0;
+        if (named) Choice = string.Join(" · ", found.Choice);
         _appFile = _app is null ? null : s.Apps.FirstOrDefault(a => a.Name == _app).File;
         OnPropertyChanged(nameof(CanLimitApp));
 
@@ -824,6 +860,12 @@ internal static class NetworkNames
         if (bar > 0) return (Known.GetOrAdd(file, f => (ServiceName(f[(bar + 1)..]), "", null)).Name, Lang.T("Windows service"), null);
         return Known.GetOrAdd(file, Read);
     }
+
+    /// Whether an app can be named without opening its program.
+    public static bool IsKnown(string file) => file == ProcessNames.Unknown || file == ProcessNames.Windows || Known.ContainsKey(file);
+
+    /// Its name if that is known, and the file's until it is.
+    public static string Quick(string file) => IsKnown(file) ? App(file).Name : file.Contains('|') ? file[(file.IndexOf('|') + 1)..] : Path.GetFileNameWithoutExtension(file);
 
     /// An app's name, and the file it is without its folder.
     public static (string Name, string File) File(string file)

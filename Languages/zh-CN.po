@@ -2223,7 +2223,11 @@ msgid "Remove this limit"
 msgstr ""
 
 #: Views/SensorsWindow.xaml
-msgid "Counted and kept on this PC only"
+msgid "Counts how much each app uses and where it goes. It all stays on this PC. Switched off, nothing is counted, your data limits stop, and apps they paused go online again. What was recorded stays until you clear it."
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Count network use"
 msgstr ""
 
 #: Views/SensorsWindow.xaml
@@ -2276,6 +2280,10 @@ msgstr ""
 
 #: Views/SensorsWindow.xaml
 msgid "More"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Getting your data…"
 msgstr ""
 
 #: Views/SensorsWindow.xaml

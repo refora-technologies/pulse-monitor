@@ -780,8 +780,9 @@
             <StackPanel Margin="0,0,8,24">
                 <ContentControl Content="{Binding Limits}" ContentTemplate="{StaticResource LimitsPanel}" Focusable="False" Visibility="{Binding IsOn, Converter={StaticResource BoolToVis}}"/>
                 <DockPanel Margin="0,0,0,10">
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                        <TextBlock Text="{v:T 'Counted and kept on this PC only'}" FontSize="10.5" Foreground="{StaticResource Text3}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Background="Transparent"
+                                ToolTip="{v:T 'Counts how much each app uses and where it goes. It all stays on this PC. Switched off, nothing is counted, your data limits stop, and apps they paused go online again. What was recorded stays until you clear it.'}">
+                        <TextBlock Text="{v:T 'Count network use'}" FontSize="10.5" Foreground="{StaticResource Text3}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                         <CheckBox Style="{StaticResource MiniToggle}" IsChecked="{Binding IsOn, Mode=TwoWay}"
                                   AutomationProperties.Name="{v:T 'Count network use by app'}"/>
                     </StackPanel>
@@ -890,10 +891,17 @@
                                 </ItemsControl>
 
                                 <Grid Grid.Column="1">
+                                    <!-- While the record is read: the shape of a graph, and what is going on. -->
+                                    <Grid Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}">
+                                        <local:Placeholder/>
+                                        <Border Background="{StaticResource Raised}" CornerRadius="8" Padding="14,8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <TextBlock Text="{v:T 'Getting your data…'}" FontSize="12" FontWeight="Medium" Foreground="{StaticResource Text1}" AutomationProperties.LiveSetting="Polite"/>
+                                        </Border>
+                                    </Grid>
                                     <local:NetworkGraph Series="{Binding Series}" Top="{Binding TopAmount}" CanZoom="{Binding CanZoom}" Loaded="NetworkGraph_Loaded"
-                                                        AutomationProperties.Name="{v:T 'Network use over time'}" Visibility="{Binding IsBars, Converter={StaticResource BoolToVis}}"/>
+                                                        AutomationProperties.Name="{v:T 'Network use over time'}" Visibility="{Binding ShowsGraph, Converter={StaticResource BoolToVis}}"/>
                                     <local:HourMap Rows="{Binding Hours}" Loaded="HourMap_Loaded" AutomationProperties.Name="{v:T 'Network use by hour of the day'}"
-                                                   Visibility="{Binding IsHours, Converter={StaticResource BoolToVis}}"/>
+                                                   Visibility="{Binding ShowsHours, Converter={StaticResource BoolToVis}}"/>
                                     <!-- The figures of what the mouse is on. -->
                                     <Border Tag="tip" Background="{StaticResource Raised2}" BorderBrush="#2E2E3A" BorderThickness="1" CornerRadius="8" Padding="12,9,12,10"
                                             HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False" DataContext="{Binding Tip}"
@@ -967,7 +975,10 @@
                                         <TextBlock Text="{v:T 'RECEIVED'}" Style="{StaticResource ColumnHead}" Margin="0,0,72,0"/>
                                         <TextBlock Text="{v:T 'SENT'}" Style="{StaticResource ColumnHead}"/>
                                     </Grid>
-                                    <ItemsControl ItemsSource="{Binding Apps}" ItemTemplate="{StaticResource NetworkRowTemplate}"/>
+                                    <Grid>
+                                        <ItemsControl ItemsSource="{Binding Apps}" ItemTemplate="{StaticResource NetworkRowTemplate}" Visibility="{Binding IsListLoading, Converter={StaticResource InverseBoolToVis}}"/>
+                                        <local:Placeholder Rows="True" Margin="8,0" Visibility="{Binding IsListLoading, Converter={StaticResource BoolToVis}}"/>
+                                    </Grid>
                                     <TextBlock Text="{v:T 'Nothing found'}" FontSize="12" Foreground="{StaticResource Text3}" Margin="8,6,8,10"
                                                Visibility="{Binding NoApps, Converter={StaticResource BoolToVis}}"/>
                                     <Button Style="{StaticResource QuietBtn}" Content="{Binding MoreApps}" CommandParameter="Apps" Click="NetworkMore_Click" Padding="8,0" HorizontalAlignment="Left"
@@ -982,7 +993,10 @@
                                         <TextBlock Text="{v:T 'RECEIVED'}" Style="{StaticResource ColumnHead}" Margin="0,0,72,0"/>
                                         <TextBlock Text="{v:T 'SENT'}" Style="{StaticResource ColumnHead}"/>
                                     </Grid>
-                                    <ItemsControl ItemsSource="{Binding Places}" ItemTemplate="{StaticResource NetworkRowTemplate}"/>
+                                    <Grid>
+                                        <ItemsControl ItemsSource="{Binding Places}" ItemTemplate="{StaticResource NetworkRowTemplate}" Visibility="{Binding IsListLoading, Converter={StaticResource InverseBoolToVis}}"/>
+                                        <local:Placeholder Rows="True" Margin="8,0" Visibility="{Binding IsListLoading, Converter={StaticResource BoolToVis}}"/>
+                                    </Grid>
                                     <TextBlock Text="{v:T 'Nothing found'}" FontSize="12" Foreground="{StaticResource Text3}" Margin="8,6,8,10"
                                                Visibility="{Binding NoPlaces, Converter={StaticResource BoolToVis}}"/>
                                     <Button Style="{StaticResource QuietBtn}" Content="{Binding MorePlaces}" CommandParameter="Places" Click="NetworkMore_Click" Padding="8,0" HorizontalAlignment="Left"
