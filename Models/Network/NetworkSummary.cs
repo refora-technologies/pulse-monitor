@@ -27,6 +27,9 @@ public sealed class NetworkSummary
     /// Amounts per step of time, oldest first.
     public IReadOnlyList<(long Down, long Up)> Bars { get; private init; } = Array.Empty<(long, long)>();
 
+    /// Each app's share of every bar, both ways together, by the same keys as <see cref="Apps"/>.
+    public IReadOnlyDictionary<string, long[]> AppBars { get; private init; } = new Dictionary<string, long[]>();
+
     public IReadOnlyList<NetworkRank> Apps { get; private init; } = Array.Empty<NetworkRank>();
     public IReadOnlyList<NetworkRank> Places { get; private init; } = Array.Empty<NetworkRank>();
 
@@ -47,6 +50,7 @@ public sealed class NetworkSummary
         var most = new Dictionary<string, (long Down, long Up)>(StringComparer.Ordinal);           // place as kept, to its amount
         var files = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);   // key to the last file
         var keys = new Dictionary<string, string>(StringComparer.Ordinal);               // file to key
+        var appBars = new Dictionary<string, long[]>(StringComparer.OrdinalIgnoreCase);
         long down = 0, up = 0;
 
         foreach (var (day, uses) in days)
@@ -73,7 +77,10 @@ public sealed class NetworkSummary
                 if (appFits && placeFits) Add(countries, part.Country, use);
                 if (!appFits || !placeFits || !countryFits) continue;
 
-                ref var bar = ref line[(int)(at.Ticks / step.Ticks)];
+                int index = (int)(at.Ticks / step.Ticks);
+                if (!appBars.TryGetValue(key, out var own)) appBars[key] = own = new long[bars];
+                own[index] += use.Down + use.Up;
+                ref var bar = ref line[index];
                 bar.Down += use.Down; bar.Up += use.Up;
                 down += use.Down;     up += use.Up;
             }
@@ -82,17 +89,19 @@ public sealed class NetworkSummary
             .ToDictionary(g => g.Key, g => PlaceKey.Country(g.MaxBy(m => m.Value.Down + m.Value.Up).Key), StringComparer.Ordinal);
         return new NetworkSummary
         {
-            Down = down, Up = up, Bars = line,
+            Down = down, Up = up, Bars = line, AppBars = appBars,
             Apps = Rank(apps, files), Places = Rank(places, null).Select(p => p with { Country = home[p.Name] }).ToList(), Countries = Rank(countries, null),
         };
     }
 
-    /// The same amounts per second over this long, with bars that are speeds already.
-    public NetworkSummary AsSpeeds(long milliseconds, IReadOnlyList<(long Down, long Up)> bars)
+    /// The same amounts per second over this long, with the bars of another summary, each of which
+    /// covers this many seconds.
+    public NetworkSummary AsSpeeds(long milliseconds, NetworkSummary line, int barSeconds)
     {
         long Rate(long bytes) => bytes * 1000 / Math.Max(1, milliseconds);
         List<NetworkRank> Rates(IReadOnlyList<NetworkRank> of) => of.Select(r => r with { Down = Rate(r.Down), Up = Rate(r.Up) }).ToList();
-        return new NetworkSummary { Down = Rate(Down), Up = Rate(Up), Bars = bars, Apps = Rates(Apps), Places = Rates(Places), Countries = Rates(Countries) };
+        return new NetworkSummary { Down = Rate(Down), Up = Rate(Up), Bars = line.Bars.Select(b => (b.Down / barSeconds, b.Up / barSeconds)).ToList(),
+            AppBars = line.AppBars.ToDictionary(a => a.Key, a => a.Value.Select(v => v / barSeconds).ToArray(), StringComparer.OrdinalIgnoreCase), Apps = Rates(Apps), Places = Rates(Places), Countries = Rates(Countries) };
     }
 
     private static void Add(Dictionary<string, (long Down, long Up)> to, string name, in MinuteUse use)
@@ -116,6 +125,81 @@ public sealed class NetworkSummary
     private static List<NetworkRank> Rank(Dictionary<string, (long Down, long Up)> of, Dictionary<string, string>? files) =>
         of.Select(x => new NetworkRank(x.Key, x.Value.Down, x.Value.Up, files?.GetValueOrDefault(x.Key) ?? ""))
           .OrderBy(x => x.Name.Length == 0).ThenByDescending(x => x.Total).ThenBy(x => x.Name, StringComparer.Ordinal).ToList();
+}
+
+/// <summary>
+/// How a stretch of time is cut into bars, and how high a graph reaches.
+/// </summary>
+public static class NetworkScale
+{
+    private static readonly int[] Minutes = { 1, 2, 5, 10, 15, 30, 60, 120, 180, 360, 720, 1440, 7 * 1440 };
+    public const int MostBars = 60;
+
+    /// <summary>
+    /// The finest bars that fit, each the same round length, filling the stretch exactly.
+    /// </summary>
+    /// <param name="byHour">Part of it is kept by the hour only, so nothing finer would be true.</param>
+    public static (TimeSpan Step, int Bars) Fit(TimeSpan length, bool byHour)
+    {
+        foreach (var minutes in Minutes)
+        {
+            var step = TimeSpan.FromMinutes(minutes);
+            if (byHour && minutes < 60 || length.Ticks % step.Ticks != 0 || length / step > MostBars) continue;
+            return (step, (int)(length / step));
+        }
+        return (length, 1);
+    }
+
+    /// <summary>
+    /// The round amount at the top of the scale, whose half is round too.
+    /// </summary>
+    /// <param name="unit">1024 for amounts; a rate in bits counts in thousands.</param>
+    public static double Top(double most, double unit)
+    {
+        double scale = 1;
+        while (most > scale * unit) scale *= unit;
+        foreach (var n in new[] { 1, 2, 3, 4, 6, 8, 10, 20, 30, 40, 60, 80, 100, 200, 300, 400, 600, 800 })
+            if (n < unit && n * scale >= most) return n * scale;
+        return unit * scale;
+    }
+
+    /// <summary>
+    /// How much is used in each hour of the day: a row for each day when there are few, and for
+    /// more, a row for each day of the week with what is usual on it.
+    /// </summary>
+    /// <returns>Rows of 24, with the date or (for a usual day) any date of that weekday.</returns>
+    public static List<(DateOnly Day, long[] Hours)> Hours(IReadOnlyList<(DateOnly Day, List<MinuteUse> Uses)> days, DateOnly from, DateOnly to, DayOfWeek first,
+        string? app = null, string? place = null, string? country = null)
+    {
+        var rows = new Dictionary<DateOnly, long[]>();
+        foreach (var (day, uses) in days)
+        {
+            if (day < from || day > to) continue;
+            var row = rows[day] = new long[24];
+            // The same choosing as the rest of the page, a day at a time.
+            var one = NetworkSummary.Of(new[] { (day, uses) }, day.ToDateTime(TimeOnly.MinValue), TimeSpan.FromHours(1), 24, app, place, country);
+            for (int h = 0; h < 24; h++) row[h] = one.Bars[h].Down + one.Bars[h].Up;
+        }
+
+        int count = to.DayNumber - from.DayNumber + 1;
+        if (count <= 7) return Enumerable.Range(0, count).Select(i => from.AddDays(i)).Select(d => (d, rows.GetValueOrDefault(d) ?? new long[24])).ToList();
+
+        // Days before the first one recorded are not days nothing was used on.
+        var since = rows.Count > 0 ? rows.Keys.Min() : to;
+        return Enumerable.Range(0, 7).Select(i => (DayOfWeek)(((int)first + i) % 7)).Select(weekday =>
+        {
+            var usual = new long[24]; int n = 0; var any = to;
+            for (var d = since; d <= to; d = d.AddDays(1))
+            {
+                if (d.DayOfWeek != weekday) continue;
+                n++; any = d;
+                if (rows.TryGetValue(d, out var row)) for (int h = 0; h < 24; h++) usual[h] += row[h];
+            }
+            if (n == 0) any = Enumerable.Range(0, 7).Select(b => to.AddDays(-b)).First(d => d.DayOfWeek == weekday);
+            else for (int h = 0; h < 24; h++) usual[h] /= n;
+            return (any, usual);
+        }).ToList();
+    }
 }
 
 /// <summary>
@@ -144,6 +228,14 @@ public static class NetworkText
         }
         n /= 1024;
         return n >= 999.5 ? Short(n / 1024) + " MB/s" : Short(n) + " KB/s";
+    }
+
+    /// A round amount on a scale, without the zeros that say nothing: "80 MB", "1.5 GB".
+    public static string Plain(string text)
+    {
+        int end = text.LastIndexOf(' '); var point = CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator;
+        return end > 0 && text.IndexOf(point, StringComparison.Ordinal) is > 0 and var at && at < end
+            ? text[..end].TrimEnd('0').TrimEnd(point.ToCharArray()) + text[end..] : text;
     }
 
     /// Three figures at most: 1.25, 12.5, 125.

@@ -492,6 +492,37 @@ msgid "Press again to delete what is older"
 msgstr ""
 
 #: ViewModels/NetworkUseViewModel.cs
+#: Views/SensorsWindow.xaml
+msgid "Received"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+#: Views/SensorsWindow.xaml
+msgid "Sent"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Everything else"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Nothing"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Usually"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Received and sent"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkUseViewModel.cs
+msgid "{0} seconds ago"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
 msgid "Right now"
 msgstr ""
 
@@ -517,8 +548,9 @@ msgstr ""
 msgid "Last 30 days"
 msgstr ""
 
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkUseViewModel.cs
-msgid "A minute ago"
+msgid "{0} minutes ago"
 msgstr ""
 
 #: ViewModels/NetworkUseViewModel.cs
@@ -1723,15 +1755,11 @@ msgid "WHAT USED YOUR CONNECTION"
 msgstr ""
 
 #: Views/SensorsWindow.xaml
+msgid "Show it all"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
 msgid "Show everything again"
-msgstr ""
-
-#: Views/SensorsWindow.xaml
-msgid "Received"
-msgstr ""
-
-#: Views/SensorsWindow.xaml
-msgid "Sent"
 msgstr ""
 
 #: Views/SensorsWindow.xaml
@@ -1740,6 +1768,38 @@ msgstr ""
 
 #: Views/SensorsWindow.xaml
 msgid "30 days"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Total"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "By app"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Hours of the day"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Drag across the graph to look closer"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Less"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "More"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Network use over time"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Network use by hour of the day"
 msgstr ""
 
 #: Views/SensorsWindow.xaml

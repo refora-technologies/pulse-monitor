@@ -401,6 +401,9 @@
                                 <Setter TargetName="Row" Property="Background" Value="{StaticResource Raised2}"/>
                                 <Setter TargetName="Share" Property="Background" Value="{StaticResource Accent}"/>
                             </DataTrigger>
+                            <DataTrigger Binding="{Binding HasColour}" Value="True">
+                                <Setter TargetName="Share" Property="Background" Value="{Binding Colour}"/>
+                            </DataTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Button.Template>
@@ -424,6 +427,8 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="{Binding When}" FontSize="12" FontWeight="Medium" Foreground="{StaticResource Text2}" VerticalAlignment="Center"/>
+                                    <Button Style="{StaticResource QuietBtn}" Click="NetworkZoomOut_Click" Margin="8,-6,0,-6" Padding="0" Foreground="{StaticResource Accent}" Content="{v:T 'Show it all'}"
+                                            Visibility="{Binding IsZoomed, Converter={StaticResource BoolToVis}}"/>
                                     <Button Style="{StaticResource QuietBtn}" Click="NetworkAll_Click" Margin="10,-6,0,-6" Padding="0" ToolTip="{v:T 'Show everything again'}"
                                             Visibility="{Binding HasChoice, Converter={StaticResource BoolToVis}}">
                                         <TextBlock><Run Text="{Binding Choice, Mode=OneWay}" Foreground="{StaticResource Accent}"/><Run Text="  ✕"/></TextBlock>
@@ -433,14 +438,14 @@
                                     <StackPanel MinWidth="130" Margin="0,0,24,0">
                                         <TextBlock Text="{Binding Down}" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Text1}"/>
                                         <StackPanel Orientation="Horizontal">
-                                            <Border Width="8" Height="8" CornerRadius="2" Background="{StaticResource Accent}" Margin="0,1,6,0"/>
+                                            <Border Width="8" Height="8" CornerRadius="2" Background="#8B6CF0" Margin="0,1,6,0"/>
                                             <TextBlock Text="{v:T 'Received'}" FontSize="11" Foreground="{StaticResource Text3}"/>
                                         </StackPanel>
                                     </StackPanel>
                                     <StackPanel>
                                         <TextBlock Text="{Binding Up}" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Text1}"/>
                                         <StackPanel Orientation="Horizontal">
-                                            <Border Width="8" Height="8" CornerRadius="2" Background="#22D3EE" Margin="0,1,6,0"/>
+                                            <Border Width="8" Height="8" CornerRadius="2" Background="#22A7C0" Margin="0,1,6,0"/>
                                             <TextBlock Text="{v:T 'Sent'}" FontSize="11" Foreground="{StaticResource Text3}"/>
                                         </StackPanel>
                                     </StackPanel>
@@ -462,15 +467,101 @@
                                    Visibility="{Binding HasMessage, Converter={StaticResource BoolToVis}}"/>
 
                         <StackPanel Visibility="{Binding HasMessage, Converter={StaticResource InverseBoolToVis}}">
-                            <Grid Margin="0,36,0,0">
-                                <local:NetworkBars Height="110" Bars="{Binding Bars}" Loaded="NetworkBars_Loaded"/>
-                                <TextBlock Text="{Binding Top}" FontSize="10" Foreground="{StaticResource Text3}" HorizontalAlignment="Left" VerticalAlignment="Top"
-                                           Margin="0,-15,0,0" IsHitTestVisible="False"/>
-                            </Grid>
-                            <Grid Margin="0,5,0,18">
-                                <TextBlock Text="{Binding Start}" FontSize="10" Foreground="{StaticResource Text3}"/>
-                                <TextBlock Text="{Binding Middle}" FontSize="10" Foreground="{StaticResource Text3}" HorizontalAlignment="Center"/>
-                                <TextBlock Text="{Binding End}" FontSize="10" Foreground="{StaticResource Text3}" HorizontalAlignment="Right"/>
+                            <!-- How it is drawn, and what the colours are. -->
+                            <local:SideBySide Margin="0,22,0,12" Gap="16" RowGap="8">
+                                <StackPanel Orientation="Horizontal" Margin="-1,0,0,0">
+                                    <Button Style="{StaticResource HeadBtn}" FontSize="11.5" Tag="{Binding IsTotal}" CommandParameter="Total" Click="NetworkView_Click" Content="{v:T 'Total'}" Margin="0,0,16,0"/>
+                                    <Button Style="{StaticResource HeadBtn}" FontSize="11.5" Tag="{Binding IsByApp}" CommandParameter="Apps" Click="NetworkView_Click" Content="{v:T 'By app'}" Margin="0,0,16,0"/>
+                                    <Button Style="{StaticResource HeadBtn}" FontSize="11.5" Tag="{Binding IsHours}" CommandParameter="Hours" Click="NetworkView_Click" Content="{v:T 'Hours of the day'}"
+                                            Visibility="{Binding HasHours, Converter={StaticResource BoolToVis}}"/>
+                                </StackPanel>
+                                <Grid MinHeight="28">
+                                    <TextBlock Text="{v:T 'Drag across the graph to look closer'}" FontSize="10.5" Foreground="{StaticResource Text3}" VerticalAlignment="Center"
+                                               Visibility="{Binding ShowZoomHint, Converter={StaticResource BoolToVis}}"/>
+                                    <ItemsControl ItemsSource="{Binding Keys}" VerticalAlignment="Center" Visibility="{Binding IsByApp, Converter={StaticResource BoolToVis}}">
+                                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" Margin="0,2,14,2">
+                                                    <Border Width="8" Height="8" CornerRadius="2" Background="{Binding Colour}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                    <TextBlock Text="{Binding Name}" FontSize="10.5" Foreground="{StaticResource Text2}" MaxWidth="150" TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Visibility="{Binding IsHours, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="{v:T 'Less'}" FontSize="10.5" Foreground="{StaticResource Text3}" Margin="0,0,6,0"/>
+                                        <ItemsControl ItemsSource="{x:Static local:HourMap.Shades}">
+                                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate><DataTemplate><Border Width="12" Height="10" CornerRadius="2" Background="{Binding}" Margin="0,0,2,0"/></DataTemplate></ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Text="{v:T 'More'}" FontSize="10.5" Foreground="{StaticResource Text3}" Margin="4,0,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+                            </local:SideBySide>
+
+                            <Grid Margin="0,0,0,18">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="56"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="168"/>
+                                    <RowDefinition Height="20"/>
+                                </Grid.RowDefinitions>
+
+                                <Grid Visibility="{Binding IsBars, Converter={StaticResource BoolToVis}}">
+                                    <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                    <TextBlock Text="{Binding Top}" FontSize="10" Foreground="{StaticResource Text3}" VerticalAlignment="Top" Margin="0,-6,0,0"/>
+                                    <TextBlock Grid.Row="1" Text="{Binding Half}" FontSize="10" Foreground="{StaticResource Text3}" VerticalAlignment="Top" Margin="0,-6,0,0"/>
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding HourNames}" Visibility="{Binding IsHours, Converter={StaticResource BoolToVis}}">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" FontSize="10" Foreground="{StaticResource Text3}" VerticalAlignment="Center"/></DataTemplate></ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Grid Grid.Column="1">
+                                    <local:NetworkGraph Series="{Binding Series}" Top="{Binding TopAmount}" CanZoom="{Binding CanZoom}" Loaded="NetworkGraph_Loaded"
+                                                        AutomationProperties.Name="{v:T 'Network use over time'}" Visibility="{Binding IsBars, Converter={StaticResource BoolToVis}}"/>
+                                    <local:HourMap Rows="{Binding Hours}" Loaded="HourMap_Loaded" AutomationProperties.Name="{v:T 'Network use by hour of the day'}"
+                                                   Visibility="{Binding IsHours, Converter={StaticResource BoolToVis}}"/>
+                                    <!-- The figures of what the mouse is on. -->
+                                    <Border Tag="tip" Background="{StaticResource Raised2}" BorderBrush="#2E2E3A" BorderThickness="1" CornerRadius="8" Padding="12,9,12,10"
+                                            HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False" DataContext="{Binding Tip}"
+                                            Visibility="{Binding DataContext.HasTip, RelativeSource={RelativeSource AncestorType=Grid}, Converter={StaticResource BoolToVis}}">
+                                        <StackPanel MinWidth="150">
+                                            <TextBlock Text="{Binding Title}" FontSize="11" Foreground="{StaticResource Text2}" Margin="0,0,0,4"/>
+                                            <ItemsControl ItemsSource="{Binding Rows}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <DockPanel Margin="0,3,0,0">
+                                                            <Border x:Name="Key" Width="3" Height="11" CornerRadius="1.5" Background="{Binding Colour}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Amount}" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Text1}" Margin="18,0,0,0"/>
+                                                            <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{StaticResource Text2}" MaxWidth="180" TextTrimming="CharacterEllipsis"/>
+                                                        </DockPanel>
+                                                        <DataTemplate.Triggers>
+                                                            <DataTrigger Binding="{Binding Colour}" Value="{x:Null}">
+                                                                <Setter TargetName="Key" Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </DataTemplate.Triggers>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                                <Grid Grid.Row="1" Grid.Column="1" Visibility="{Binding IsBars, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{Binding Start}" FontSize="10" Foreground="{StaticResource Text3}" VerticalAlignment="Bottom"/>
+                                    <TextBlock Text="{Binding Middle}" FontSize="10" Foreground="{StaticResource Text3}" HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
+                                    <TextBlock Text="{Binding End}" FontSize="10" Foreground="{StaticResource Text3}" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
+                                </Grid>
+                                <UniformGrid Grid.Row="1" Grid.Column="1" Rows="1" Visibility="{Binding IsHours, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="00" FontSize="10" Foreground="{StaticResource Text3}" VerticalAlignment="Bottom" Margin="2,0,0,0"/>
+                                    <TextBlock Text="06" FontSize="10" Foreground="{StaticResource Text3}" VerticalAlignment="Bottom" Margin="2,0,0,0"/>
+                                    <TextBlock Text="12" FontSize="10" Foreground="{StaticResource Text3}" VerticalAlignment="Bottom" Margin="2,0,0,0"/>
+                                    <TextBlock Text="18" FontSize="10" Foreground="{StaticResource Text3}" VerticalAlignment="Bottom" Margin="2,0,0,0"/>
+                                </UniformGrid>
                             </Grid>
 
                             <local:SideBySide Margin="-8,0,-8,0" Halves="300" RowGap="14">
@@ -544,7 +635,7 @@
                     <Border.Visibility>
                         <MultiBinding Converter="{StaticResource AllTrueToVis}">
                             <Binding Path="DataContext.ShowPart" RelativeSource="{RelativeSource AncestorType=Window}"/>
-                            <Binding Path="HasHero"/>
+                            <Binding Path="ShowsHero"/>
                         </MultiBinding>
                     </Border.Visibility>
                     <Grid>
@@ -571,20 +662,6 @@
                     </Grid>
                 </Border>
 
-                <!-- On the Network page, what the connection was used for. -->
-                <ContentControl Content="{Binding NetworkUse}" ContentTemplate="{StaticResource NetworkUsePanel}" Focusable="False">
-                    <ContentControl.Style>
-                        <Style TargetType="ContentControl">
-                            <Setter Property="Visibility" Value="{Binding DataContext.ShowPart, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding NetworkUse}" Value="{x:Null}">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </ContentControl.Style>
-                </ContentControl>
-
                 <!-- Pulse's readings for this part, each with its switches. -->
                 <StackPanel>
                     <StackPanel.Visibility>
@@ -605,6 +682,20 @@
                         </ItemsControl.ItemsPanel>
                     </ItemsControl>
                 </StackPanel>
+
+                <!-- On the Network page, what the connection was used for. -->
+                <ContentControl Content="{Binding NetworkUse}" ContentTemplate="{StaticResource NetworkUsePanel}" Focusable="False">
+                    <ContentControl.Style>
+                        <Style TargetType="ContentControl">
+                            <Setter Property="Visibility" Value="{Binding DataContext.ShowPart, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding NetworkUse}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ContentControl.Style>
+                </ContentControl>
 
                 <!-- A sleeping card is not read, so it can stay asleep. -->
                 <Border CornerRadius="10" Background="{StaticResource Raised}" Padding="18,14"

@@ -33,6 +33,15 @@ public sealed class NetworkUseService : IDisposable
     /// The last traffic received, and when. Null until the first, and again once turned off.
     public NetworkReading? Latest { get; private set; }
 
+    /// How far back the page's live view goes.
+    public static readonly TimeSpan LiveReach = TimeSpan.FromMinutes(5);
+
+    private readonly Queue<(DateTime At, NetworkReading Reading)> _recent = new();
+
+    /// The last few minutes' readings and when each arrived (UTC), oldest first, so the live view
+    /// has something to show the moment it is opened.
+    public List<(DateTime At, NetworkReading Reading)> Recent() { lock (_gate) return _recent.ToList(); }
+
     /// Received and sent since midnight, or null while it is not being counted.
     public long? TodayBytes { get { lock (_gate) return _on && Latest is not null ? _today : null; } }
 
@@ -65,7 +74,7 @@ public sealed class NetworkUseService : IDisposable
             if (History.KeepDays != settings.NetworkKeepDays) { History.KeepDays = settings.NetworkKeepDays; if (_started) TidyNow(); }
             if (_on == settings.CountNetworkUse) return;
             _on = settings.CountNetworkUse;
-            if (!_on) { History.Flush(); Latest = null; IsRefused = false; }
+            if (!_on) { History.Flush(); Latest = null; IsRefused = false; _recent.Clear(); }
         }
         HardwareService.Instance.CountNetwork(settings.CountNetworkUse);
     }
@@ -84,6 +93,9 @@ public sealed class NetworkUseService : IDisposable
             if (_day != today) { _day = today; _today = History.Read(today).Sum(u => u.Down + u.Up); }      // this reading included
             else _today += reading.Uses.Sum(u => u.Total);
             Latest = reading;
+            var utc = DateTime.UtcNow;
+            _recent.Enqueue((utc, reading));
+            while (_recent.Count > 0 && utc - _recent.Peek().At > LiveReach + TimeSpan.FromSeconds(30)) _recent.Dequeue();
         }
         Updated?.Invoke(reading);
     }
@@ -102,7 +114,7 @@ public sealed class NetworkUseService : IDisposable
     /// Deletes everything recorded.
     public void Clear()
     {
-        lock (_gate) { History.Clear(); _day = default; }
+        lock (_gate) { History.Clear(); _day = default; _recent.Clear(); }
     }
 
     /// Writes the last minute. Windows ending the session does not wait for an orderly close.

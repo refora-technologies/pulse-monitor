@@ -492,6 +492,37 @@ msgid "Press again to delete what is older"
 msgstr "Pulsa otra vez para borrar lo más antiguo"
 
 #: ViewModels/NetworkUseViewModel.cs
+#: Views/SensorsWindow.xaml
+msgid "Received"
+msgstr "Recibido"
+
+#: ViewModels/NetworkUseViewModel.cs
+#: Views/SensorsWindow.xaml
+msgid "Sent"
+msgstr "Enviado"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Everything else"
+msgstr "Todo lo demás"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Nothing"
+msgstr "Nada"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Usually"
+msgstr "Normalmente"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Received and sent"
+msgstr "Recibido y enviado"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/NetworkUseViewModel.cs
+msgid "{0} seconds ago"
+msgstr "Hace {0} segundos"
+
+#: ViewModels/NetworkUseViewModel.cs
 msgid "Right now"
 msgstr "Ahora mismo"
 
@@ -517,9 +548,10 @@ msgstr "Últimos {0} días"
 msgid "Last 30 days"
 msgstr "Últimos 30 días"
 
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkUseViewModel.cs
-msgid "A minute ago"
-msgstr "Hace un minuto"
+msgid "{0} minutes ago"
+msgstr "Hace {0} minutos"
 
 #: ViewModels/NetworkUseViewModel.cs
 #: Views/SensorsWindow.xaml
@@ -1723,16 +1755,12 @@ msgid "WHAT USED YOUR CONNECTION"
 msgstr "QUÉ USÓ TU CONEXIÓN"
 
 #: Views/SensorsWindow.xaml
+msgid "Show it all"
+msgstr "Ver todo"
+
+#: Views/SensorsWindow.xaml
 msgid "Show everything again"
 msgstr "Mostrar todo otra vez"
-
-#: Views/SensorsWindow.xaml
-msgid "Received"
-msgstr "Recibido"
-
-#: Views/SensorsWindow.xaml
-msgid "Sent"
-msgstr "Enviado"
 
 #: Views/SensorsWindow.xaml
 msgid "7 days"
@@ -1741,6 +1769,38 @@ msgstr "7 días"
 #: Views/SensorsWindow.xaml
 msgid "30 days"
 msgstr "30 días"
+
+#: Views/SensorsWindow.xaml
+msgid "Total"
+msgstr "Total"
+
+#: Views/SensorsWindow.xaml
+msgid "By app"
+msgstr "Por aplicación"
+
+#: Views/SensorsWindow.xaml
+msgid "Hours of the day"
+msgstr "Horas del día"
+
+#: Views/SensorsWindow.xaml
+msgid "Drag across the graph to look closer"
+msgstr "Arrastra sobre el gráfico para ver más de cerca"
+
+#: Views/SensorsWindow.xaml
+msgid "Less"
+msgstr "Menos"
+
+#: Views/SensorsWindow.xaml
+msgid "More"
+msgstr "Más"
+
+#: Views/SensorsWindow.xaml
+msgid "Network use over time"
+msgstr "Uso de la red en el tiempo"
+
+#: Views/SensorsWindow.xaml
+msgid "Network use by hour of the day"
+msgstr "Uso de la red por hora del día"
 
 #: Views/SensorsWindow.xaml
 msgid "APPS"

@@ -113,11 +113,39 @@ public partial class SensorsWindow : Window
         if (dialog.ShowDialog(this) == true) await _vm.NetworkUse.Save(dialog.FileName);
     }
 
-    private void NetworkBars_Loaded(object sender, RoutedEventArgs e)
+    private void NetworkView_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not NetworkBars bars) return;
-        bars.Pointed -= _vm.NetworkUse.PointAt;     // loaded again each time the page is shown
-        bars.Pointed += _vm.NetworkUse.PointAt;
+        if (sender is System.Windows.Controls.Button { CommandParameter: string view })
+            _vm.NetworkUse.Draw(Enum.Parse<NetworkView>(view));
+    }
+
+    private void NetworkZoomOut_Click(object sender, RoutedEventArgs e) => _vm.NetworkUse.ZoomOut();
+
+    private void NetworkGraph_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is not NetworkGraph { Tag: null } graph) return;
+        graph.Tag = "wired";        // loaded again each time the page is shown
+        graph.Pointed += (bar, x) => { _vm.NetworkUse.PointAt(bar); PlaceTip(graph, x); };
+        graph.Ranged += _vm.NetworkUse.Zoom;
+    }
+
+    private void HourMap_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is not HourMap { Tag: null } map) return;
+        map.Tag = "wired";
+        map.Pointed += (row, hour, at) => { _vm.NetworkUse.PointAtHour(row, hour); PlaceTip(map, at.X); };
+        map.Pressed += _vm.NetworkUse.ZoomHour;
+    }
+
+    /// Beside what the mouse is on, on the side with room, so it never covers it.
+    private static void PlaceTip(FrameworkElement graph, double x)
+    {
+        if (graph.Parent is not System.Windows.Controls.Panel area) return;
+        if (area.Children.OfType<FrameworkElement>().FirstOrDefault(c => Equals(c.Tag, "tip")) is not { } tip) return;
+        tip.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
+        double width = tip.DesiredSize.Width - tip.Margin.Left;
+        double left = x + 16 + width <= graph.ActualWidth ? x + 16 : Math.Max(0, x - 16 - width);
+        tip.Margin = new Thickness(left, 0, 0, 0);
     }
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)

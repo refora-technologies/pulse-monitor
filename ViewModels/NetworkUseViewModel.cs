@@ -13,10 +13,14 @@ using System.Windows.Threading;
 using Pulse.Models;
 using Pulse.Models.Network;
 using Pulse.Services;
+using Pulse.Views;
 
 namespace Pulse.ViewModels;
 
 public enum NetworkPeriod { Now, Today, Week, Month, All }
+
+/// What the graph shows: received and sent, each app's share, or which hours of the day.
+public enum NetworkView { Total, Apps, Hours }
 
 /// <summary>
 /// The Network page's own part: which apps used the connection, where the data went and how much,
@@ -33,7 +37,6 @@ public sealed class NetworkUseViewModel : BaseViewModel
 
     private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
     private readonly DispatcherTimer _again;
-    private readonly Queue<NetworkReading> _recent = new();
     private bool _watching;
     private int _asked;
 
@@ -64,8 +67,8 @@ public sealed class NetworkUseViewModel : BaseViewModel
             {
                 NetworkUseService.Instance.Updated -= OnUpdated;
                 _again.Stop();
-                _recent.Clear();
                 _days = new();
+                _slots.Clear();
             }
         }
     }
@@ -78,7 +81,10 @@ public sealed class NetworkUseViewModel : BaseViewModel
         get => _period;
         set
         {
-            if (!Set(ref _period, value)) return;
+            bool zoomed = _zoom is not null;
+            _zoom = null;
+            if (!Set(ref _period, value)) { if (zoomed) { Looked(); Refresh(); } return; }
+            Looked();
             foreach (var name in new[] { nameof(IsNow), nameof(IsToday), nameof(IsWeek), nameof(IsMonth), nameof(IsAll) }) OnPropertyChanged(name);
             Refresh();
         }
@@ -137,6 +143,51 @@ public sealed class NetworkUseViewModel : BaseViewModel
 
     private void Warned() { OnPropertyChanged(nameof(KeepWarning)); OnPropertyChanged(nameof(HasKeepWarning)); }
 
+    // ── How it is drawn ────────────────────────────────────────────────────
+
+    private NetworkView _view;
+    private (DateTime From, DateTime To)? _zoom;
+
+    /// Hours of the day need days to compare, so over less than that the totals are drawn instead.
+    private NetworkView View => _view == NetworkView.Hours && !HasHours ? NetworkView.Total : _view;
+    public bool HasHours => Period is NetworkPeriod.Week or NetworkPeriod.Month or NetworkPeriod.All && _zoom is null;
+    public bool IsTotal => View == NetworkView.Total;
+    public bool IsByApp => View == NetworkView.Apps;
+    public bool IsHours => View == NetworkView.Hours;
+    public bool IsBars => View != NetworkView.Hours;
+    public bool IsZoomed => _zoom is not null;
+    public bool CanZoom => Period != NetworkPeriod.Now;
+    public bool ShowZoomHint => IsTotal && CanZoom && !IsZoomed;
+
+    public void Draw(NetworkView view) { if (_view == view) return; _view = view; Looked(); Refresh(); }
+
+    /// Only the stretch from one bar to another, in finer bars where there are any.
+    public void Zoom(int first, int last)
+    {
+        if (!CanZoom || first < 0 || last < first || last >= _count) return;
+        var (from, to) = (_from + _step * first, _from + _step * (last + 1));
+        if (Fit(from, to) is { Bars: < 2 } || first == 0 && last == _count - 1) return;
+        _zoom = (from, to);
+        Looked(); Refresh();
+    }
+
+    /// One hour of one day, from the map of hours. A usual Monday is not a day to look at.
+    public void ZoomHour(int row, int hour)
+    {
+        if (Period != NetworkPeriod.Week || row < 0 || row >= _hourDays.Count) return;
+        var from = _hourDays[row].ToDateTime(new TimeOnly(hour, 0));
+        _zoom = (from, from.AddHours(1));
+        Looked(); Refresh();
+    }
+
+    public void ZoomOut() { _zoom = null; Looked(); Refresh(); }
+
+    private void Looked()
+    {
+        Tip = null;
+        foreach (var name in new[] { nameof(HasHours), nameof(IsTotal), nameof(IsByApp), nameof(IsHours), nameof(IsBars), nameof(IsZoomed), nameof(CanZoom), nameof(ShowZoomHint) }) OnPropertyChanged(name);
+    }
+
     private string? _app, _place, _country;
     private bool _allApps, _allPlaces, _countries;
 
@@ -177,25 +228,28 @@ public sealed class NetworkUseViewModel : BaseViewModel
             SettingsService.Instance.Settings.CountNetworkUse = value;
             SettingsService.Instance.Save();
             OnPropertyChanged();
-            _recent.Clear();
             Refresh();
         }
     }
 
     // ── What is shown ──────────────────────────────────────────────────────
 
-    private string _down = "", _up = "", _when = "", _message = "", _top = "", _start = "", _middle = "", _end = "", _choice = "";
+    private string _down = "", _up = "", _when = "", _message = "", _top = "", _half = "", _start = "", _middle = "", _end = "", _choice = "";
     public string Down { get => _down; private set => Set(ref _down, value); }
     public string Up { get => _up; private set => Set(ref _up, value); }
 
-    /// What the two amounts cover: the period, or the bar under the mouse.
+    /// What the two amounts cover.
     public string When { get => _when; private set => Set(ref _when, value); }
 
     /// Why there is nothing to show, or empty.
     public string Message { get => _message; private set { if (Set(ref _message, value)) OnPropertyChanged(nameof(HasMessage)); } }
     public bool HasMessage => Message.Length > 0;
 
+    /// The scale, written at the graph's upper edge and at half its height.
     public string Top { get => _top; private set => Set(ref _top, value); }
+    public string Half { get => _half; private set => Set(ref _half, value); }
+    private double _topAmount = 1;
+    public double TopAmount { get => _topAmount; private set => Set(ref _topAmount, value); }
     public string Start { get => _start; private set => Set(ref _start, value); }
     public string Middle { get => _middle; private set => Set(ref _middle, value); }
     public string End { get => _end; private set => Set(ref _end, value); }
@@ -204,8 +258,18 @@ public sealed class NetworkUseViewModel : BaseViewModel
     public string Choice { get => _choice; private set { if (Set(ref _choice, value)) OnPropertyChanged(nameof(HasChoice)); } }
     public bool HasChoice => Choice.Length > 0;
 
-    private IReadOnlyList<(long Down, long Up)> _bars = Array.Empty<(long, long)>();
-    public IReadOnlyList<(long Down, long Up)> Bars { get => _bars; private set => Set(ref _bars, value); }
+    private IReadOnlyList<GraphSeries> _series = Array.Empty<GraphSeries>();
+    public IReadOnlyList<GraphSeries> Series { get => _series; private set => Set(ref _series, value); }
+
+    private IReadOnlyList<GraphKey> _keys = Array.Empty<GraphKey>();
+    /// What each colour is, when the graph is by app.
+    public IReadOnlyList<GraphKey> Keys { get => _keys; private set => Set(ref _keys, value); }
+
+    private IReadOnlyList<long[]> _hours = Array.Empty<long[]>();
+    private IReadOnlyList<string> _hourNames = Array.Empty<string>();
+    private List<DateOnly> _hourDays = new();
+    public IReadOnlyList<long[]> Hours { get => _hours; private set => Set(ref _hours, value); }
+    public IReadOnlyList<string> HourNames { get => _hourNames; private set => Set(ref _hourNames, value); }
 
     private IReadOnlyList<NetworkRow> _apps = Array.Empty<NetworkRow>(), _places = Array.Empty<NetworkRow>();
     public IReadOnlyList<NetworkRow> Apps { get => _apps; private set => Set(ref _apps, value); }
@@ -217,21 +281,103 @@ public sealed class NetworkUseViewModel : BaseViewModel
     public bool HasMoreApps => MoreApps.Length > 0;
     public bool HasMorePlaces => MorePlaces.Length > 0;
 
-    private (string Down, string Up, string When) _whole;
     private DateTime _from;
     private TimeSpan _step;
+    private int _count;
+    private NetworkSummary? _shown;
 
-    /// The mouse is on a bar, or on none (-1): its time and amounts stand where the totals are.
+    private GraphTip? _tip;
+    /// The figures of the bar or the hour under the mouse, or null.
+    public GraphTip? Tip { get => _tip; private set { if (Set(ref _tip, value)) OnPropertyChanged(nameof(HasTip)); } }
+    public bool HasTip => Tip is not null;
+
+    private int _pointed = -1;
+
+    /// The mouse is on a bar, or on none (-1).
     public void PointAt(int bar)
     {
-        if (bar < 0 || bar >= Bars.Count) { (Down, Up, When) = _whole; return; }
-        var (down, up) = Bars[bar];
-        Down = Text(down); Up = Text(up);
-        if (Period == NetworkPeriod.Now) { When = _whole.When; return; }
-        var at = _from + _step * bar;
-        When = _step > TimeSpan.FromDays(1) ? Day(at, "d MMM") + " – " + Day(at + _step - TimeSpan.FromDays(1), "d MMM")
-            : _step == TimeSpan.FromDays(1) ? Day(at, "ddd d MMM")
-            : (Period == NetworkPeriod.Today ? "" : Day(at, "ddd d MMM") + ", ") + Clock(at) + " – " + Clock(at + _step);
+        _pointed = bar;
+        if (_shown is not { } s || bar < 0 || bar >= s.Bars.Count || !IsBars) { Tip = null; return; }
+        var (down, up) = s.Bars[bar];
+        var apps = s.AppBars.Select(a => (a.Key, Amount: a.Value[bar])).Where(a => a.Amount > 0).OrderByDescending(a => a.Amount).ToList();
+
+        var rows = new List<GraphKey>();
+        if (IsTotal)
+        {
+            rows.Add(new(ReceivedBrush, Lang.T("Received"), Text(down)));
+            rows.Add(new(SentBrush, Lang.T("Sent"), Text(up)));
+            rows.AddRange(apps.Take(3).Select(a => new GraphKey(System.Windows.Media.Brushes.Transparent, Name(a.Key), Text(a.Amount))));
+        }
+        else
+        {
+            var own = apps.Where(a => _drawn.Contains(a.Key)).ToList();
+            rows.AddRange(own.Select(a => new GraphKey(Colour(a.Key), Name(a.Key), Text(a.Amount))));
+            if (down + up - own.Sum(a => a.Amount) is > 0 and var rest) rows.Add(new(OtherBrush, Lang.T("Everything else"), Text(rest)));
+        }
+        Tip = new GraphTip(TimeOf(bar), down + up > 0 ? rows : new List<GraphKey> { new(null, Lang.T("Nothing"), "") });
+
+        string Name(string key) => NetworkNames.App(s.Apps.FirstOrDefault(x => string.Equals(x.Name, key, StringComparison.OrdinalIgnoreCase)).File ?? key).Name;
+    }
+
+    /// The mouse is on an hour of the map, or on none.
+    public void PointAtHour(int row, int hour)
+    {
+        if (row < 0 || row >= _hourDays.Count || row >= Hours.Count) { Tip = null; return; }
+        var at = _hourDays[row].ToDateTime(new TimeOnly(hour, 0));
+        bool usual = Period != NetworkPeriod.Week;
+        Tip = new GraphTip((usual ? Day(at, "dddd") : Day(at, "ddd d MMM")) + ", " + Clock(at) + " – " + Clock(at.AddHours(1)),
+            new[] { new GraphKey(null, usual ? Lang.T("Usually") : Lang.T("Received and sent"), Hours[row][hour] > 0 ? Text(Hours[row][hour]) : Lang.T("Nothing")) });
+    }
+
+    private string TimeOf(int bar)
+    {
+        if (Period == NetworkPeriod.Now) return Lang.T("{0} seconds ago", (_count - 1 - bar) * LiveSeconds);
+        return Stretch(_from + _step * bar, _from + _step * (bar + 1), withDay: Period != NetworkPeriod.Today);
+    }
+
+    private static bool IsWholeDays((DateTime From, DateTime To) part) => part.From.TimeOfDay == TimeSpan.Zero && part.To.TimeOfDay == TimeSpan.Zero;
+
+    private static string Stretch(DateTime from, DateTime to, bool withDay)
+    {
+        if (IsWholeDays((from, to))) return to - from > TimeSpan.FromDays(1) ? Day(from, "d MMM") + " – " + Day(to.AddDays(-1), "d MMM") : Day(from, "ddd d MMM");
+        bool oneDay = from.Date == to.AddTicks(-1).Date;
+        return (withDay || !oneDay ? Day(from, "ddd d MMM") + ", " : "") + Clock(from) + " – " + (oneDay ? "" : Day(to, "ddd d MMM") + ", ") + Clock(to);
+    }
+
+    // ── Colours ────────────────────────────────────────────────────────────
+    // Checked against this page's background for people who see colours differently: next to each
+    // other they stay apart. Past five, the rest of the apps share a grey.
+
+    private static readonly System.Windows.Media.Brush ReceivedBrush = NetworkGraph.Solid(0xFF, 0x8B, 0x6C, 0xF0), SentBrush = NetworkGraph.Solid(0xFF, 0x22, 0xA7, 0xC0),
+        OtherBrush = NetworkGraph.Solid(0xFF, 0x55, 0x55, 0x61);
+    private static readonly System.Windows.Media.Brush[] AppBrushes =
+    {
+        NetworkGraph.Solid(0xFF, 0x8F, 0x7B, 0xEA), NetworkGraph.Solid(0xFF, 0x1A, 0x9E, 0x78), NetworkGraph.Solid(0xFF, 0xC9, 0x85, 0x00),
+        NetworkGraph.Solid(0xFF, 0x39, 0x87, 0xE5), NetworkGraph.Solid(0xFF, 0xD5, 0x51, 0x81),
+    };
+
+    /// An app keeps its colour while the page is open, whatever the page is narrowed to.
+    private readonly Dictionary<string, int> _slots = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _drawn = new(StringComparer.OrdinalIgnoreCase);
+
+    private System.Windows.Media.Brush Colour(string app) => _drawn.Contains(app) && _slots.TryGetValue(app, out var slot) ? AppBrushes[slot] : OtherBrush;
+
+    private void GiveColours(IReadOnlyList<string> largest)
+    {
+        _drawn.Clear();
+        foreach (var app in largest.Take(AppBrushes.Length)) _drawn.Add(app);
+        foreach (var app in _drawn)
+        {
+            if (_slots.ContainsKey(app)) continue;
+            int free = Enumerable.Range(0, AppBrushes.Length).FirstOrDefault(i => !_slots.ContainsValue(i), -1);
+            if (free < 0)
+            {
+                var gone = _slots.Keys.First(k => !_drawn.Contains(k));      // one not on show gives its up
+                free = _slots[gone];
+                _slots.Remove(gone);
+            }
+            _slots[app] = free;
+        }
     }
 
     /// Days and months are words, so they are in Pulse's language; the clock is as Windows shows it.
@@ -254,10 +400,7 @@ public sealed class NetworkUseViewModel : BaseViewModel
 
     private void OnUpdated(NetworkReading reading) => _dispatcher.BeginInvoke(() =>
     {
-        if (!_watching) return;
-        _recent.Enqueue(reading);
-        while (_recent.Count > 30) _recent.Dequeue();
-        if (Period == NetworkPeriod.Now || HasMessage) Refresh();
+        if (_watching && (Period == NetworkPeriod.Now || HasMessage)) Refresh();
     });
 
     public override void RefreshLanguage() { base.RefreshLanguage(); Refresh(); }
@@ -267,11 +410,11 @@ public sealed class NetworkUseViewModel : BaseViewModel
         if (!_watching) return;
         int asked = ++_asked;
         var period = Period; var app = _app; var place = _place; var country = _country; bool countries = _countries;
-        var recent = _recent.ToList(); var known = _days;
+        var known = _days; var zoom = _zoom; var view = View;
 
         Task.Run(() =>
         {
-            var found = period == NetworkPeriod.Now ? Now(recent, app, place, country) : Past(period, app, place, country, known);
+            var found = period == NetworkPeriod.Now ? Now(app, place, country) : Past(period, zoom, view, app, place, country, known);
             var s = found.Summary;
             return found with
             {
@@ -293,7 +436,19 @@ public sealed class NetworkUseViewModel : BaseViewModel
         }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.FromCurrentSynchronizationContext());
     }
 
-    private sealed record Found(NetworkSummary Summary, DateTime From, TimeSpan Step, bool Any, List<NetworkRow> Apps, List<NetworkRow> Places, List<string> Choice);
+    private sealed record Found(NetworkSummary Summary, DateTime From, TimeSpan Step, bool Any, List<NetworkRow> Apps, List<NetworkRow> Places, List<string> Choice)
+    {
+        public List<(DateOnly Day, long[] Hours)> Hours { get; init; } = new();
+    }
+
+    /// Whether the record of that day is by the hour by now, not by the minute.
+    private static bool IsKeptByHour(DateTime at) => at.Date < DateTime.Today.AddDays(-NetworkHistory.MinuteDays);
+
+    private static (DateTime From, TimeSpan Step, int Bars) Fit(DateTime from, DateTime to)
+    {
+        var (step, bars) = NetworkScale.Fit(to - from, IsKeptByHour(from));
+        return (from, step, bars);
+    }
 
     /// When a period starts, and the bars it is drawn as. Everything kept is drawn by the week.
     private static (DateTime From, TimeSpan Step, int Bars) Reach(NetworkPeriod period)
@@ -315,63 +470,106 @@ public sealed class NetworkUseViewModel : BaseViewModel
             .Select(d => (d, d < today ? known.GetOrAdd(d, history.Read) : history.Read(d))).ToList();
     }
 
-    private static Found Past(NetworkPeriod period, string? app, string? place, string? country, ConcurrentDictionary<DateOnly, List<MinuteUse>> known)
+    private static Found Past(NetworkPeriod period, (DateTime From, DateTime To)? zoom, NetworkView view, string? app, string? place, string? country, ConcurrentDictionary<DateOnly, List<MinuteUse>> known)
     {
-        var (from, step, bars) = Reach(period);
+        var (from, step, bars) = zoom is { } z ? Fit(z.From, z.To) : Reach(period);
         var days = Days(from, known);
         var summary = NetworkSummary.Of(days, from, step, bars, app, place, country);
-        return new Found(summary, from, step, days.Any(d => d.Item2.Count > 0), new(), new(), new());
+        return new Found(summary, from, step, days.Any(d => d.Item2.Count > 0), new(), new(), new())
+        {
+            Hours = view != NetworkView.Hours ? new()
+                : NetworkScale.Hours(days, DateOnly.FromDateTime(from), DateOnly.FromDateTime(DateTime.Now), CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek, app, place, country),
+        };
     }
 
-    /// The last minute, as speeds. The lists are the last few readings together, so a program that
-    /// sends now and then does not jump in and out of them.
-    private static Found Now(List<NetworkReading> recent, string? app, string? place, string? country)
-    {
-        var day = DateOnly.MinValue; var start = day.ToDateTime(TimeOnly.MinValue); var minute = TimeSpan.FromMinutes(1);
-        var bars = new (long, long)[30]; int at = 30 - recent.Count;
-        foreach (var r in recent)
-        {
-            var one = NetworkSummary.Of(new[] { (day, Uses(new[] { r })) }, start, minute, 1, app, place, country);
-            bars[at++] = (PerSecond(one.Down, r.Milliseconds), PerSecond(one.Up, r.Milliseconds));
-        }
-        var last = recent.TakeLast(3).ToList(); long ms = Math.Max(1, last.Sum(r => r.Milliseconds));
-        var all = NetworkSummary.Of(new[] { (day, Uses(last)) }, start, minute, 1, app, place, country);
-        return new Found(all.AsSpeeds(ms, bars), default, default, recent.Count > 0, new(), new(), new());
+    /// Seconds to a bar of the live view.
+    private const int LiveSeconds = 5;
 
-        static List<MinuteUse> Uses(IEnumerable<NetworkReading> from) => from.SelectMany(r => r.Uses).Select(u => new MinuteUse(0, u.App, u.Place, u.Down, u.Up)).ToList();
-        static long PerSecond(long bytes, long ms) => bytes * 1000 / Math.Max(1, ms);
+    /// <summary>
+    /// The last few minutes, as speeds. The lists are the last few readings together, so a program
+    /// that sends now and then does not jump in and out of them.
+    /// </summary>
+    private static Found Now(string? app, string? place, string? country)
+    {
+        var recent = NetworkUseService.Instance.Recent();
+        var day = DateOnly.MinValue; var start = day.ToDateTime(TimeOnly.MinValue); var minute = TimeSpan.FromMinutes(1);
+        int bars = (int)NetworkUseService.LiveReach.TotalSeconds / LiveSeconds;
+
+        // Bars stand on whole steps of the clock and only finished ones are drawn, so what is
+        // drawn slides along instead of changing its height.
+        long width = TimeSpan.FromSeconds(LiveSeconds).Ticks, end = DateTime.UtcNow.Ticks / width * width, first = end - bars * width;
+        var spread = new List<MinuteUse>();
+        foreach (var (at, reading) in recent)
+        {
+            long to = at.Ticks, from = to - TimeSpan.FromMilliseconds(reading.Milliseconds).Ticks;
+            for (long bar = Math.Max(0, (from - first) / width); bar < bars && first + bar * width < to; bar++)
+            {
+                double share = (double)(Math.Min(to, first + (bar + 1) * width) - Math.Max(from, first + bar * width)) / Math.Max(1, to - from);
+                if (share <= 0) continue;
+                foreach (var u in reading.Uses) spread.Add(new((int)bar, u.App, u.Place, (long)(u.Down * share), (long)(u.Up * share)));
+            }
+        }
+        var line = NetworkSummary.Of(new[] { (day, spread) }, start, minute, bars, app, place, country);
+
+        var last = recent.TakeLast(3).Select(r => r.Reading).ToList(); long ms = Math.Max(1, last.Sum(r => r.Milliseconds));
+        var all = NetworkSummary.Of(new[] { (day, last.SelectMany(r => r.Uses).Select(u => new MinuteUse(0, u.App, u.Place, u.Down, u.Up)).ToList()) }, start, minute, 1, app, place, country);
+        return new Found(all.AsSpeeds(ms, line, LiveSeconds), default, default, recent.Count > 0, new(), new(), new());
     }
 
     private void Show(Found found, NetworkPeriod period)
     {
         var s = found.Summary;
-        _from = found.From; _step = found.Step;
-        Bars = s.Bars;
+        _from = found.From; _step = found.Step; _count = s.Bars.Count; _shown = s;
 
-        _whole = (Text(s.Down), Text(s.Up), period switch
+        (Down, Up) = (Text(s.Down), Text(s.Up));
+        When = _zoom is { } z ? Stretch(z.From, z.To, withDay: true) : period switch
         {
             NetworkPeriod.Now   => Lang.T("Right now"),
             NetworkPeriod.Today => Lang.T("Today"),
             NetworkPeriod.Week  => Lang.T("Last 7 days"),
             NetworkPeriod.All   => Keep == 365 ? Lang.T("Last 12 months") : Lang.T("Last {0} days", Keep),
             _                   => Lang.T("Last 30 days"),
-        });
-        (Down, Up, When) = _whole;
+        };
 
-        long top = s.Bars.Count == 0 ? 0 : s.Bars.Max(b => b.Down + b.Up);
-        Top = top > 0 ? Text(top) : "";
-        string weeks = Keep == 365 ? "MMM yyyy" : "d MMM";
-        (Start, Middle, End) = period switch
+        // By app, the largest five keep their colours in the list under the graph too.
+        GiveColours(s.Apps.Select(a => a.Name).Where(a => s.AppBars.ContainsKey(a)).ToList());
+        if (IsByApp)
         {
-            NetworkPeriod.Now   => (Lang.T("A minute ago"), "", Lang.T("Now")),
+            var drawn = _drawn.OrderBy(a => _slots[a]).ToList();
+            var rest = new long[s.Bars.Count];
+            for (int i = 0; i < rest.Length; i++) rest[i] = s.Bars[i].Down + s.Bars[i].Up - drawn.Sum(a => s.AppBars[a][i]);
+            Series = drawn.Select(a => new GraphSeries(Colour(a), s.AppBars[a])).Append(new GraphSeries(OtherBrush, rest)).ToList();
+            Keys = drawn.Select(a => new GraphKey(Colour(a), NetworkNames.App(s.Apps.First(x => x.Name == a).File).Name, ""))
+                .Concat(rest.Any(v => v > 0) ? new[] { new GraphKey(OtherBrush, Lang.T("Everything else"), "") } : Array.Empty<GraphKey>()).ToList();
+        }
+        else Series = new[] { new GraphSeries(ReceivedBrush, s.Bars.Select(b => b.Down).ToList()), new GraphSeries(SentBrush, s.Bars.Select(b => b.Up).ToList()) };
+
+        if (IsHours)
+        {
+            _hourDays = found.Hours.Select(h => h.Day).ToList();
+            HourNames = _hourDays.Select(d => Day(d.ToDateTime(TimeOnly.MinValue), period == NetworkPeriod.Week ? "ddd d" : "ddd")).ToList();
+            Hours = found.Hours.Select(h => h.Hours).ToList();
+        }
+
+        double most = s.Bars.Count == 0 ? 0 : s.Bars.Max(b => b.Down + b.Up);
+        bool bits = period == NetworkPeriod.Now && SettingsService.Instance.Settings.NetworkUnitBits;
+        TopAmount = bits ? NetworkScale.Top(Math.Max(most * 8, 8000), 1000) / 8 : NetworkScale.Top(Math.Max(most, 1024), 1024);
+        Top = NetworkText.Plain(Text((long)TopAmount)); Half = NetworkText.Plain(Text((long)(TopAmount / 2)));
+        if (_pointed >= 0 && IsBars) PointAt(_pointed);
+
+        string weeks = Keep == 365 ? "MMM yyyy" : "d MMM";
+        (Start, Middle, End) = _zoom is { } part ? (Edge(part.From), "", IsWholeDays(part) ? Day(part.To.AddDays(-1), "d MMM") : Edge(part.To)) : period switch
+        {
+            NetworkPeriod.Now   => (Lang.T("{0} minutes ago", (int)NetworkUseService.LiveReach.TotalMinutes), "", Lang.T("Now")),
             NetworkPeriod.Today => (Clock(_from), Clock(_from + _step * 24), Clock(_from + _step * 48)),
             NetworkPeriod.Week  => (At(0, "ddd d"), At(12, "ddd d"), At(24, "ddd d")),
             NetworkPeriod.All   => (At(0, weeks), At(s.Bars.Count / 2, weeks), Day(DateTime.Today, weeks)),
             _                   => (At(0, "d MMM"), At(15, "d MMM"), At(29, "d MMM")),
         };
         string At(int bar, string format) => Day(_from + _step * bar, format);
+        string Edge(DateTime at) => _zoom is { } all && IsWholeDays(all) ? Day(at, "d MMM") : at.TimeOfDay == TimeSpan.Zero || _step >= TimeSpan.FromHours(1) ? Day(at, "d MMM") + ", " + Clock(at) : Clock(at);
 
-        Apps = found.Apps.Take(_allApps ? Long : Short).ToList();
+        Apps = found.Apps.Take(_allApps ? Long : Short).Select(a => IsByApp ? a with { Colour = Colour(a.Key) } : a).ToList();
         Places = found.Places.Take(_allPlaces ? Long : Short).ToList();
         MoreApps = More(found.Apps.Count, _allApps);
         MorePlaces = More(found.Places.Count, _allPlaces);
@@ -384,7 +582,7 @@ public sealed class NetworkUseViewModel : BaseViewModel
                 : Lang.T("Nothing has used the network yet.");
 
         // Zero is a figure too, and there is none to give.
-        if (HasMessage) { _whole = ("--", "--", _whole.When); (Down, Up, When) = _whole; }
+        if (HasMessage) (Down, Up) = ("--", "--");
     }
 
     private static string More(int count, bool all) =>
@@ -416,7 +614,8 @@ public sealed class NetworkUseViewModel : BaseViewModel
     /// Writes what the page shows, the app or place it is narrowed to included, as a table.
     public async Task Save(string path)
     {
-        var (from, _, _) = Reach(Period); bool byHour = Period is NetworkPeriod.Month or NetworkPeriod.All;
+        var (from, until) = _zoom ?? (Reach(Period).From, DateTime.MaxValue);
+        bool byHour = IsKeptByHour(from);
         var app = _app; var place = _place; var country = _country; var known = _days;
         // Excel reads a file laid out with the separator Windows is set to, which is a semicolon
         // wherever the comma is the decimal point.
@@ -427,7 +626,7 @@ public sealed class NetworkUseViewModel : BaseViewModel
             {
                 // With the mark that tells Excel the names are not in an old Windows alphabet.
                 using var to = new StreamWriter(path, append: false, new UTF8Encoding(true));
-                NetworkCsv.Write(to, Days(from, known), from, byHour, separator, NetworkNames.File, p => NetworkNames.Place(p, "").Name,
+                NetworkCsv.Write(to, Days(from, known), from, until, byHour, separator, NetworkNames.File, p => NetworkNames.Place(p, "").Name,
                     c => c.Length > 0 ? NetworkNames.Country(c) : "", app, place, country);
             });
             _saved = Lang.T("Saved");
@@ -478,11 +677,21 @@ public sealed class NetworkUseViewModel : BaseViewModel
     }
 }
 
+/// A colour, what it stands for, and an amount. With no colour, the name starts where one would be.
+public sealed record GraphKey(System.Windows.Media.Brush? Colour, string Name, string Amount);
+
+/// What the mouse is on in the graph: when, and the figures.
+public sealed record GraphTip(string Title, IReadOnlyList<GraphKey> Rows);
+
 public enum NetworkList { Apps, Places, Countries }
 
 /// One app, place or country in the Network page's lists.
 public sealed record NetworkRow(string Key, NetworkList Kind, string Name, string Detail, ImageSource? Icon, long Down, long Up, double Share, bool IsChosen, bool Speeds)
 {
+    /// The app's colour in the graph, when the graph is by app.
+    public System.Windows.Media.Brush? Colour { get; init; }
+    public bool HasColour => Colour is not null;
+
     public bool IsApp => Kind == NetworkList.Apps;
 
     /// Stands in for a missing icon: a gear for Windows and its services, a window for a program.

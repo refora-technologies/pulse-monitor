@@ -389,7 +389,9 @@ public sealed class SensorPart : BaseViewModel
     public string HeroUnit   { get => _heroUnit;   private set => Set(ref _heroUnit, value); }
     public string HeroLabel  { get => _heroLabel;  private set => Set(ref _heroLabel, value); }
     private bool _hasHero;
-    public bool HasHero { get => _hasHero; private set => Set(ref _hasHero, value); }
+    public bool HasHero { get => _hasHero; private set { if (Set(ref _hasHero, value)) OnPropertyChanged(nameof(ShowsHero)); } }
+    /// Not on the Network page: its cards stand first there, and its own graph goes back further.
+    public bool ShowsHero => HasHero && Kind != PartKind.Network;
     public string HeroTop    { get => _heroTop;    private set => Set(ref _heroTop, value); }
     public string HeroBottom { get => _heroBottom; private set => Set(ref _heroBottom, value); }
     private double _heroMin = double.NaN, _heroMax = double.NaN;

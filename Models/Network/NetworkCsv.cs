@@ -13,14 +13,14 @@ namespace Pulse.Models.Network;
 public static class NetworkCsv
 {
     /// <param name="days">Each day and what was recorded on it, oldest first.</param>
-    /// <param name="from">Nothing before this is written.</param>
+    /// <param name="from">Nothing before this is written, nor from <paramref name="until"/> on.</param>
     /// <param name="byHour">One line an hour rather than a minute, for a stretch whose older days are kept by the hour.</param>
     /// <param name="separator">What this PC's spreadsheets expect between two columns.</param>
     /// <param name="app">An app's name and file.</param>
     /// <param name="place">A place's name.</param>
     /// <param name="country">A country's name, from its code.</param>
     /// <returns>How many lines were written, the headings aside.</returns>
-    public static int Write(TextWriter to, IEnumerable<(DateOnly Day, List<MinuteUse> Uses)> days, DateTime from, bool byHour, char separator,
+    public static int Write(TextWriter to, IEnumerable<(DateOnly Day, List<MinuteUse> Uses)> days, DateTime from, DateTime until, bool byHour, char separator,
         Func<string, (string Name, string File)> app, Func<string, string> place, Func<string, string> country,
         string? onlyApp = null, string? onlyPlace = null, string? onlyCountry = null)
     {
@@ -30,7 +30,7 @@ public static class NetworkCsv
         {
             var midnight = day.ToDateTime(TimeOnly.MinValue);
             var rows = uses
-                .Where(u => midnight.AddMinutes(u.Minute) >= from
+                .Where(u => midnight.AddMinutes(u.Minute) >= from && midnight.AddMinutes(u.Minute) < until
                     && (onlyApp is null || string.Equals(onlyApp, NetworkSummary.AppKey(u.App), StringComparison.OrdinalIgnoreCase))
                     && (onlyPlace is null || onlyPlace == PlaceKey.Name(u.Place))
                     && (onlyCountry is null || onlyCountry == (PlaceKey.Name(u.Place) == PlaceKey.Local ? PlaceKey.Local : PlaceKey.Country(u.Place))))

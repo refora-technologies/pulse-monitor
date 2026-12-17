@@ -37,7 +37,7 @@ class Program
     static int Main()
     {
         Console.WriteLine("Network use\n");
-        Events(); Addresses(); Tally(); Names(); Where(); Line(); History(); Damage(); Tidy(); Summary(); Table(); Texts(); Cost();
+        Events(); Addresses(); Tally(); Names(); Where(); Graph(); Line(); History(); Damage(); Tidy(); Summary(); Table(); Texts(); Cost();
         Console.WriteLine($"\n{_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
     }
@@ -344,6 +344,39 @@ class Program
         Check("one place: the countries it is in", s.Down == 40 && s.Countries.Count == 2 && s.Places.Count == 4);
     }
 
+    static void Graph()
+    {
+        Console.WriteLine("\nThe graph:");
+        (TimeSpan, int) Fit(double hours, bool byHour = false) => NetworkScale.Fit(TimeSpan.FromHours(hours), byHour);
+        Check("a stretch is cut into the finest round bars that fit", Fit(1) == (TimeSpan.FromMinutes(1), 60) && Fit(2.5) == (TimeSpan.FromMinutes(5), 30) && Fit(24) == (TimeSpan.FromMinutes(30), 48) && Fit(0.5) == (TimeSpan.FromMinutes(1), 30));
+        Check("never finer than it was kept", Fit(6, byHour: true) == (TimeSpan.FromHours(1), 6) && Fit(1, byHour: true) == (TimeSpan.FromHours(1), 1));
+        bool exact = true;
+        foreach (var byHour in new[] { false, true })
+            for (int halves = 2; halves <= 2 * 24 * 371; halves += byHour ? 2 : 1)
+            {
+                var length = TimeSpan.FromMinutes(30 * halves); var (step, bars) = NetworkScale.Fit(length, byHour);
+                if (length <= TimeSpan.FromDays(14) && bars < 1 || step * bars != length) exact = false;
+            }
+        Check("the bars always fill it exactly", exact);
+
+        double K = 1024, M = K * K;
+        Check("the scale ends on a round amount", NetworkScale.Top(3 * M, 1024) == 3 * M && NetworkScale.Top(43 * M, 1024) == 60 * M && NetworkScale.Top(4 * M, 1024) == 4 * M && NetworkScale.Top(900 * K, 1024) == M && NetworkScale.Top(35.5 * M, 1024) == 40 * M && NetworkScale.Top(7_300_000, 1000) == 8_000_000 && NetworkScale.Top(K, 1024) == K);
+        bool enough = true;
+        for (double v = 1; v < 1e13; v *= 1.37) { var t = NetworkScale.Top(v, 1024); if (t < v || t > v * 2.1 && v > 1) enough = false; }
+        Check("above everything drawn, and never mostly empty", enough);
+
+        var day = new DateOnly(2026, 12, 16); var midnight = day.ToDateTime(TimeOnly.MinValue);       // a Wednesday
+        var one = new[] { (day, new List<MinuteUse> { new(10, "a", "x.com", 10, 1), new(70, "A", "y.com", 20, 2), new(70, "b", "x.com", 40, 4) }) };
+        var s = NetworkSummary.Of(one, midnight, TimeSpan.FromHours(1), 24);
+        Check("the apps' parts of a bar make up the bar", s.AppBars.Count == 2 && Enumerable.Range(0, 24).All(i => s.AppBars.Sum(a => a.Value[i]) == s.Bars[i].Down + s.Bars[i].Up) && s.AppBars["a"][1] == 22);
+
+        var rows = NetworkScale.Hours(one, day.AddDays(-6), day, DayOfWeek.Monday);
+        Check("a week is a row for each day", rows.Count == 7 && rows[6].Day == day && rows[6].Hours[0] == 11 && rows[6].Hours[1] == 66 && rows[0].Hours.Sum() == 0);
+        var month = new[] { (day.AddDays(-14), new List<MinuteUse> { new(0, "a", "x.com", 100, 0) }), (day.AddDays(-7), new List<MinuteUse>()), (day, new List<MinuteUse> { new(5, "a", "x.com", 200, 0), new(5, "b", "x.com", 900, 0) }) };
+        rows = NetworkScale.Hours(month, day.AddDays(-29), day, DayOfWeek.Monday, app: "a");
+        Check("a month is a usual week, from the first day there is", rows.Count == 7 && rows[0].Day.DayOfWeek == DayOfWeek.Monday && rows[6].Day.DayOfWeek == DayOfWeek.Sunday && rows[2].Hours[0] == 100, $"{rows[2].Hours[0]}");
+    }
+
     static void Table()
     {
         Console.WriteLine("\nSaved as a file:");
@@ -353,10 +386,10 @@ class Program
             (day.AddDays(-1), new List<MinuteUse> { new(1439, @"C:\a\a.exe", "x.com", 7, 1) }),
             (day, new List<MinuteUse> { new(61, @"C:\a\a.exe", "x.com", 10, 1), new(62, @"C:\a\a.exe", "x.com", 20, 2), new(62, @"C:\b\b.exe", "\tDE", 40, 4), new(130, @"C:\a\a.exe", "y.com\tUS", 80, 8) }),
         };
-        string Save(DateTime from, bool byHour, char separator = ',', Func<string, (string, string)>? app = null, string? onlyApp = null, string? onlyPlace = null)
+        string Save(DateTime from, bool byHour, char separator = ',', Func<string, (string, string)>? app = null, string onlyApp = null, string onlyPlace = null, DateTime? until = null)
         {
             var to = new StringWriter();
-            NetworkCsv.Write(to, days, from, byHour, separator, app ?? (f => (Path.GetFileNameWithoutExtension(f), Path.GetFileName(f))), p => p == "" ? "Everywhere else" : p, c => c, onlyApp, onlyPlace);
+            NetworkCsv.Write(to, days, from, until ?? DateTime.MaxValue, byHour, separator, app ?? (f => (Path.GetFileNameWithoutExtension(f), Path.GetFileName(f))), p => p == "" ? "Everywhere else" : p, c => c, onlyApp, onlyPlace);
             return to.ToString();
         }
         var midnight = day.ToDateTime(TimeOnly.MinValue);
@@ -365,6 +398,7 @@ class Program
             text == "Time,App,Program,Place,Country,Received (bytes),Sent (bytes)\r\n2026-12-16 01:01,a,a.exe,x.com,,10,1\r\n2026-12-16 01:02,a,a.exe,x.com,,20,2\r\n2026-12-16 01:02,b,b.exe,Everywhere else,DE,40,4\r\n2026-12-16 02:10,a,a.exe,y.com,US,80,8\r\n", text);
         text = Save(midnight.AddDays(-1), byHour: true);
         Check("or for each hour, a month of them", text.StartsWith("Hour,") && text.Contains("2026-12-15 23:00,a,a.exe,x.com,,7,1\r\n") && text.Contains("2026-12-16 01:00,a,a.exe,x.com,,30,3\r\n"), text);
+        Check("and no further than the stretch asked for", Save(midnight, false, until: midnight.AddMinutes(62)).Split("\r\n").Length == 3);
         Check("only the app and place the page is narrowed to", Save(midnight, false, onlyApp: @"c:\A\a.exe", onlyPlace: "y.com").Split("\r\n").Length == 3);
         Check("never a program's folder, which can name a person", !Save(midnight.AddDays(-1), true).Contains('\\'));
         text = Save(midnight, false, ';', _ => ("=HYPERLINK(\"http://x\");1", "+b,c.exe"));
@@ -377,6 +411,7 @@ class Program
         System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
         string A(long n) => NetworkText.Amount(n);
         Check("amounts", A(0) == "0 KB" && A(5) == "1 KB" && A(1536) == "1.50 KB" && A(15 << 20) == "15.0 MB" && A(500 << 20) == "500 MB" && A(5L << 30) == "5.00 GB" && A(3L << 40) == "3.00 TB", A(1536));
+        Check("on a scale, no zeros that say nothing", NetworkText.Plain("80.0 MB") == "80 MB" && NetworkText.Plain("1.50 GB") == "1.5 GB" && NetworkText.Plain("100 MB") == "100 MB" && NetworkText.Plain("2.00 Mbps") == "2 Mbps");
         Check("never a thousand of one unit", A(1023L << 10) == "1.00 MB" && A(1023L << 20) == "1.00 GB", A(1023L << 10));
         Check("speeds in bytes", NetworkText.Speed(0, false) == "0.00 KB/s" && NetworkText.Speed(1.5 * 1048576, false) == "1.50 MB/s" && NetworkText.Speed(200 * 1024, false) == "200 KB/s");
         Check("and in bits, as internet plans count them", NetworkText.Speed(12_500_000, true) == "100 Mbps" && NetworkText.Speed(1000, true) == "8.00 Kbps");

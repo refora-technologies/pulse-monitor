@@ -27,7 +27,11 @@ PERSONAL_PATH = re.compile(r"\b[A-Za-z]:[\\/]+(?:Users|Documents and Settings)[\
 
 # Anything bigger than this needs a reason to be in the repository.
 MAX_BYTES = 1_000_000
-ALLOWED_LARGE = set()
+ALLOWED_LARGE = {
+    # Which country an address is in. DB-IP replaces its list every month, so a build cannot
+    # fetch the one it was made from (Resources/Network/pack-countries.py).
+    "Resources/Network/countries.bin",
+}
 
 TEXT_SUFFIXES = (".cs", ".xaml", ".py", ".ps1", ".iss", ".csproj", ".md", ".txt", ".yml",
                  ".yaml", ".json", ".manifest", ".gitignore", ".sh", ".cmd", ".bat")
@@ -123,9 +127,14 @@ def left_out(setup, tracked, on_disk):
 def main():
     if "--self-test" in sys.argv:
         return self_test()
-    files = subprocess.run(["git", "ls-files"], cwd=REPO, capture_output=True, text=True,
-                           check=True).stdout.splitlines()
-    found = problems(files, read_repo)
+    def listed(*how):
+        return subprocess.run(["git", "ls-files", *how], cwd=REPO, capture_output=True, text=True,
+                              check=True).stdout.splitlines()
+
+    # The rules look at what is about to be committed too, so a file fails here before it is in
+    # the history rather than after. What the installer needs has to be committed already.
+    files = listed()
+    found = problems(files + listed("--others", "--exclude-standard"), read_repo)
     found += left_out((REPO / "setup.iss").read_text(encoding="utf-8-sig"), files,
                       lambda pattern: [p.relative_to(REPO).as_posix() for p in REPO.glob(pattern)])
     print(f"Checked {len(files)} tracked files.")
