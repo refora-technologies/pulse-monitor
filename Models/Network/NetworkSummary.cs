@@ -120,6 +120,21 @@ public sealed class NetworkSummary
     /// </summary>
     public static string AppKey(string file) => VersionInName.Replace(VersionFolder.Replace(file, ""), "_");
 
+    /// <summary>
+    /// Whether two keys are one app. A Store app is everything in its own folder: some are started
+    /// by one program and go online through another beside it.
+    /// </summary>
+    public static bool SameApp(string key, string other) => string.Equals(key, other, StringComparison.OrdinalIgnoreCase)
+        || StoreFolder(key) is { Length: > 0 } folder && folder.Equals(StoreFolder(other), StringComparison.OrdinalIgnoreCase);
+
+    private static ReadOnlySpan<char> StoreFolder(string key)
+    {
+        const string store = @"\WindowsApps\";
+        int at = key.IndexOf(store, StringComparison.OrdinalIgnoreCase);
+        int end = at < 0 ? -1 : key.IndexOf('\\', at + store.Length);
+        return end < 0 ? default : key.AsSpan(0, end);
+    }
+
     /// "Everywhere else" and a country not known go last whatever their size: they
     /// are not places to compare with the others.
     private static List<NetworkRank> Rank(Dictionary<string, (long Down, long Up)> of, Dictionary<string, string>? files) =>

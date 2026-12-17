@@ -566,6 +566,22 @@ msgid "Save"
 msgstr ""
 
 #: ViewModels/NetworkLimitsViewModel.cs
+msgid "Looking for the apps on this PC…"
+msgstr ""
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "No app by that name. You can choose its program file instead."
+msgstr ""
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Used in the last 30 days"
+msgstr ""
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Also on this PC"
+msgstr ""
+
+#: ViewModels/NetworkLimitsViewModel.cs
 msgid "Type how much, such as 20."
 msgstr ""
 
@@ -595,6 +611,10 @@ msgstr ""
 
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "Nothing is recorded for it yet."
+msgstr ""
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Not seen online yet. If it goes online through another program of its own, that one shows in the list once it has."
 msgstr ""
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
@@ -2089,7 +2109,7 @@ msgid "One app"
 msgstr ""
 
 #: Views/SensorsWindow.xaml
-msgid "Used in the last 30 days"
+msgid "Choose a program file…"
 msgstr ""
 
 #: Views/SensorsWindow.xaml
@@ -2098,10 +2118,6 @@ msgstr ""
 
 #: Views/SensorsWindow.xaml
 msgid "has a limit"
-msgstr ""
-
-#: Views/SensorsWindow.xaml
-msgid "Nothing found"
 msgstr ""
 
 #: Views/SensorsWindow.xaml
@@ -2226,6 +2242,10 @@ msgstr ""
 
 #: Views/SensorsWindow.xaml
 msgid "SENT"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Nothing found"
 msgstr ""
 
 #: Views/SensorsWindow.xaml
@@ -2369,6 +2389,14 @@ msgstr ""
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Views/SensorsWindow.xaml
 msgid "Sensors matching “{0}”"
+msgstr ""
+
+#: Views/SensorsWindow.xaml.cs
+msgid "Choose a program file"
+msgstr ""
+
+#: Views/SensorsWindow.xaml.cs
+msgid "Programs"
 msgstr ""
 
 #: Views/WhatsNewWindow.xaml

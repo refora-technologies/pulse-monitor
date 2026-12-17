@@ -37,7 +37,7 @@ class Program
     static int Main()
     {
         Console.WriteLine("Network use\n");
-        Events(); Addresses(); Tally(); Names(); Where(); Graph(); Limits(); FirstTime(); Line(); History(); Damage(); Tidy(); Summary(); Table(); Texts(); Cost();
+        Events(); Addresses(); Tally(); Names(); Where(); Graph(); Limits(); Apps(); FirstTime(); Line(); History(); Damage(); Tidy(); Summary(); Table(); Texts(); Cost();
         Console.WriteLine($"\n{_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
     }
@@ -375,6 +375,32 @@ class Program
         var month = new[] { (day.AddDays(-14), new List<MinuteUse> { new(0, "a", "x.com", 100, 0) }), (day.AddDays(-7), new List<MinuteUse>()), (day, new List<MinuteUse> { new(5, "a", "x.com", 200, 0), new(5, "b", "x.com", 900, 0) }) };
         rows = NetworkScale.Hours(month, day.AddDays(-29), day, DayOfWeek.Monday, app: "a");
         Check("a month is a usual week, from the first day there is", rows.Count == 7 && rows[0].Day.DayOfWeek == DayOfWeek.Monday && rows[6].Day.DayOfWeek == DayOfWeek.Sunday && rows[2].Hours[0] == 100, $"{rows[2].Hours[0]}");
+    }
+
+    static void Apps()
+    {
+        Console.WriteLine("\nThe apps to choose from:");
+        var store = Path.Combine(Path.GetTempPath(), "pulse-store-" + Guid.NewGuid().ToString("N")[..8], "Maker.App_1.2.3.0_x64__abc");
+        Directory.CreateDirectory(store);
+        File.WriteAllText(Path.Combine(store, "AppxManifest.xml"), "<Package xmlns='http://schemas.microsoft.com/appx/manifest/foundation/windows10'><Applications><Application Id='Site' StartPage='https://x.com'/><Application Id='App' Executable='bin/App.exe'/></Applications></Package>");
+        var found = StartMenu.Apps(new StartMenuEntry[]
+        {
+            new("Browser (Private)", @"C:\B\browser.exe", "--private", "", ""), new("Browser", @"C:\B\browser.exe", "", "", ""), new("Mail", @"C:\B\browser_proxy.exe", "--app-id=x", "", ""),
+            new("IDE 24", @"C:\IDE-24\bin\ide64.exe", "", "", ""), new("IDE 20", @"C:\IDE-20\bin\ide64.exe", "--home x", "", ""), new("Chat", @"C:\U\Chat\Chat.exe", "", "", ""),
+            new("Uninstall Chat", @"C:\U\Chat\unins000.exe", "", "", ""), new("Uninstall Call", @"C:\U\Call\uninstall\Installer.exe", "/uninstall", "", ""), new("Manual", @"C:\U\Chat\manual.chm", "", "", ""),
+            new("Command Prompt", @"C:\Windows\System32\cmd.exe", "", "", ""), new("Windows Cleaner", @"C:\WindowsCleaner\clean.exe", "", "", ""), new("Website", "", "", "", "https://x.com"),
+            new("Store app", "", "", store, "Maker.App_abc!App"), new("Store site", "", "", store, "Maker.App_abc!Site"), new("Gone", "", "", store + "x", "Gone!App"),
+        }, @"C:\Windows");
+        var names = string.Join(", ", found.Select(a => a.Name));
+        Check("every app is there once, by its own name", names == "Browser, Chat, IDE 20, IDE 24, Store app, Windows Cleaner", names);
+        Check("a Store app is its program", found.Single(a => a.Name == "Store app").File == Path.Combine(store, "bin", "App.exe"));
+        Check("an app that moves with each update is the same one when it goes online", NetworkSummary.AppKey(@"C:\U\Chat\app-1.0.9274\Chat.exe") == NetworkSummary.AppKey(found.Single(a => a.Name == "Chat").File));
+        Directory.Delete(Path.GetDirectoryName(store)!, true);
+        string Key(string file) => NetworkSummary.AppKey(file);
+        const string shop = @"C:\Program Files\WindowsApps\";
+        var limit = new NetworkLimit { App = Key(shop + @"Maker.Music_1.2.0.0_x64__abc\MusicStarter.exe"), Bytes = 5 };
+        Check("a Store app is the same app whichever of its programs goes online", limit.Counts(Key(shop + @"Maker.Music_1.3.0.0_x64__abc\bin\Music.exe"), "x.com") && !limit.Counts(Key(shop + @"Maker.Mail_1.3.0.0_x64__abc\Mail.exe"), "x.com"));
+        Check("any other program is only itself", !NetworkSummary.SameApp(@"C:\Office\Word.exe", @"C:\Office\Mail.exe") && NetworkSummary.SameApp(@"C:\Office\Word.exe", @"c:\office\WORD.EXE"));
     }
 
     static void Limits()

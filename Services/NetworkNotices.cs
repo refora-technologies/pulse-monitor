@@ -85,7 +85,7 @@ public sealed class NetworkNotices : IDisposable
     private static (string Title, string Text) Words(LimitState state, int percent)
     {
         string most = NetworkText.Plain(NetworkText.Amount(state.Limit.Bytes)), used = NetworkText.Amount(state.Used);
-        string name = state.Limit.IsEverything ? "" : NetworkNames.App(state.Limit.File).Name;
+        string name = state.Limit.IsEverything ? "" : AppChoice.Of(state.Limit).Name;
         string next = NetworkUseViewModel.Day(state.Next.ToDateTime(TimeOnly.MinValue), "d MMM");
         bool day = state.Limit.Every == LimitEvery.Day;
         string again = day ? Lang.T("It starts again at midnight.") : Lang.T("It starts again on {0}.", next);

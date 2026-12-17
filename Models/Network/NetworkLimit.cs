@@ -20,6 +20,10 @@ public sealed class NetworkLimit
     /// The file the app was last seen as, for its name and icon.
     public string File { get; set; } = "";
 
+    /// What it was called where it was chosen. An app that has not been online yet goes by its name
+    /// in the Start menu, which may not be the one in its file.
+    public string Name { get; set; } = "";
+
     public long Bytes { get; set; }
     public LimitEvery Every { get; set; } = LimitEvery.Month;
 
@@ -93,7 +97,7 @@ public sealed class NetworkLimit
 
     /// Whether this app's traffic with this place counts: the app's own, and never the home network.
     public bool Counts(string appKey, string place) =>
-        (IsEverything || string.Equals(App, appKey, StringComparison.OrdinalIgnoreCase)) && PlaceKey.Name(place) != PlaceKey.Local;
+        (IsEverything || NetworkSummary.SameApp(App, appKey)) && PlaceKey.Name(place) != PlaceKey.Local;
 
     // ── The file ───────────────────────────────────────────────────────────
 

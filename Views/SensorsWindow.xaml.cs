@@ -1,6 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using Pulse.Models;
 using Pulse.ViewModels;
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 
@@ -179,6 +180,18 @@ public partial class SensorsWindow : Window
     {
         if ((sender as FrameworkElement)?.DataContext is not AppChoice app) return;
         Limits.Choose(app);
+        ShowLimitForm();
+    }
+
+    private void LimitFile_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = Lang.T("Choose a program file"), Filter = Lang.T("Programs") + "|*.exe;*.lnk", CheckFileExists = true,
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+        };
+        if (dialog.ShowDialog(this) != true || !dialog.FileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) return;
+        Limits.ChooseFile(dialog.FileName);
         ShowLimitForm();
     }
 

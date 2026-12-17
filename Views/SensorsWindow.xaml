@@ -2,6 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:v="clr-namespace:Pulse.Views"
+        xmlns:vm="clr-namespace:Pulse.ViewModels"
         xmlns:conv="clr-namespace:Pulse.Converters"
         xmlns:local="clr-namespace:Pulse.Views"
         Title="{v:T 'Pulse — Sensors'}"
@@ -442,6 +443,15 @@
             </Setter>
         </Style>
 
+        <!-- An app's icon, with a plain one in its place until it is read. -->
+        <DataTemplate x:Key="AppIcon">
+            <Grid>
+                <Viewbox x:Name="Plain" Margin="1" Visibility="Collapsed"><TextBlock Text="{Binding Glyph}" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource Text3}"/></Viewbox>
+                <Image x:Name="Own" Source="{Binding Icon, IsAsync=True}" RenderOptions.BitmapScalingMode="HighQuality"/>
+            </Grid>
+            <DataTemplate.Triggers><Trigger SourceName="Own" Property="Source" Value="{x:Null}"><Setter TargetName="Plain" Property="Visibility" Value="Visible"/></Trigger></DataTemplate.Triggers>
+        </DataTemplate>
+
         <!-- ═══ DATA LIMITS: how each stands, or setting one ═══ -->
         <DataTemplate x:Key="LimitsPanel">
             <StackPanel Margin="0,0,0,24">
@@ -532,8 +542,7 @@
                                                                     <StackPanel>
                                                                         <DockPanel>
                                                                             <Grid Width="16" Height="16" Margin="0,0,9,0">
-                                                                                <TextBlock Text="{Binding App.Glyph}" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource Text3}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                                                <Image Source="{Binding App.Icon}" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                                                <ContentControl Content="{Binding App}" ContentTemplate="{StaticResource AppIcon}" Focusable="False"/>
                                                                             </Grid>
                                                                             <TextBlock x:Name="Amount" DockPanel.Dock="Right" Text="{Binding UsedOfMost}" FontSize="11.5" FontWeight="SemiBold" Foreground="{Binding Bar}" Margin="12,0,0,0" VerticalAlignment="Center"/>
                                                                             <TextBlock TextTrimming="CharacterEllipsis" VerticalAlignment="Center"><Run Text="{Binding Name, Mode=OneWay}" FontSize="12" Foreground="{StaticResource Text1}"/><Run Text=" "/><Run Text="{Binding Every, Mode=OneWay}" FontSize="10.5" Foreground="{StaticResource Text3}"/></TextBlock>
@@ -588,7 +597,7 @@
                             <!-- Which app: the list, until one is chosen. -->
                             <StackPanel Visibility="{Binding PicksApp, Converter={StaticResource BoolToVis}}">
                                 <DockPanel Margin="0,0,0,8">
-                                    <TextBlock DockPanel.Dock="Right" Text="{v:T 'Used in the last 30 days'}" FontSize="10.5" Foreground="{StaticResource Text3}" VerticalAlignment="Bottom" Margin="0,0,16,0"/>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource QuietBtn}" Foreground="{StaticResource Accent}" Content="{v:T 'Choose a program file…'}" Click="LimitFile_Click" Padding="12,0,0,0" MinHeight="20"/>
                                     <Border Background="{StaticResource Inset}" CornerRadius="8" BorderBrush="{StaticResource Line}" BorderThickness="1" Height="32" Padding="11,0" Width="300" HorizontalAlignment="Left">
                                         <Grid>
                                             <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{StaticResource Text3}" VerticalAlignment="Center"/>
@@ -604,33 +613,39 @@
                                         </Grid>
                                     </Border>
                                 </DockPanel>
-                                <ScrollViewer MaxHeight="238" VerticalScrollBarVisibility="Auto" Margin="-8,0,-8,0" Focusable="False">
-                                    <ItemsControl ItemsSource="{Binding Choices}" Margin="0,0,16,0">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <Button Click="LimitApp_Click" Cursor="Hand" FocusVisualStyle="{StaticResource FocusRing}" AutomationProperties.Name="{Binding Name}">
-                                                    <Button.Template>
-                                                        <ControlTemplate TargetType="Button">
-                                                            <Border x:Name="Row" CornerRadius="6" Background="Transparent" Padding="8,7">
-                                                                <DockPanel>
-                                                                    <Grid Width="16" Height="16" Margin="0,0,9,0">
-                                                                        <TextBlock Text="{Binding Glyph}" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource Text3}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                                        <Image Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality"/>
-                                                                    </Grid>
-                                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Used}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Text2}" Margin="12,0,0,0"/>
-                                                                    <TextBlock DockPanel.Dock="Right" Text="{v:T 'has a limit'}" FontSize="10.5" Foreground="{StaticResource Accent}" Margin="12,0,0,0" VerticalAlignment="Center" Visibility="{Binding HasLimit, Converter={StaticResource BoolToVis}}"/>
-                                                                    <TextBlock TextTrimming="CharacterEllipsis" VerticalAlignment="Center"><Run Text="{Binding Name, Mode=OneWay}" FontSize="12" Foreground="{StaticResource Text1}"/><Run Text=" "/><Run Text="{Binding Detail, Mode=OneWay}" FontSize="10.5" Foreground="{StaticResource Text3}"/></TextBlock>
-                                                                </DockPanel>
-                                                            </Border>
-                                                            <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#191920"/></Trigger></ControlTemplate.Triggers>
-                                                        </ControlTemplate>
-                                                    </Button.Template>
-                                                </Button>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </ScrollViewer>
-                                <TextBlock Text="{v:T 'Nothing found'}" FontSize="12" Foreground="{StaticResource Text3}" Margin="0,4,0,8" Visibility="{Binding NoChoices, Converter={StaticResource BoolToVis}}"/>
+                                <ItemsControl ItemsSource="{Binding Rows}" Margin="-8,0,-8,0" MaxHeight="290" Focusable="False" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel Margin="0,0,16,0"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.Template>
+                                        <ControlTemplate TargetType="ItemsControl">
+                                            <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto" Focusable="False"><ItemsPresenter/></ScrollViewer>
+                                        </ControlTemplate>
+                                    </ItemsControl.Template>
+                                    <ItemsControl.Resources>
+                                        <DataTemplate DataType="{x:Type vm:AppHeading}">
+                                            <TextBlock Text="{Binding Text}" FontSize="10.5" Foreground="{StaticResource Text3}" Margin="8,8,8,4"/>
+                                        </DataTemplate>
+                                        <DataTemplate DataType="{x:Type vm:AppChoice}">
+                                            <Button Click="LimitApp_Click" Cursor="Hand" FocusVisualStyle="{StaticResource FocusRing}" AutomationProperties.Name="{Binding Name}">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="Row" CornerRadius="6" Background="Transparent" Padding="8,7">
+                                                            <DockPanel>
+                                                                <Grid Width="16" Height="16" Margin="0,0,9,0">
+                                                                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource AppIcon}" Focusable="False"/>
+                                                                </Grid>
+                                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Used}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Text2}" Margin="12,0,0,0"/>
+                                                                <TextBlock DockPanel.Dock="Right" Text="{v:T 'has a limit'}" FontSize="10.5" Foreground="{StaticResource Accent}" Margin="12,0,0,0" VerticalAlignment="Center" Visibility="{Binding HasLimit, Converter={StaticResource BoolToVis}}"/>
+                                                                <TextBlock TextTrimming="CharacterEllipsis" VerticalAlignment="Center"><Run Text="{Binding Name, Mode=OneWay}" FontSize="12" Foreground="{StaticResource Text1}"/><Run Text=" "/><Run Text="{Binding Detail, Mode=OneWay}" FontSize="10.5" Foreground="{StaticResource Text3}"/></TextBlock>
+                                                            </DockPanel>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#191920"/></Trigger></ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.Resources>
+                                </ItemsControl>
+                                <TextBlock Text="{Binding NothingText}" FontSize="12" Foreground="{StaticResource Text3}" Margin="0,4,0,8" Visibility="{Binding NoChoices, Converter={StaticResource BoolToVis}}"/>
                             </StackPanel>
 
                             <!-- How much, and what it will do. -->
@@ -638,8 +653,7 @@
                                 <StackPanel>
                                     <DockPanel Margin="0,0,0,14" Visibility="{Binding HasApp, Converter={StaticResource BoolToVis}}">
                                         <Grid Width="20" Height="20" Margin="0,0,10,0">
-                                            <TextBlock Text="{Binding App.Glyph}" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="{StaticResource Text3}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                            <Image Source="{Binding App.Icon}" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                            <ContentControl Content="{Binding App}" ContentTemplate="{StaticResource AppIcon}" Focusable="False"/>
                                         </Grid>
                                         <Button DockPanel.Dock="Right" Style="{StaticResource QuietBtn}" Content="{v:T 'Another app'}" Click="LimitAnother_Click" Padding="12,0,0,0" MinHeight="20" Visibility="{Binding CanPickAnother, Converter={StaticResource BoolToVis}}"/>
                                         <TextBlock Text="{Binding App.Name}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Text1}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>

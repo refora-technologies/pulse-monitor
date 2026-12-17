@@ -72,7 +72,7 @@ public sealed class NetworkLimitService : IDisposable
     {
         lock (_gate)
         {
-            _limits.RemoveAll(l => string.Equals(l.App, limit.App, StringComparison.OrdinalIgnoreCase));
+            _limits.RemoveAll(l => NetworkSummary.SameApp(l.App, limit.App));
             _limits.Add(limit);
             _counted.Clear();
             Save();
@@ -154,8 +154,8 @@ public sealed class NetworkLimitService : IDisposable
         foreach (var use in reading.Uses)
         {
             var key = NetworkSummary.AppKey(use.App);
-            if (!_limits.Any(l => l.Pause && string.Equals(l.App, key, StringComparison.OrdinalIgnoreCase))) continue;
-            if (!_files.TryGetValue(key, out var files)) _files[key] = files = new(StringComparer.OrdinalIgnoreCase);
+            if (_limits.FirstOrDefault(l => l.Pause && !l.IsEverything && NetworkSummary.SameApp(l.App, key)) is not { } limit) continue;
+            if (!_files.TryGetValue(limit.App, out var files)) _files[limit.App] = files = new(StringComparer.OrdinalIgnoreCase);
             files.Add(use.App);
         }
     }
@@ -171,7 +171,7 @@ public sealed class NetworkLimitService : IDisposable
 
     private bool IsPaused(NetworkLimit limit)
     {
-        lock (_gate) return !limit.IsEverything && _pause.Paused.Any(f => string.Equals(NetworkSummary.AppKey(f), limit.App, StringComparison.OrdinalIgnoreCase));
+        lock (_gate) return !limit.IsEverything && _pause.Paused.Any(f => NetworkSummary.SameApp(NetworkSummary.AppKey(f), limit.App));
     }
 
     private LimitState State(NetworkLimit limit)

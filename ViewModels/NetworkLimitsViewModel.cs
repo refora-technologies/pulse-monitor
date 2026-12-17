@@ -111,7 +111,11 @@ public sealed class NetworkLimitsViewModel : BaseViewModel
     private string _amount = "", _startDay = "1", _already = "", _problem = "", _find = "";
     private LimitEvery _every = LimitEvery.Month;
     private AppChoice? _app;
-    private List<AppChoice> _all = new();
+    private List<AppChoice> _used = new(), _all = new();
+
+    /// The apps on this PC, kept for the next time the list is opened and read again behind it.
+    private static List<InstalledApp>? _installed;
+    private bool _isLooking;
 
     /// What each app used on each of the last days, so a limit is chosen knowing it. Empty is everything.
     private Dictionary<string, Dictionary<DateOnly, long>> _daily = new(StringComparer.OrdinalIgnoreCase);
@@ -158,9 +162,20 @@ public sealed class NetworkLimitsViewModel : BaseViewModel
         foreach (var name in new[] { nameof(Problem), nameof(IsAmountWrong), nameof(IsDayWrong), nameof(IsAlreadyWrong), nameof(IsLowerWrong) }) OnPropertyChanged(name);
     }
 
-    public string FindApp { get => _find; set { if (Set(ref _find, value)) OnPropertyChanged(nameof(Choices)); } }
-    public IReadOnlyList<AppChoice> Choices => _all.Where(a => NetworkText.Matches(FindApp, a.Name, a.Detail)).Take(50).ToList();
+    public string FindApp { get => _find; set { if (Set(ref _find, value)) Found(); } }
+    public IReadOnlyList<AppChoice> Choices { get; private set; } = Array.Empty<AppChoice>();
+
+    /// The same with a heading over each part: what has been online, then the other apps on this PC.
+    public IReadOnlyList<object> Rows { get; private set; } = Array.Empty<object>();
     public bool NoChoices => Choices.Count == 0;
+    public string NothingText => _installed is null ? Lang.T("Looking for the apps on this PC…") : Lang.T("No app by that name. You can choose its program file instead.");
+
+    private void Found()
+    {
+        Choices = _all.Where(a => NetworkText.Matches(FindApp, a.Name, a.Detail, a.Also)).ToList();
+        Rows = Choices.GroupBy(a => a.IsUsed).SelectMany(g => g.Prepend<object>(new AppHeading(g.Key ? Lang.T("Used in the last 30 days") : Lang.T("Also on this PC")))).ToList();
+        foreach (var name in new[] { nameof(Choices), nameof(Rows), nameof(NoChoices), nameof(NothingText) }) OnPropertyChanged(name);
+    }
     public AppChoice? App => _app;
 
     /// Windows and its services are told about, never paused.
@@ -180,7 +195,8 @@ public sealed class NetworkLimitsViewModel : BaseViewModel
     private void Shown()
     {
         foreach (var name in new[] { nameof(IsNew), nameof(EditTitle), nameof(DoneText), nameof(ForEverything), nameof(ForOneApp), nameof(PicksApp), nameof(HasApp), nameof(CanPickAnother), nameof(ShowsForm), nameof(App),
-                                     nameof(CanPauseApp), nameof(CannotPauseApp), nameof(InGb), nameof(InMb), nameof(IsDay), nameof(IsWeek), nameof(IsMonth), nameof(Choices), nameof(NoChoices) }) OnPropertyChanged(name);
+                                     nameof(CanPauseApp), nameof(CannotPauseApp), nameof(InGb), nameof(InMb), nameof(IsDay), nameof(IsWeek), nameof(IsMonth) }) OnPropertyChanged(name);
+        Found();
         Explain();
     }
 
@@ -195,15 +211,15 @@ public sealed class NetworkLimitsViewModel : BaseViewModel
     /// A limit for this app: the one it has, or a new one.
     public void For(string key, string file)
     {
-        _editing = NetworkLimitService.Instance.States().FirstOrDefault(s => string.Equals(s.Limit.App, key, StringComparison.OrdinalIgnoreCase))?.Limit;
-        Fill(_editing ?? new NetworkLimit(), everything: false, AppChoice.Of(key, file));
+        _editing = NetworkLimitService.Instance.States().FirstOrDefault(s => NetworkSummary.SameApp(s.Limit.App, key))?.Limit;
+        Fill(_editing ?? new NetworkLimit(), everything: false, _editing is null ? AppChoice.Of(key, file) : AppChoice.Of(_editing));
         ReadUse();
     }
 
     public void Edit(LimitRow row)
     {
         _editing = row.State.Limit;
-        Fill(_editing, _editing.IsEverything, _editing.IsEverything ? null : AppChoice.Of(_editing.App, _editing.File));
+        Fill(_editing, _editing.IsEverything, _editing.IsEverything ? null : AppChoice.Of(_editing));
         ReadUse();
     }
 
@@ -216,6 +232,7 @@ public sealed class NetworkLimitsViewModel : BaseViewModel
         _already = limit.AlreadyIn(Stretch(limit).From) is > 0 and var a ? Number(a / (double)(1L << 30)) : "";
         _forEverything = everything; _app = app;
         OnPropertyChanged("");
+        Found();
         Explain();
         IsEditing = true;
     }
@@ -248,9 +265,8 @@ public sealed class NetworkLimitsViewModel : BaseViewModel
                     own[day] = own.GetValueOrDefault(day) + use.Down + use.Up;
                 }
             }
-            var limited = NetworkLimitService.Instance.States().Select(s => s.Limit.App).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var all = daily.Where(d => d.Key.Length > 0).OrderByDescending(d => d.Value.Values.Sum())
-                .Select(d => AppChoice.Of(d.Key, files[d.Key]) with { Used = NetworkText.Amount(d.Value.Values.Sum()), HasLimit = limited.Contains(d.Key) }).ToList();
+                .Select(d => AppChoice.Of(d.Key, files[d.Key]) with { Used = NetworkText.Amount(d.Value.Values.Sum()) }).ToList();
             return (daily, all);
         }).ContinueWith(task =>
         {
@@ -259,10 +275,37 @@ public sealed class NetworkLimitsViewModel : BaseViewModel
                 LogService.Warn(nameof(NetworkLimitsViewModel), $"What the apps used could not be read: {task.Exception!.InnerException?.GetType().Name}");
                 return;
             }
-            (_daily, _all) = task.Result;
-            OnPropertyChanged(nameof(Choices)); OnPropertyChanged(nameof(NoChoices));
+            (_daily, _used) = task.Result;
+            Together();
             Explain();
+            ReadInstalled();
         }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.FromCurrentSynchronizationContext());
+    }
+
+    /// The other apps on this PC, for a limit set before an app has used anything.
+    private void ReadInstalled()
+    {
+        if (_isLooking) return;
+        _isLooking = true;
+        Task.Run(InstalledApps.Read).ContinueWith(task =>
+        {
+            _isLooking = false;
+            if (task.IsFaulted) LogService.Warn(nameof(NetworkLimitsViewModel), $"The apps on this PC could not be read: {task.Exception!.InnerException?.GetType().Name}");
+            _installed = task.IsFaulted ? _installed ?? new() : task.Result;
+            Together();
+        }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.FromCurrentSynchronizationContext());
+    }
+
+    /// What has been online, the largest first, then every other app on this PC by its name.
+    private void Together()
+    {
+        var limited = NetworkLimitService.Instance.States().Where(s => !s.Limit.IsEverything).Select(s => s.Limit.App).ToList();
+        var others = (_installed ?? new()).Select(a => new AppChoice(NetworkSummary.AppKey(a.File), a.File, a.Name, AppChoice.FileName(a.File))).ToList();
+        var all = new List<AppChoice>();
+        foreach (var app in _used) all.Add(app with { IsUsed = true, Also = others.FirstOrDefault(o => NetworkSummary.SameApp(o.Key, app.Key))?.Name ?? "" });
+        others.RemoveAll(o => _used.Any(a => NetworkSummary.SameApp(o.Key, a.Key)));
+        _all = all.Concat(others).Select(a => a with { HasLimit = limited.Any(l => NetworkSummary.SameApp(l, a.Key)) }).ToList();
+        Found();
     }
 
     private static string Number(double n) => Math.Round(n, 2).ToString("0.##", CultureInfo.CurrentCulture);
@@ -278,6 +321,13 @@ public sealed class NetworkLimitsViewModel : BaseViewModel
         if (app.HasLimit) { For(app.Key, app.File); return; }
         _app = app; Say(Box.None, "");
         Shown();
+    }
+
+    /// A program that is in no list, by its file.
+    public void ChooseFile(string file)
+    {
+        var key = NetworkSummary.AppKey(file);
+        Choose(_all.FirstOrDefault(a => NetworkSummary.SameApp(a.Key, key)) ?? AppChoice.Of(key, file));
     }
 
     public void ChooseAnother() { _app = null; Say(Box.None, ""); Shown(); }
@@ -296,7 +346,7 @@ public sealed class NetworkLimitsViewModel : BaseViewModel
 
         var limit = new NetworkLimit
         {
-            App = ForEverything ? "" : App!.Key, File = ForEverything ? "" : App!.File, Bytes = (long)(amount * (InGb ? 1L << 30 : 1L << 20)),
+            App = ForEverything ? "" : App!.Key, File = ForEverything ? "" : App!.File, Name = ForEverything ? "" : App!.Name, Bytes = (long)(amount * (InGb ? 1L << 30 : 1L << 20)),
             Every = _every, StartDay = day, Tell = Tell, Pause = PauseApp && CanPauseApp, Already = (long)(already * (1L << 30)),
         };
         limit.AlreadyFrom = Stretch(limit).From;
@@ -311,7 +361,7 @@ public sealed class NetworkLimitsViewModel : BaseViewModel
 
         // Usual is an average over days there is a record of, not over days Pulse was not there.
         int length = _every switch { LimitEvery.Day => 1, LimitEvery.Week => 7, _ => 30 };
-        Usual = own is null || recorded == 0 ? Lang.T("Nothing is recorded for it yet.")
+        Usual = own is null || recorded == 0 ? ForEverything ? Lang.T("Nothing is recorded for it yet.") : Lang.T("Not seen online yet. If it goes online through another program of its own, that one shows in the list once it has.")
             : recorded < 3 ? Lang.T("Used so far: {0}", NetworkText.Amount(own.Values.Sum()))
             : _every switch
             {
@@ -360,15 +410,33 @@ public sealed class NetworkLimitsViewModel : BaseViewModel
 }
 
 /// An app a limit can be for.
-public sealed record AppChoice(string Key, string File, string Name, string Detail, ImageSource? Icon)
+public sealed record AppChoice(string Key, string File, string Name, string Detail)
 {
     /// Over the last month, for the list.
     public string Used { get; init; } = "";
     public bool HasLimit { get; init; }
+    public bool IsUsed { get; init; }
 
-    public static AppChoice Of(string key, string file) { var (name, detail, icon) = NetworkNames.App(file); return new(key, file, name, detail, icon); }
-    public string Glyph => Icon is not null ? "" : AppPause.CanPause(File) ? "\uE737" : "\uE713";
+    /// What the Start menu calls it, when the program's own file says something else.
+    public string Also { get; init; } = "";
+
+    /// <summary>Read from the program's file when it is first drawn.</summary>
+    /// <remarks>
+    /// Bound with IsAsync, so not on the interface's thread: an antivirus may hold up the first
+    /// look into a program for many seconds (18 were measured for one).
+    /// </remarks>
+    public ImageSource? Icon => NetworkNames.App(File).Icon;
+
+    /// Until then, or when it has none.
+    public string Glyph => AppPause.CanPause(File) ? "\uE737" : "\uE713";
+
+    public static AppChoice Of(string key, string file) { var (name, detail, _) = NetworkNames.App(file); return new(key, file, name, detail); }
+    public static AppChoice Of(NetworkLimit limit) => string.IsNullOrEmpty(limit.Name) ? Of(limit.App, limit.File) : new(limit.App, limit.File, limit.Name, FileName(limit.File));
+    public static string FileName(string file) => file[(file.LastIndexOf('\\') + 1)..];
 }
+
+/// Over a part of the list of apps.
+public sealed record AppHeading(string Text);
 
 /// One limit as the card shows it.
 public sealed class LimitRow
@@ -379,7 +447,7 @@ public sealed class LimitRow
     public LimitRow(LimitState state)
     {
         State = state;
-        if (!state.Limit.IsEverything) App = AppChoice.Of(state.Limit.App, state.Limit.File);
+        if (!state.Limit.IsEverything) App = AppChoice.Of(state.Limit);
     }
 
     private static readonly Brush Fine = NetworkGraph.Solid(0xFF, 0x8B, 0x6C, 0xF0), Close = NetworkGraph.Solid(0xFF, 0xD9, 0xA0, 0x33), Over = NetworkGraph.Solid(0xFF, 0xEB, 0x62, 0x63);

@@ -566,6 +566,22 @@ msgid "Save"
 msgstr "Guardar"
 
 #: ViewModels/NetworkLimitsViewModel.cs
+msgid "Looking for the apps on this PC…"
+msgstr "Buscando las aplicaciones de este equipo…"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "No app by that name. You can choose its program file instead."
+msgstr "Ninguna aplicación con ese nombre. También puede elegir su archivo de programa."
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Used in the last 30 days"
+msgstr "Usado en los últimos 30 días"
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Also on this PC"
+msgstr "También en este equipo"
+
+#: ViewModels/NetworkLimitsViewModel.cs
 msgid "Type how much, such as 20."
 msgstr "Escribe cuánto, por ejemplo 20."
 
@@ -596,6 +612,10 @@ msgstr "Este PC"
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "Nothing is recorded for it yet."
 msgstr "Aún no hay nada registrado."
+
+#: ViewModels/NetworkLimitsViewModel.cs
+msgid "Not seen online yet. If it goes online through another program of its own, that one shows in the list once it has."
+msgstr "Aún no se ha visto conectada. Si se conecta con otro programa propio, ese aparecerá en la lista cuando lo haga."
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkLimitsViewModel.cs
@@ -2089,8 +2109,8 @@ msgid "One app"
 msgstr "Una aplicación"
 
 #: Views/SensorsWindow.xaml
-msgid "Used in the last 30 days"
-msgstr "Usado en los últimos 30 días"
+msgid "Choose a program file…"
+msgstr "Elegir un archivo de programa…"
 
 #: Views/SensorsWindow.xaml
 msgid "Find an app"
@@ -2099,10 +2119,6 @@ msgstr "Buscar una aplicación"
 #: Views/SensorsWindow.xaml
 msgid "has a limit"
 msgstr "tiene límite"
-
-#: Views/SensorsWindow.xaml
-msgid "Nothing found"
-msgstr "No se encontró nada"
 
 #: Views/SensorsWindow.xaml
 msgid "Another app"
@@ -2227,6 +2243,10 @@ msgstr "RECIBIDO"
 #: Views/SensorsWindow.xaml
 msgid "SENT"
 msgstr "ENVIADO"
+
+#: Views/SensorsWindow.xaml
+msgid "Nothing found"
+msgstr "No se encontró nada"
 
 #: Views/SensorsWindow.xaml
 msgid "PLACES"
@@ -2370,6 +2390,14 @@ msgstr "Todas las partes de este PC de un vistazo. Abre una para ver todos sus s
 #: Views/SensorsWindow.xaml
 msgid "Sensors matching “{0}”"
 msgstr "Sensores que coinciden con «{0}»"
+
+#: Views/SensorsWindow.xaml.cs
+msgid "Choose a program file"
+msgstr "Elegir un archivo de programa"
+
+#: Views/SensorsWindow.xaml.cs
+msgid "Programs"
+msgstr "Programas"
 
 #: Views/WhatsNewWindow.xaml
 msgid "What's New"
