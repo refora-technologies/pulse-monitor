@@ -483,7 +483,8 @@ class Program
         }
         Check("drawing all the time: in after ten seconds", GoesIn("Heavy", (20, 60f)) == 10, $"{GoesIn("Heavy", (20, 60f))}");
         Check("scrolling a page now and then: never", GoesIn("Heavy", (6, 60f), (2, null), (6, 60f), (1, 3f), (9, 60f)) == -1);
-        Check("a film is not heavy, and is drawn all the time", GoesIn("Heavy", (30, 12f)) == -1 && GoesIn("Most", (30, 24f)) == 10 && GoesIn("Most", (30, 2f)) == -1);
+        Check("a slow video is not heavy, and is drawn all the time", GoesIn("Heavy", (30, 6f)) == -1 && GoesIn("Most", (30, 6f)) == 10 && GoesIn("Most", (4, 6f), (1, 0f), (20, 6f)) == 10);
+        Check("one that stops is not", GoesIn("Most", (8, 6f), (1, null), (8, 6f)) == -1);
 
         var w = Activator.CreateInstance(type)!;
         bool Stopped(bool drew, double at) => (bool)type.GetMethod("HasJustStopped")!.Invoke(w, new object[] { drew, t0.AddSeconds(at) })!;
@@ -505,6 +506,19 @@ class Program
               && found < source.IndexOf("Verdict.Unrecognised : Verdict.WhileDrawing", StringComparison.Ordinal));
         Check("the frame capture runs where it is needed to judge",
               Source("Services/FpsService.cs").Contains("bool wanted      = active.Contains(\"fps\") || lowOn || judging;"));
+
+        // A block left by the Pulse before is taken over only when an administrator made it. One
+        // made here belongs to whoever runs this: an administrator on GitHub, nobody special elsewhere.
+        using (var block = System.IO.MemoryMappedFiles.MemoryMappedFile.CreateNew(null, 4096))
+        using (var me = System.Security.Principal.WindowsIdentity.GetCurrent())
+        {
+            var made = (bool)T("Pulse.Services.InGame.InGameBlockWriter").GetMethod("MadeByAnAdministrator", Any)!.Invoke(null, new object[] { block.SafeMemoryMappedFileHandle.DangerousGetHandle() })!;
+            var owner = me.Owner!;
+            bool special = owner.IsWellKnown(System.Security.Principal.WellKnownSidType.BuiltinAdministratorsSid) || owner.IsWellKnown(System.Security.Principal.WellKnownSidType.LocalSystemSid);
+            Check("a block is taken over only from an administrator", made == special, $"made by one: {special}, said: {made}");
+        }
+        var writer = Source("Services/InGame/InGameBlockWriter.cs");
+        Check("and any other is let go", writer.Contains("error == ERROR_ALREADY_EXISTS && MadeByAnAdministrator(_mapping)") && writer.Contains("else if (error == ERROR_ALREADY_EXISTS)"));
         Check("both sides number the states alike", Regex.IsMatch(Header(), @"DrawsParts = 5,") && (uint)Convert.ToUInt32(Enum.Parse(T("Pulse.Services.InGame.InGameLoader").GetNestedType("State", Any)!, "DrawsParts")) == 5);
     }
 

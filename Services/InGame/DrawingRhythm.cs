@@ -18,8 +18,15 @@ internal sealed class DrawingRhythm
     /// click somewhere in it keeps it drawing, so the overlay does not come and go.
     public static readonly TimeSpan Back = TimeSpan.FromSeconds(5);
 
-    /// Frames a second that count as drawing all the time. A film has 24.
-    public static float Enough(OverlayReach reach) => reach == OverlayReach.Most ? 10 : 20;
+    /// <summary>The frames a second it takes.</summary>
+    /// <remarks>
+    /// None in particular at the widest reach: what matters there is that no frame is long in
+    /// coming, and a recording of a screen plays at six a second with gaps of up to one.
+    /// </remarks>
+    public static float Enough(OverlayReach reach) => reach == OverlayReach.Most ? 0 : 20;
+
+    /// Without a new frame for this long, it has stopped.
+    public const ulong StoppedMs = 2000;
 
     private DateTime? _drawingSince, _backSince;
 

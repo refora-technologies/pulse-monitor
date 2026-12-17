@@ -35,11 +35,12 @@ internal sealed record InGameFrame(
 /// administrators may write it.
 /// </para>
 /// <para>
-/// If the block already exists when Pulse goes to create it, it is not used: its security is
-/// whatever its maker chose, and writing into it, or letting the overlay read from it, could put
-/// someone else's numbers in front of a player. Usually it is only a game still holding the block
-/// of the Pulse that ran a moment ago, which it lets go of seconds after the readings stop, so
-/// creating it is tried again a little later rather than given up on.
+/// The block may already exist when Pulse goes to create it: a program the overlay is in holds the
+/// block of the Pulse that ran before, and lets go with its next frame, which for one that is
+/// paused or minimised may be hours away. It is taken over when Windows says an administrator or
+/// Windows itself owns it, which no ordinary program can arrange. Any other is not used: its maker
+/// could write to it too, and put someone else's numbers in front of a player. Then creating it
+/// is tried again a little later.
 /// </para>
 /// </remarks>
 internal sealed class InGameBlockWriter : IDisposable
@@ -94,7 +95,9 @@ internal sealed class InGameBlockWriter : IDisposable
                 LogService.Warn(nameof(InGameBlockWriter), $"Could not create the in-game block ({error}).");
                 return false;
             }
-            if (error == ERROR_ALREADY_EXISTS)
+            if (error == ERROR_ALREADY_EXISTS && MadeByAnAdministrator(_mapping))
+                LogService.Info(nameof(InGameBlockWriter), "Carrying on with the in-game block of the Pulse that ran before; a program still holds it.");
+            else if (error == ERROR_ALREADY_EXISTS)
             {
                 CloseHandle(_mapping);
                 _mapping = IntPtr.Zero;
@@ -103,7 +106,7 @@ internal sealed class InGameBlockWriter : IDisposable
                 {
                     _toldRefused = true;
                     LogService.Warn(nameof(InGameBlockWriter),
-                        "The in-game block already exists, not made by this Pulse (most likely a game still holding the last one). Not used; trying again shortly.");
+                        "The in-game block already exists and was not made by Pulse. Not used; trying again shortly.");
                 }
                 return false;
             }
@@ -120,12 +123,24 @@ internal sealed class InGameBlockWriter : IDisposable
                 _mapping = IntPtr.Zero;
                 return false;
             }
+            // Counted on from where it stands, so a block taken over changes as readers expect.
+            _sequence = (uint)Marshal.ReadInt32(_view, OffSequence);
             return true;
         }
         finally
         {
             LocalFree(sd);
         }
+    }
+
+    /// <summary>Whether an administrator or Windows itself owns this.</summary>
+    /// <remarks>Windows lets only those make either of them an owner, so it cannot be claimed.</remarks>
+    internal static bool MadeByAnAdministrator(IntPtr handle)
+    {
+        const int KernelObject = 6, Owner = 1, LocalSystem = 22, Administrators = 26;
+        if (GetSecurityInfo(handle, KernelObject, Owner, out var maker, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, out var sd) != 0) return false;
+        try { return IsWellKnownSid(maker, Administrators) || IsWellKnownSid(maker, LocalSystem); }
+        finally { LocalFree(sd); }
     }
 
     /// <summary>
@@ -219,6 +234,9 @@ internal sealed class InGameBlockWriter : IDisposable
 
     [DllImport("advapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
     private static extern bool ConvertStringSecurityDescriptorToSecurityDescriptorW(string sddl, uint revision, out IntPtr sd, IntPtr size);
+    [DllImport("advapi32.dll")]
+    private static extern uint GetSecurityInfo(IntPtr handle, int type, int what, out IntPtr owner, IntPtr group, IntPtr dacl, IntPtr sacl, out IntPtr sd);
+    [DllImport("advapi32.dll")] private static extern bool IsWellKnownSid(IntPtr sid, int kind);
     [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
     private static extern IntPtr CreateFileMappingW(IntPtr file, ref SECURITY_ATTRIBUTES sa, uint protect, uint sizeHigh, uint sizeLow, string name);
     [DllImport("kernel32.dll", SetLastError = true)]

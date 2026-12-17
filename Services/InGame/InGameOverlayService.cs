@@ -258,7 +258,7 @@ public sealed class InGameOverlayService : IDisposable
         // A program that has stopped drawing would go on showing the overlay as it was. It is told
         // to draw nothing and asked to draw its window once more, and the window overlay shows.
         var rhythm = info.OnlyWhileDrawing && status is not null ? RhythmOf(pid) : null;
-        bool stopped = rhythm?.HasJustStopped(fresh, DateTime.UtcNow) == true;
+        bool stopped = rhythm?.HasJustStopped(status is { AgeMs: < DrawingRhythm.StoppedMs }, DateTime.UtcNow) == true;
         bool resting = rhythm is { IsResting: true };
         _writer.Write(frame with { Enabled = visible && !resting, TargetPid = (uint)pid });
         if (stopped && _shownWindow is { } window) RedrawWindow(window.Handle, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_ALLCHILDREN);

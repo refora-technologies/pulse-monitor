@@ -171,8 +171,13 @@ public class FpsService : IDisposable
 
     public float? CurrentFps { get; private set; }
 
-    /// The frame rate of this program, when it is the one in front and is drawing.
-    internal float? FpsOf(int pid) { lock (_lock) return _foregroundPid == (uint)pid ? CurrentFps : null; }
+    /// <summary>The frame rate of this program, or null when it is not in front or has stopped drawing.</summary>
+    /// <remarks>A frame or two in a second is too few for a rate, and is still drawing: zero then.</remarks>
+    internal float? FpsOf(int pid)
+    {
+        lock (_lock)
+            return _foregroundPid == (uint)pid && _lastFrameArrival != 0 && AwakeClock.Milliseconds - _lastFrameArrival <= StaleAfterMs ? CurrentFps ?? 0 : null;
+    }
 
     /// <summary>
     /// The 1% low: the frame rate at the 99th percentile of recent frame times.
