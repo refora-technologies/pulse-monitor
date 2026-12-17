@@ -1239,11 +1239,16 @@ def network_use_guards(src):
         src.text("Models/Network/NetworkTally.cs") or "",
         src.text("Models/Network/NetworkSummary.cs") or "",
         src.text("Models/Network/NetworkCsv.cs") or "",
+        src.text("Models/Network/NetworkLimit.cs") or "",
+        src.text("Services/NetworkLimitService.cs") or "",
+        src.text("Services/LimitNotices.cs") or "",
+        src.text("Services/AppPause.cs") or "",
+        src.text("ViewModels/NetworkLimitsViewModel.cs") or "",
     ]
 
     # Every value put into a log line by these files must be one of these: an error, or a count.
     # A program's path or a site's name in the log would go out with the next bug report.
-    allowed = {"error", "lost", "ex.Message", "ex.GetType().Name", "task.Exception!.InnerException?.GetType().Name"}
+    allowed = {"error", "error:X8", "lost", "ex.Message", "ex.GetType().Name", "task.Exception!.InnerException?.GetType().Name"}
     said = [v for t in texts for line in t.splitlines() if "_log(" in line or "LogService." in line
             for v in re.findall(r"(?<!\{)\{([^{}]+)\}", line)]
     check("network use is never named in the log", bool(watcher) and set(said) <= allowed,
@@ -1251,7 +1256,7 @@ def network_use_guards(src):
 
     log = src.text("Services/LogService.cs") or ""
     check("the diagnostics file does not read the record of network use",
-          bool(log) and "NetworkUse" not in log and "NetworkHistory" not in log and '"network"' not in log,
+          bool(log) and "NetworkUse" not in log and "NetworkHistory" not in log and "NetworkLimit" not in log and '"network"' not in log,
           "sites and programs attached to a public bug report")
 
     iss = src.text("setup.iss") or ""
@@ -1277,6 +1282,18 @@ def network_use_guards(src):
     check("the country list's maker is credited, with the list's own month",
           f"IP to Country Lite, {month}" in (src.text("THIRD-PARTY-NOTICES.txt") or "")
           and "Country data by DB-IP.com" in (src.text("Views/SensorsWindow.xaml") or ""), month)
+
+    pause = src.text("Services/AppPause.cs") or ""
+    check("a paused app is let go when Pulse ends, however it ends",
+          "var session = new Session { Name = name, Flags = 1 };" in pause and "FwpmEngineOpen0(null, 10, null, &session, &engine)" in pause,
+          "a program cut off from the internet with nothing left on the PC to say why")
+    check("parts of Windows are never paused",
+          "!file.Contains('|')" in pause and "Environment.SpecialFolder.Windows" in pause and "if (_paused.ContainsKey(file) || !CanPause(file)) continue;" in pause,
+          "no security updates until the first of the month")
+    limit = src.text("Models/Network/NetworkLimit.cs") or ""
+    check("an app is only paused where that was asked for",
+          "public bool Pause { get; set; }\n" in limit.replace("\r\n", "\n") and "=> Pause && !IsEverything && IsReached(used)" in limit,
+          "a limit set to be told about it taking the app off the internet")
 
     # An exception out of the callback Windows makes for each event ends the process.
     callback = watcher[watcher.find("private static void OnEvent("):watcher.find("// ── Windows' event tracing")]

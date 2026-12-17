@@ -24,6 +24,9 @@ public partial class App : WinApplication
     private MainWindow?    _mainWindow;
     private OverlayWindow? _overlayWindow;
     private System.Windows.Forms.NotifyIcon? _trayIcon;
+    private LimitNotices? _limitNotices;
+    /// The last notice was about a data limit, so a click on it opens the Network page.
+    private bool _limitNoticeShown;
     private System.Windows.Forms.ToolStripMenuItem? _overlayToggleItem;
 
     /// <summary>Whether the overlay is currently visible.</summary>
@@ -152,6 +155,12 @@ public partial class App : WinApplication
         _ = OverlayViewModel.Instance;
         _ = SettingsViewModel.Instance;
         NetworkUseService.Instance.Start();
+        _limitNotices = new LimitNotices((title, text) =>
+        {
+            _limitNoticeShown = true;
+            _trayIcon?.ShowBalloonTip(8000, title, text, System.Windows.Forms.ToolTipIcon.None);
+        });
+        NetworkLimitService.Instance.Start();
 
         // After the view models, because a shortcut arriving before they exist would build one
         // from the message pump. Registered here rather than lazily so a combination claimed by
@@ -338,6 +347,7 @@ public partial class App : WinApplication
                 && SettingsViewModel.Instance.BannerVersion != _announcedVersion)
             {
                 _announcedVersion = SettingsViewModel.Instance.BannerVersion;
+                _limitNoticeShown = false;
                 _trayIcon?.ShowBalloonTip(6000, Lang.T("Pulse update available"),
                     Lang.T("{0} is ready to download. Open the control panel to update.", SettingsViewModel.Instance.BannerVersion),
                     System.Windows.Forms.ToolTipIcon.Info);
@@ -566,6 +576,12 @@ public partial class App : WinApplication
 
         _trayIcon.ContextMenuStrip = menu;
         _trayIcon.DoubleClick     += (_, _) => ShowControlPanel();
+        _trayIcon.BalloonTipClicked += (_, _) =>
+        {
+            if (!_limitNoticeShown) return;
+            ShowControlPanel();
+            _mainWindow?.ShowNetworkPage();
+        };
     }
 
     public void ShowControlPanel()
@@ -713,6 +729,7 @@ public partial class App : WinApplication
         // it failing, and the panel already reports a save that cannot be written.
         try { ViewModels.SettingsViewModel.Instance.FlushPendingSave(); } catch { }
         _trayIcon?.Dispose();
+        NetworkLimitService.Instance.Dispose();
         NetworkUseService.Instance.Dispose();
         HardwareService.Instance.Dispose();
         FpsService.Instance.Dispose();
@@ -825,6 +842,7 @@ public partial class App : WinApplication
         // --stop_existing_session, silently killing the running instance's frame capture.
         if (_initialized)
         {
+            try { NetworkLimitService.Instance.Dispose(); } catch { }
             try { NetworkUseService.Instance.Dispose(); } catch { }
             try { HardwareService.Instance.Dispose(); } catch { }
             try { FpsService.Instance.Dispose(); } catch { }

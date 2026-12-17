@@ -331,6 +331,25 @@ MUTATIONS = [
      "the country list's maker is credited, with the list's own month",
      "a credit for a list that is not the one in Pulse"),
 
+    # An ordinary session keeps its filters until the PC restarts.
+    ("Services/AppPause.cs",
+     "Flags = 1 };",
+     "Flags = 0 };",
+     "a paused app is let go when Pulse ends, however it ends",
+     "a crash leaving a program without internet"),
+
+    ("Services/AppPause.cs",
+     "file.Contains('\\\\') && !file.Contains('|')",
+     "file.Contains('\\\\')",
+     "parts of Windows are never paused",
+     "every service in the same host losing its connection"),
+
+    ("Models/Network/NetworkLimit.cs",
+     "=> Pause && !IsEverything && IsReached(used)",
+     "=> !IsEverything && IsReached(used)",
+     "an app is only paused where that was asked for",
+     "every app with a limit going offline when it is reached"),
+
     # Tidy only when a reading arrives, and switching the counting off keeps what it recorded for good.
     ("Services/NetworkUseService.cs",
      "        Apply();\n        TidyNow();\n",

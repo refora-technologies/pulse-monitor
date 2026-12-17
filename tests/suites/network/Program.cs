@@ -37,7 +37,7 @@ class Program
     static int Main()
     {
         Console.WriteLine("Network use\n");
-        Events(); Addresses(); Tally(); Names(); Where(); Graph(); Line(); History(); Damage(); Tidy(); Summary(); Table(); Texts(); Cost();
+        Events(); Addresses(); Tally(); Names(); Where(); Graph(); Limits(); Line(); History(); Damage(); Tidy(); Summary(); Table(); Texts(); Cost();
         Console.WriteLine($"\n{_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
     }
@@ -251,7 +251,7 @@ class Program
             var path = Path.Combine(folder, old.ToString("yyyy-MM-dd") + ".txt");
             long before = new FileInfo(path).Length, down = h.Read(old).Sum(u => u.Down), up = h.Read(old).Sum(u => u.Up);
             h.Add(Reading(new NetworkUse("a", "b", 1, 1)), today.ToDateTime(new TimeOnly(8, 0))); h.Flush();
-            foreach (var d in new[] { 89, 90, 200 }) File.WriteAllText(Path.Combine(folder, today.AddDays(-d).ToString("yyyy-MM-dd") + ".txt"), "pulse-network 1\na x\np y\nm 1 0,0,1,1\n");
+            foreach (var d in new[] { 90, 91, 200 }) File.WriteAllText(Path.Combine(folder, today.AddDays(-d).ToString("yyyy-MM-dd") + ".txt"), "pulse-network 1\na x\np y\nm 1 0,0,1,1\n");
             File.WriteAllText(Path.Combine(folder, "notes.txt"), "not ours");
 
             h.Tidy(today);
@@ -261,7 +261,7 @@ class Program
             var stamp = File.GetLastWriteTimeUtc(path); h.Tidy(today);
             Check("and is not rewritten again", File.GetLastWriteTimeUtc(path) == stamp);
             Check("today stays by the minute", h.Read(today).Single().Minute == 480);
-            Check("ninety days are kept and no more", File.Exists(Path.Combine(folder, "2026-09-18.txt")) && !File.Exists(Path.Combine(folder, "2026-09-17.txt")) && h.Days().Count == 3, string.Join(" ", h.Days()));
+            Check("today and the ninety days before it are kept, and no more", File.Exists(Path.Combine(folder, "2026-09-17.txt")) && !File.Exists(Path.Combine(folder, "2026-09-16.txt")) && h.Days().Count == 3, string.Join(" ", h.Days()));
             Check("a file that is not Pulse's is left alone", File.Exists(Path.Combine(folder, "notes.txt")));
             h.KeepDays = 7; h.Tidy(today);
             Check("a shorter time takes effect", h.Days().SequenceEqual(new[] { today }));
@@ -375,6 +375,65 @@ class Program
         var month = new[] { (day.AddDays(-14), new List<MinuteUse> { new(0, "a", "x.com", 100, 0) }), (day.AddDays(-7), new List<MinuteUse>()), (day, new List<MinuteUse> { new(5, "a", "x.com", 200, 0), new(5, "b", "x.com", 900, 0) }) };
         rows = NetworkScale.Hours(month, day.AddDays(-29), day, DayOfWeek.Monday, app: "a");
         Check("a month is a usual week, from the first day there is", rows.Count == 7 && rows[0].Day.DayOfWeek == DayOfWeek.Monday && rows[6].Day.DayOfWeek == DayOfWeek.Sunday && rows[2].Hours[0] == 100, $"{rows[2].Hours[0]}");
+    }
+
+    static void Limits()
+    {
+        Console.WriteLine("\nData limits:");
+        DateOnly D(int y, int m, int d) => new(y, m, d);
+        var month = new NetworkLimit { Bytes = 100, Every = LimitEvery.Month, StartDay = 1 };
+        Check("a month from the first", month.Stretch(D(2026, 12, 17), DayOfWeek.Monday) == (D(2026, 12, 1), D(2027, 1, 1)) && month.Stretch(D(2026, 12, 1), DayOfWeek.Monday).From == D(2026, 12, 1));
+        month.StartDay = 20;
+        Check("or from the day the plan renews", month.Stretch(D(2026, 12, 17), DayOfWeek.Monday) == (D(2026, 11, 20), D(2026, 12, 20)) && month.Stretch(D(2026, 12, 20), DayOfWeek.Monday) == (D(2026, 12, 20), D(2027, 1, 20)) && month.Stretch(D(2027, 1, 3), DayOfWeek.Monday).From == D(2026, 12, 20));
+        month.StartDay = 31;
+        Check("the 31st is a short month's last day", month.Stretch(D(2027, 2, 27), DayOfWeek.Monday) == (D(2027, 1, 31), D(2027, 2, 28)) && month.Stretch(D(2027, 2, 28), DayOfWeek.Monday) == (D(2027, 2, 28), D(2027, 3, 31)) && month.Stretch(D(2028, 2, 29), DayOfWeek.Monday).From == D(2028, 2, 29));
+        bool whole = true;
+        for (int start = 1; start <= 31; start++)
+        {
+            month.StartDay = start;
+            for (var d = D(2026, 1, 1); d < D(2029, 1, 1); d = d.AddDays(1))
+            {
+                var (from, next) = month.Stretch(d, DayOfWeek.Monday);
+                if (d < from || d >= next || month.Stretch(next, DayOfWeek.Monday).From != next || next.DayNumber - from.DayNumber is < 28 or > 31) whole = false;
+            }
+        }
+        Check("every day of three years is in one month, for every starting day", whole);
+        var week = new NetworkLimit { Bytes = 100, Every = LimitEvery.Week };
+        Check("a week from the day weeks start here", week.Stretch(D(2026, 12, 17), DayOfWeek.Monday) == (D(2026, 12, 14), D(2026, 12, 21)) && week.Stretch(D(2026, 12, 17), DayOfWeek.Sunday).From == D(2026, 12, 13) && week.Stretch(D(2026, 12, 14), DayOfWeek.Monday).From == D(2026, 12, 14));
+
+        var from1 = D(2026, 12, 1); var from2 = D(2027, 1, 1);
+        var l = new NetworkLimit { Bytes = 1000 };
+        Check("80 % and all of it are told once each", l.NewsAt(799, from1) == 0 && l.NewsAt(800, from1) == 80 && l.NewsAt(900, from1) == 0 && l.NewsAt(1000, from1) == 100 && l.NewsAt(5000, from1) == 0);
+        Check("and again in the next month", l.NewsAt(10, from2) == 0 && l.NewsAt(850, from2) == 80);
+        l = new NetworkLimit { Bytes = 1000 };
+        Check("straight past both, only the last", l.NewsAt(1200, from1) == 100 && l.NewsAt(1300, from1) == 0);
+        l = new NetworkLimit { Bytes = 1000, Tell = false };
+        Check("nothing when asked not to", l.NewsAt(1200, from1) == 0);
+
+        l = new NetworkLimit { App = "a", Bytes = 1000, Pause = true };
+        Check("paused when reached, not before", !l.ShouldPause(999, from1) && l.ShouldPause(1000, from1));
+        l.LetFrom = from1;
+        Check("let to continue until it starts again", !l.ShouldPause(5000, from1) && l.ShouldPause(5000, from2));
+        Check("never without being asked to, and never everything", !new NetworkLimit { App = "a", Bytes = 1 }.ShouldPause(5, from1) && !new NetworkLimit { Bytes = 1, Pause = true }.ShouldPause(5, from1));
+        Check("the home network never counts", !l.Counts("a", "local") && l.Counts("A", "x.com\tUS") && !l.Counts("b", "x.com") && new NetworkLimit().Counts("b", "x.com") && !new NetworkLimit().Counts("b", "local"));
+        l = new NetworkLimit { Already = 50, AlreadyFrom = from1 };
+        Check("what was used before counts in its own month only", l.AlreadyIn(from1) == 50 && l.AlreadyIn(from2) == 0);
+
+        var begin = new DateTime(2026, 12, 1); var end = new DateTime(2027, 1, 1);
+        Check("at the same pace it comes to this", NetworkLimit.Forecast(62, begin, end, begin.AddDays(15.5)) == 124 && NetworkLimit.Forecast(62, begin, end, begin.AddDays(1)) is null);
+
+        var folder = Folder(); var path = Path.Combine(folder, "network", "limits.json");
+        try
+        {
+            NetworkLimit.Save(path, new[] { new NetworkLimit { App = @"C:\x\Ünï.exe", File = @"C:\x\v1.2\Ünï.exe", Bytes = 5L << 30, Every = LimitEvery.Week, Pause = true, LetFrom = from1, StartDay = 7 }, new NetworkLimit { Bytes = 9 } });
+            var back = NetworkLimit.Load(path);
+            Check("limits come back as they were", back.Count == 2 && back[0].App == @"C:\x\Ünï.exe" && back[0].Bytes == 5L << 30 && back[0].Every == LimitEvery.Week && back[0].Pause && back[0].LetFrom == from1 && back[0].StartDay == 7 && back[1].IsEverything);
+            var text = File.ReadAllText(path); bool safe = true;
+            for (int i = 0; i < text.Length; i += 3) { File.WriteAllText(path, text[..i]); try { NetworkLimit.Load(path); } catch { safe = false; } }
+            File.WriteAllText(path, "[null, {\"Bytes\": 0}, {\"Bytes\": 5, \"App\": null}, {\"Bytes\": 5, \"Every\": 9}, {\"Bytes\": 7}]");
+            Check("a damaged file is no limits, never a crash", safe && NetworkLimit.Load(path) is [{ Bytes: 7 }]);
+        }
+        finally { Directory.Delete(folder, true); }
     }
 
     static void Table()

@@ -81,8 +81,18 @@ public sealed class SensorsViewModel : BaseViewModel
     public bool ShowInGameSwitches => SettingsService.Instance.Settings.InGameOverlayEnabled
                                    && SettingsService.Instance.Settings.InGameOwnTiles;
 
+    /// Shows this part, now or as soon as the sensors have said it is there.
+    public void OpenAt(PartKind kind)
+    {
+        _openAt = kind;
+        if (Parts.FirstOrDefault(p => p.Kind == kind) is { } part) Select(part);
+    }
+
+    private PartKind? _openAt;
+
     public void Select(SensorPart? part)
     {
+        _openAt = null;
         SelectedPart = part;
         foreach (var p in Parts) p.IsSelected = p == part;
         if (Searching) Search = "";
@@ -276,6 +286,7 @@ public sealed class SensorsViewModel : BaseViewModel
             if (SelectedPart is { } s && !wanted.Contains(s)) Select(null);
         }
 
+        if (_openAt is { } wantedPart && Parts.FirstOrDefault(p => p.Kind == wantedPart) is { } there) Select(there);
         ApplySearch();
     }
 

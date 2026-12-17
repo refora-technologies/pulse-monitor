@@ -51,6 +51,9 @@ public sealed class NetworkUseService : IDisposable
     /// Raised on the thread that reads from the sensor host, once per reading.
     public event Action<NetworkReading>? Updated;
 
+    /// Counting was switched on or off, or the history was cleared.
+    public event Action? Switched;
+
     public void Start()
     {
         lock (_gate)
@@ -77,6 +80,7 @@ public sealed class NetworkUseService : IDisposable
             if (!_on) { History.Flush(); Latest = null; IsRefused = false; _recent.Clear(); }
         }
         HardwareService.Instance.CountNetwork(settings.CountNetworkUse);
+        Switched?.Invoke();
     }
 
     private void OnUsed(NetworkReading reading)
@@ -115,6 +119,7 @@ public sealed class NetworkUseService : IDisposable
     public void Clear()
     {
         lock (_gate) { History.Clear(); _day = default; _recent.Clear(); }
+        Switched?.Invoke();
     }
 
     /// Writes the last minute. Windows ending the session does not wait for an orderly close.

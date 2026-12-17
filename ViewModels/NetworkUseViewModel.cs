@@ -49,6 +49,9 @@ public sealed class NetworkUseViewModel : BaseViewModel
         _again.Tick += (_, _) => { if (Period != NetworkPeriod.Now) Refresh(); };
     }
 
+    /// The data limits card, over what used the connection.
+    public NetworkLimitsViewModel Limits { get; } = new();
+
     /// On while the page is on screen, off when it is not.
     public bool Watching
     {
@@ -60,12 +63,14 @@ public sealed class NetworkUseViewModel : BaseViewModel
             if (value)
             {
                 NetworkUseService.Instance.Updated += OnUpdated;
+                Limits.Watching = true;
                 _again.Start();
                 Refresh();
             }
             else
             {
                 NetworkUseService.Instance.Updated -= OnUpdated;
+                Limits.Watching = false;
                 _again.Stop();
                 _days = new();
                 _slots.Clear();
@@ -122,7 +127,7 @@ public sealed class NetworkUseViewModel : BaseViewModel
         _shorten = 0;
         if (days != Keep)
         {
-            var oldest = DateOnly.FromDateTime(DateTime.Now).AddDays(1 - days);
+            var oldest = DateOnly.FromDateTime(DateTime.Now).AddDays(-days);
             if (!sure && days < Keep && NetworkUseService.Instance.History.Days().Any(d => d < oldest))
             {
                 _shorten = days;
@@ -397,7 +402,7 @@ public sealed class NetworkUseViewModel : BaseViewModel
     }
 
     /// Days and months are words, so they are in Pulse's language; the clock is as Windows shows it.
-    private static string Day(DateTime at, string format)
+    internal static string Day(DateTime at, string format)
     {
         var culture = CultureInfo.CurrentCulture;
         if (culture.TwoLetterISOLanguageName != Lang.Current.Split('-')[0])
@@ -419,7 +424,7 @@ public sealed class NetworkUseViewModel : BaseViewModel
         if (_watching && (Period == NetworkPeriod.Now || HasMessage)) Refresh();
     });
 
-    public override void RefreshLanguage() { base.RefreshLanguage(); Refresh(); }
+    public override void RefreshLanguage() { base.RefreshLanguage(); Limits.RefreshLanguage(); Refresh(); }
 
     private void Refresh()
     {

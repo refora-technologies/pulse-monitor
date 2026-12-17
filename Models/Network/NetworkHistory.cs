@@ -47,7 +47,8 @@ public sealed class NetworkHistory
 
     public NetworkHistory(string folder) => _folder = folder;
 
-    /// How many days are kept, today included.
+    /// How many days are kept besides today. Besides, because thirty must reach back over the whole
+    /// of a month with 31, or a monthly limit would lose its first day on its last.
     public int KeepDays { get; set; } = 90;
 
     /// Why the last write failed, or null. The page says so rather than showing totals that quietly stopped.
@@ -120,7 +121,7 @@ public sealed class NetworkHistory
                 try
                 {
                     int age = today.DayNumber - day.DayNumber;
-                    if (age >= Math.Max(1, KeepDays)) { File.Delete(path); continue; }
+                    if (age > Math.Max(1, KeepDays)) { File.Delete(path); continue; }
                     if (age > MinuteDays && day != _openDay) MakeHourly(path);
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

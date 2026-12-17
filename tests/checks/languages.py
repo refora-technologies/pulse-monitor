@@ -20,7 +20,7 @@ FOLDER = REPO / "Languages"
 TEMPLATE = FOLDER / "pulse.pot"
 
 # Words in the windows that stay as they are in every language.
-NOT_TRANSLATED = {
+NOT_TRANSLATED = {"MB", "GB", 
     "PULSE", "MONITOR", "Monitor", "Pulse", "MB/s", "Mbps", "Ctrl F", "Pulse Overlay",
     "Segoe MDL2 Assets", "Windows · GPLv3 · Refora Technologies", "© 2026 Refora Technologies  ·  ",
 }

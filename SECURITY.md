@@ -50,7 +50,8 @@ you agree, so the newest version is the one to test and the one we support.
 - **Updates:** Pulse checks a SHA-256 checksum before running a downloaded installer and
   refuses one that doesn't match. A way around that check, or around where the download is
   kept, is in scope.
-- **The files Pulse writes:** its settings, its logs, its record of network use, and the
+- **The files Pulse writes:** its settings, its logs, its record of network use
+  and the data limits beside it, and the
   diagnostics file you can save. The record of network use names programs and websites, so
   anything that gets it into the logs or the diagnostics file, or off the PC, is in scope.
 - **The in-game overlay:** when it is on, Pulse puts a small part of itself into the game in

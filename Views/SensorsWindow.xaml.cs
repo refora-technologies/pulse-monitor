@@ -129,6 +129,28 @@ public partial class SensorsWindow : Window
 
     private void NetworkSearchClear_Click(object sender, RoutedEventArgs e) => _vm.NetworkUse.Search = "";
 
+    // ── Data limits ────────────────────────────────────────────────────────
+
+    private NetworkLimitsViewModel Limits => _vm.NetworkUse.Limits;
+    private static LimitRow? RowOf(object sender) => (sender as FrameworkElement)?.DataContext as LimitRow;
+    private static string? Asked(object sender) => (sender as System.Windows.Controls.Button)?.CommandParameter as string;
+
+    private void LimitNew_Click(object sender, RoutedEventArgs e)
+    {
+        Limits.New();
+        if (Asked(sender) == "App") Limits.ChooseFor(everything: false);
+    }
+
+    private void LimitEdit_Click(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } row) Limits.Edit(row); }
+    private void LimitLet_Click(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } row) Limits.Let(row); }
+    private void LimitLine_Click(object sender, RoutedEventArgs e) => Limits.ToggleLine();
+    private void LimitDone_Click(object sender, RoutedEventArgs e) => Limits.Done();
+    private void LimitCancel_Click(object sender, RoutedEventArgs e) => Limits.Cancel();
+    private void LimitRemove_Click(object sender, RoutedEventArgs e) => Limits.RemoveEdited();
+    private void LimitFor_Click(object sender, RoutedEventArgs e) => Limits.ChooseFor(Asked(sender) == "All");
+    private void LimitUnit_Click(object sender, RoutedEventArgs e) => Limits.ChooseUnit(Asked(sender) == "GB");
+    private void LimitEvery_Click(object sender, RoutedEventArgs e) { if (Asked(sender) is { } every) Limits.ChooseEvery(Enum.Parse<Models.Network.LimitEvery>(every)); }
+
     private void NetworkZoomOut_Click(object sender, RoutedEventArgs e) => _vm.NetworkUse.ZoomOut();
 
     private void NetworkGraph_Loaded(object sender, RoutedEventArgs e)

@@ -1027,6 +1027,14 @@ public partial class MainWindow : Window
         if (_vm != null) SensorsWindow.ShowFor(_vm.Sensors);
     }
 
+    /// The Sensors window at its Network page, for a notice about a data limit.
+    public void ShowNetworkPage()
+    {
+        if (_vm == null) return;
+        _vm.Sensors.OpenAt(PartKind.Network);
+        SensorsWindow.ShowFor(_vm.Sensors);
+    }
+
     /// The tile whose explanation is open, so Escape can put focus back where it came from.
     private WpfButton? _explainedTileButton;
 
