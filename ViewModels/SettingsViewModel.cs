@@ -749,14 +749,14 @@ public class SettingsViewModel : BaseViewModel
         RaiseInGameExclusions();
     }
 
-    /// Games it is turned off for, so they can be turned back on without starting each one.
-    public string InGameExcludedSummary =>
-        string.Join(", ", SettingsService.Instance.Settings.InGameExcludedGames.Select(e => System.IO.Path.GetFileNameWithoutExtension(e)));
+    /// Games it is turned off for, so each can be turned back on without starting it.
+    public IReadOnlyList<ExcludedGame> InGameExcluded => SettingsService.Instance.Settings.InGameExcludedGames
+        .Select(e => new ExcludedGame(e, System.IO.Path.GetFileNameWithoutExtension(e))).OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
     public bool HasInGameExclusions => SettingsService.Instance.Settings.InGameExcludedGames.Count > 0;
 
-    public void ClearInGameExclusions()
+    public void IncludeInGame(ExcludedGame game)
     {
-        SettingsService.Instance.Settings.InGameExcludedGames.Clear();
+        SettingsService.Instance.Settings.InGameExcludedGames.RemoveAll(e => string.Equals(e, game.File, StringComparison.OrdinalIgnoreCase));
         SettingsService.Instance.Save();
         RaiseInGameExclusions();
     }
@@ -766,7 +766,7 @@ public class SettingsViewModel : BaseViewModel
         OnPropertyChanged(nameof(IsInGameGameExcluded));
         OnPropertyChanged(nameof(InGameExcludeText));
         OnPropertyChanged(nameof(InGameGameButtonTip));
-        OnPropertyChanged(nameof(InGameExcludedSummary));
+        OnPropertyChanged(nameof(InGameExcluded));
         OnPropertyChanged(nameof(HasInGameExclusions));
     }
 
@@ -2183,3 +2183,6 @@ public sealed class LanguageItem : BaseViewModel
     public string Label  => Code == Lang.Automatic ? Lang.T("Same as Windows") : _name;
     public string Detail => "";   // the list's rows are shared with the GPU picker, whose choices have more to say
 }
+
+/// A program the in-game overlay is turned off for.
+public sealed record ExcludedGame(string File, string Name);

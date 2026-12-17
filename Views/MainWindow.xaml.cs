@@ -488,7 +488,10 @@ public partial class MainWindow : Window
 
     private void InGameExcludeGame_Click(object sender, RoutedEventArgs e) => _vm?.ToggleInGameGameExcluded();
 
-    private void InGameClearExclusions_Click(object sender, RoutedEventArgs e) => _vm?.ClearInGameExclusions();
+    private void InGameInclude_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is ExcludedGame game) _vm?.IncludeInGame(game);
+    }
 
     private void ResetInGameLook_Click(object sender, RoutedEventArgs e)
     {

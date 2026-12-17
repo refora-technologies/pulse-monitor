@@ -372,6 +372,11 @@ msgstr "{0} no dibuja todo el tiempo, así que se muestra la superposición de v
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
+msgid "The overlay is hidden, so nothing is shown in {0}"
+msgstr "La superposición está oculta, así que no se muestra nada en {0}"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
 msgid "Starting in {0}"
 msgstr "Iniciándose en {0}"
 
@@ -414,6 +419,11 @@ msgstr "No se muestra en {0}: {1}, así que se muestra la superposición de vent
 #: Services/InGame/InGameOverlayService.cs
 msgid "Not in {0}: it does not look like a game. If it is one, Pulse can show in it"
 msgstr "No se muestra en {0}: no parece un juego. Si lo es, Pulse puede mostrarse en él"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Windows is not giving Pulse any frame rates, so it cannot tell when {0} draws. Restarting the PC usually helps"
+msgstr "Windows no le da a Pulse las tasas de fotogramas, así que no puede saber cuándo dibuja {0}. Reiniciar el equipo suele ayudar"
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
@@ -1772,17 +1782,16 @@ msgid "Works in 64-bit DirectX 11 and 12 games. Not in games with anti-cheat, su
 msgstr "Funciona en juegos de 64 bits con DirectX 11 y 12. No en juegos con sistema antitrampas, como Valorant, Fortnite o Counter-Strike 2: ahí se queda la superposición de ventana, para que tu cuenta esté a salvo."
 
 #: Views/MainWindow.xaml
-msgctxt "before the names of games"
-msgid "Turned off for:"
-msgstr "Desactivado para:"
+msgid "Turned off for"
+msgstr "Desactivada en"
 
 #: Views/MainWindow.xaml
 msgid "Turn back on"
 msgstr "Volver a activar"
 
 #: Views/MainWindow.xaml
-msgid "Show the in-game overlay in these games again"
-msgstr "Mostrar de nuevo la superposición en estos juegos"
+msgid "Show the in-game overlay here again"
+msgstr "Volver a mostrar aquí la superposición en el juego"
 
 #: Views/MainWindow.xaml
 msgid "Where it shows"

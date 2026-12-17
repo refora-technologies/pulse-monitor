@@ -372,6 +372,11 @@ msgstr ""
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
+msgid "The overlay is hidden, so nothing is shown in {0}"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
 msgid "Starting in {0}"
 msgstr ""
 
@@ -413,6 +418,11 @@ msgstr ""
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "Not in {0}: it does not look like a game. If it is one, Pulse can show in it"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Windows is not giving Pulse any frame rates, so it cannot tell when {0} draws. Restarting the PC usually helps"
 msgstr ""
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
@@ -1772,8 +1782,7 @@ msgid "Works in 64-bit DirectX 11 and 12 games. Not in games with anti-cheat, su
 msgstr ""
 
 #: Views/MainWindow.xaml
-msgctxt "before the names of games"
-msgid "Turned off for:"
+msgid "Turned off for"
 msgstr ""
 
 #: Views/MainWindow.xaml
@@ -1781,7 +1790,7 @@ msgid "Turn back on"
 msgstr ""
 
 #: Views/MainWindow.xaml
-msgid "Show the in-game overlay in these games again"
+msgid "Show the in-game overlay here again"
 msgstr ""
 
 #: Views/MainWindow.xaml

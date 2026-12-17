@@ -410,7 +410,12 @@ class Program
         Check("a refusal turns the overlay off for that game",
               svc.Contains("if (refused && IsRunning(pid) && _entered.Remove(pid))") && svc.Contains("InGameLoader.Load(pid, out refused)"));
         Check("and so does closing just after it went in",
-              svc.Contains("_entered[pid] = (latest, DateTime.UtcNow);") && svc.Contains("WatchEnteredGames(app);"));
+              svc.Contains("DateTime.UtcNow, Hold(pid));") && svc.Contains("WatchEnteredGames(app);"));
+        var crash = service.GetMethod("IsACrash", Any)!;
+        bool Crash(int code) => (bool)crash.Invoke(null, new object[] { code })!;
+        Check("a video player closed after a short video is not blamed, one that crashed is",
+              !Crash(0) && !Crash(1) && !Crash(255) && Crash(unchecked((int)0xC0000005)) && Crash(unchecked((int)0xC0000409))
+              && svc.Contains("bool blamed = !game.OnlyWhileDrawing || EndedInACrash(process);"));
         var loader = Source("Services/InGame/InGameLoader.cs");
         Check("a slow load keeps its path: freeing it could crash the game",
               loader.Contains("pathInUse = true;") && loader.Contains("remote != IntPtr.Zero && !pathInUse"));

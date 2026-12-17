@@ -1772,23 +1772,25 @@
                                            TextWrapping="Wrap" LineHeight="16"
                                            Text="{v:T 'Works in 64-bit DirectX 11 and 12 games. Not in games with anti-cheat, such as Valorant, Fortnite or Counter-Strike 2: there the window overlay stays, so your account stays safe.'}"/>
 
-                                <!-- Games it was turned off for, so they can be turned back on
-                                     without starting each one. -->
-                                <Grid Margin="18,0,18,12"
-                                      Visibility="{Binding HasInGameExclusions, Converter={StaticResource BoolToVis}}">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock FontSize="10.5" FontWeight="Medium" TextWrapping="Wrap"
-                                               VerticalAlignment="Center">
-                                        <Run Text="{v:T 'Turned off for:', Context='before the names of games'}" Foreground="#8B86B4"/>
-                                        <Run Text="{Binding InGameExcludedSummary, Mode=OneWay}" Foreground="#A9A4CE"/>
-                                    </TextBlock>
-                                    <Button Grid.Column="1" Style="{StaticResource LinkBtn}" Content="{v:T 'Turn back on'}" Margin="8,0,0,0" VerticalAlignment="Center"
-                                            ToolTip="{v:T 'Show the in-game overlay in these games again'}"
-                                            Click="InGameClearExclusions_Click"/>
-                                </Grid>
+                                <!-- Games it was turned off for, each with its way back, so that
+                                     turning one on again leaves the others as they are. -->
+                                <StackPanel Margin="18,0,18,12"
+                                            Visibility="{Binding HasInGameExclusions, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{v:T 'Turned off for'}" FontSize="12" FontWeight="SemiBold" Foreground="#A9A4CE" Margin="0,0,0,4"/>
+                                    <ItemsControl ItemsSource="{Binding InGameExcluded}" Focusable="False">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <DockPanel Margin="0,3">
+                                                    <Button DockPanel.Dock="Right" Style="{StaticResource LinkBtn}" Content="{v:T 'Turn back on'}" Margin="10,0,0,0"
+                                                            ToolTip="{v:T 'Show the in-game overlay here again'}" AutomationProperties.HelpText="{Binding Name}"
+                                                            Click="InGameInclude_Click"/>
+                                                    <TextBlock Text="{Binding Name}" FontSize="11.5" FontWeight="Medium" Foreground="#DBD7F2"
+                                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
 
                                 <!-- Beyond games: what a program must do for Pulse to show in it. -->
                                 <StackPanel Margin="18,2,18,16">

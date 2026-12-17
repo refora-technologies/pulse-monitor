@@ -171,6 +171,17 @@ public class FpsService : IDisposable
 
     public float? CurrentFps { get; private set; }
 
+    /// Windows has sent no frame of any program for so long that something is wrong, not idle.
+    internal bool HearsNothing
+    {
+        get
+        {
+            if (_process is null || !_captureWanted) return false;
+            long last = Interlocked.Read(ref _lastRowAt);
+            return AwakeClock.Milliseconds - (last == 0 ? _captureStartedAt : last) >= SilentCaptureAfter.TotalMilliseconds;
+        }
+    }
+
     /// <summary>The frame rate of this program, or null when it is not in front or has stopped drawing.</summary>
     /// <remarks>A frame or two in a second is too few for a rate, and is still drawing: zero then.</remarks>
     internal float? FpsOf(int pid)

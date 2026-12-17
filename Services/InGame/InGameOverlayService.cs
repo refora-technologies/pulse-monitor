@@ -62,7 +62,7 @@ public sealed class InGameOverlayService : IDisposable
     /// A game that closes this soon after the overlay went in, or tried to, is taken to have closed
     /// because of it. Some anti-cheat ends the game rather than refusing the overlay.
     private static readonly TimeSpan ClosedSoon = TimeSpan.FromSeconds(30);
-    private readonly Dictionary<int, (GameInfo Game, DateTime At)> _entered = new();
+    private readonly Dictionary<int, (GameInfo Game, DateTime At, Process? Running)> _entered = new();
 
     /// For programs that are not known to be games: whether each draws all the time.
     private readonly Dictionary<int, DrawingRhythm> _rhythms = new();
@@ -172,7 +172,7 @@ public sealed class InGameOverlayService : IDisposable
                     }
                     else
                     {
-                        _entered[pid] = (latest, DateTime.UtcNow);
+                        _entered[pid] = (latest with { OnlyWhileDrawing = game.OnlyWhileDrawing }, DateTime.UtcNow, Hold(pid));
                         var problem = Load(pid, out bool refused);
                         if (problem == null) _loaded.Add(pid);
                         else
@@ -271,6 +271,11 @@ public sealed class InGameOverlayService : IDisposable
 
         bool drawing = fresh && status!.Value.State == InGameLoader.State.Drawing;
         Suppress(app, drawing);
+        if (!visible)
+        {
+            SetStatus(Lang.T("The overlay is hidden, so nothing is shown in {0}", info.Name), ExeName(info));
+            return;
+        }
         SetStatus(!fresh ? Lang.T("Starting in {0}", info.Name) : status!.Value.State switch
         {
             InGameLoader.State.Drawing => Lang.T("Showing in {0}", info.Name),
@@ -316,6 +321,8 @@ public sealed class InGameOverlayService : IDisposable
         Verdict.Excluded => Lang.T("Turned off for {0}", info.Name),
         Verdict.AntiCheat or Verdict.NotOpenable => Lang.T("Not in {0}: {1}, so the window overlay is shown", info.Name, info.Detail),
         Verdict.Unrecognised => Lang.T("Not in {0}: it does not look like a game. If it is one, Pulse can show in it", info.Name),
+        Verdict.WhileDrawing when FpsService.IsStarted && FpsService.Instance.HearsNothing =>
+            Lang.T("Windows is not giving Pulse any frame rates, so it cannot tell when {0} draws. Restarting the PC usually helps", info.Name),
         Verdict.WhileDrawing => Lang.T("{0} is not drawing all the time, so the window overlay is shown", info.Name),
         // Left during its few seconds' wait: it goes in once the game is back in front.
         Verdict.Allowed => Lang.T("Getting ready in {0}: it shows when you go back to the game", info.Name),
@@ -341,18 +348,40 @@ public sealed class InGameOverlayService : IDisposable
     /// Games that closed just after the overlay went in, or tried to. The overlay is turned off for
     /// such a game from then on, so it can be started again without the player having to find out
     /// what closed it. A player who simply quit that soon can turn it back on.
+    ///
+    /// A program that is not a game is often closed that soon, such as a player after a short video.
+    /// There, only a crash counts.
     /// </summary>
     private void WatchEnteredGames(App app)
     {
-        foreach (var (pid, (game, at)) in _entered.ToList())
+        foreach (var (pid, (game, at, process)) in _entered.ToList())
         {
             bool running = IsRunning(pid);
             if (running && DateTime.UtcNow - at < ClosedSoon) continue;
             _entered.Remove(pid);
-            if (!running && DateTime.UtcNow - at < ClosedSoon + TimeSpan.FromSeconds(2))
+            bool blamed = !game.OnlyWhileDrawing || EndedInACrash(process);
+            process?.Dispose();
+            if (!running && blamed && DateTime.UtcNow - at < ClosedSoon + TimeSpan.FromSeconds(2))
                 TurnOff(app, game, Lang.T("it closed just after Pulse went in. If you closed it yourself, you can turn it back on"));
         }
     }
+
+    /// Kept open so that Windows can still say how it ended.
+    private static Process? Hold(int pid)
+    {
+        try { var process = Process.GetProcessById(pid); _ = process.SafeHandle; return process; }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception) { return null; }
+    }
+
+    private static bool EndedInACrash(Process? process)
+    {
+        try { return process is { HasExited: true } && IsACrash(process.ExitCode); }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { return false; }
+    }
+
+    /// Windows ends a program that crashed with the error itself, all of which are negative here
+    /// (0xC0000005 for touching memory that is not its own).
+    internal static bool IsACrash(int exitCode) => exitCode < 0;
 
     /// Turns the overlay off for one game, as the player's own button does, and says why.
     private void TurnOff(App app, GameInfo game, string why)
