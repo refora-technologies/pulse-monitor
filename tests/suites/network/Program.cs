@@ -412,11 +412,11 @@ class Program
         Check("only whole hours with nothing recorded", string.Join(",", missing.Select(h => h.Hour)) == "8,11,12", string.Join(",", missing.Select(h => h.Hour)));
         Check("none when nothing has passed", PastUse.Missing(midnight.AddHours(8), midnight.AddHours(8), Had).Count == 0);
 
-        var drives = new Dictionary<string, string> { [@"\Device\HarddiskVolume3"] = "C:", [@"\Device\HarddiskVolume30"] = "D:" };
+        var drives = new Dictionary<string, string> { [@"\Device\HarddiskVolume3"] = "C:", [@"\Device\HarddiskVolume30"] = "E:" };
         var known = new[] { @"C:\Program Files\Web\Browser.exe", @"C:\Program Files\WindowsApps\Maker.Music_2.0.0.0_x64__abc\Music.exe" };
         string App(string id) => PastUse.AppOf(id, known, drives, f => f == "Maker.Music_abc" ? @"C:\Program Files\WindowsApps\Maker.Music_2.0.0.0_x64__abc\Starter.exe" : null);
         Check("a program is the one Pulse knows, however it is spelled", App(@"\device\harddiskvolume3\program files\web\browser.exe") == known[0]);
-        Check("one it does not know has its drive", App(@"\device\harddiskvolume30\games\g.exe") == @"D:\games\g.exe", App(@"\device\harddiskvolume30\games\g.exe"));
+        Check("one it does not know has its drive", App(@"\device\harddiskvolume30\games\g.exe") == @"E:\games\g.exe", App(@"\device\harddiskvolume30\games\g.exe"));
         Check("a Store app is the one Pulse knows", App("Maker.Music_abc") == known[1], App("Maker.Music_abc"));
         Check("one that is gone keeps its name", App("Maker.Gone_xyz") == "Maker.Gone");
         Check("Windows is Windows, and no name is none", App("System") == "System" && App(@"System\IPv6 Control Message") == "System" && App("") == "");

@@ -364,10 +364,16 @@ MUTATIONS = [
 
     # Tidy only when a reading arrives, and switching the counting off keeps what it recorded for good.
     ("Services/NetworkUseService.cs",
-     "        Apply();\n        TidyNow();\n",
-     "        Apply();\n",
+     "        _applied = true;\n        TidyNow();\n",
+     "        _applied = true;\n",
      "old network history is deleted even while the counting is off",
      "a record kept for as long as Pulse is installed"),
+
+    ("Services/NetworkUseService.cs",
+     "        NetworkPastService.Instance.Forget();\n        lock (_gate) { History.Clear();",
+     "        lock (_gate) { History.Clear();",
+     "what was cleared is not brought back from Windows' record",
+     "a cleared history filled again"),
 
     # Remember that it was started, and a session another tool ends is never started again.
     ("Services/NetworkWatcher.cs",

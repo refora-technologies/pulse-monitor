@@ -1291,6 +1291,11 @@ def network_use_guards(src):
           and "History.Tidy(" not in service[service.find("private void OnUsed("):service.find("private void TidyNow()")],
           "a record switched off in spring still there at Christmas")
 
+    check("what was cleared is not brought back from Windows' record",
+          "NetworkPastService.Instance.Forget();" in service[service.find("public void Clear()"):service.find("public void Flush()")]
+          and "if (_applied) NetworkPastService.Instance.Forget();" in service,
+          "a history deleted, or counting switched off, and the same apps listed again after a restart")
+
     # The licence of the country list asks for its maker's name, and the list's month is part of it.
     packed = src.root / "Resources/Network/countries.bin"
     table = packed.read_bytes()[:14] if packed.exists() else b""
