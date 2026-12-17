@@ -11,6 +11,7 @@
   <ItemGroup>
     <Compile Include="..\..\..\Models\Network\*.cs" Link="Pulse\%(Filename).cs" />
     <Compile Include="..\..\..\Services\NetworkWatcher.cs;..\..\..\Services\ProcessNames.cs;..\..\..\Services\AwakeClock.cs" Link="Pulse\%(Filename).cs" />
+    <EmbeddedResource Include="..\..\..\Resources\Network\countries.bin" LogicalName="Pulse.Network.countries.bin" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
 </Project>

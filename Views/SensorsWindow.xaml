@@ -334,6 +334,19 @@
             </Setter>
         </Style>
 
+        <!-- A column heading that is one of two: the list under it changes to the one pressed. -->
+        <Style x:Key="HeadBtn" TargetType="Button" BasedOn="{StaticResource QuietBtn}">
+            <Setter Property="FontSize" Value="9.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="MinHeight" Value="28"/>
+            <Setter Property="Margin" Value="0"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource Text1}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
         <!-- One app or place: a click narrows the rest of the page to it, another lets go. -->
         <DataTemplate x:Key="NetworkRowTemplate">
             <Button Click="NetworkRow_Click" Cursor="Hand" FocusVisualStyle="{StaticResource FocusRing}"
@@ -473,13 +486,18 @@
                                 </StackPanel>
                                 <StackPanel>
                                     <Grid Margin="8,0,8,4">
-                                        <TextBlock Text="{v:T 'PLACES'}" Style="{StaticResource ColumnHead}" HorizontalAlignment="Left"/>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                                            <Button Style="{StaticResource HeadBtn}" Tag="{Binding ShowsPlaces}" CommandParameter="Places" Click="NetworkCountries_Click" Content="{v:T 'PLACES'}" Margin="0,-9,14,-9"/>
+                                            <Button Style="{StaticResource HeadBtn}" Tag="{Binding ShowsCountries}" CommandParameter="Countries" Click="NetworkCountries_Click" Content="{v:T 'COUNTRIES'}" Margin="0,-9,0,-9"/>
+                                        </StackPanel>
                                         <TextBlock Text="{v:T 'RECEIVED'}" Style="{StaticResource ColumnHead}" Margin="0,0,72,0"/>
                                         <TextBlock Text="{v:T 'SENT'}" Style="{StaticResource ColumnHead}"/>
                                     </Grid>
                                     <ItemsControl ItemsSource="{Binding Places}" ItemTemplate="{StaticResource NetworkRowTemplate}"/>
                                     <Button Style="{StaticResource QuietBtn}" Content="{Binding MorePlaces}" CommandParameter="Places" Click="NetworkMore_Click" Padding="8,0" HorizontalAlignment="Left"
                                             Visibility="{Binding HasMorePlaces, Converter={StaticResource BoolToVis}}"/>
+                                    <TextBlock Text="{v:T 'Country data by DB-IP.com. Looked up on this PC.'}" FontSize="10.5" Foreground="{StaticResource Text3}" TextWrapping="Wrap" Margin="8,6,8,0"
+                                               Visibility="{Binding ShowsCountries, Converter={StaticResource BoolToVis}}"/>
                                 </StackPanel>
                             </local:SideBySide>
                             <local:SideBySide Margin="0,16,0,-4" RowGap="6">

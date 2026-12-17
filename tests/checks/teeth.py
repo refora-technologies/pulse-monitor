@@ -17,6 +17,8 @@ REPO = TESTS.parents[1]
 
 # Everything the guards read. Whichever of these existed at a given commit gets extracted.
 WATCHED = [
+    "Resources/Network/countries.bin",
+    "THIRD-PARTY-NOTICES.txt",
     "setup.iss",
     "Pulse.csproj",
     "App.xaml.cs",
@@ -321,6 +323,13 @@ MUTATIONS = [
      "        finally { }\n",
      "nothing escapes the network event callback",
      "one odd event ending the sensor host, over and over"),
+
+    # Pack next month's list and leave the notice at this one.
+    ("THIRD-PARTY-NOTICES.txt",
+     "IP to Country Lite, December 2026",
+     "IP to Country Lite, November 2026",
+     "the country list's maker is credited, with the list's own month",
+     "a credit for a list that is not the one in Pulse"),
 
     # Tidy only when a reading arrives, and switching the counting off keeps what it recorded for good.
     ("Services/NetworkUseService.cs",

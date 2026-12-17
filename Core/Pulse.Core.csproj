@@ -18,6 +18,8 @@
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <WarningsAsErrors>$(WarningsAsErrors);CA1416</WarningsAsErrors>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- Countries.cs reads its table in place. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
@@ -39,6 +41,7 @@
   <ItemGroup>
     <!-- Pulse's languages (Models\Lang.cs), one gettext file each. -->
     <EmbeddedResource Include="..\Languages\*.po" LogicalName="Pulse.Languages.%(Filename).po" />
+    <EmbeddedResource Include="..\Resources\Network\countries.bin" LogicalName="Pulse.Network.countries.bin" />
   </ItemGroup>
 
   <ItemGroup>

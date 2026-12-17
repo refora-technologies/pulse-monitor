@@ -89,6 +89,9 @@ public partial class SensorsWindow : Window
     private void NetworkMore_Click(object sender, RoutedEventArgs e) =>
         _vm.NetworkUse.ShowMore(apps: sender is System.Windows.Controls.Button { CommandParameter: "Apps" });
 
+    private void NetworkCountries_Click(object sender, RoutedEventArgs e) =>
+        _vm.NetworkUse.ShowCountries(sender is System.Windows.Controls.Button { CommandParameter: "Countries" });
+
     private void NetworkAll_Click(object sender, RoutedEventArgs e) => _vm.NetworkUse.ChooseAll();
 
     private void NetworkClear_Click(object sender, RoutedEventArgs e) => _vm.NetworkUse.Clear();

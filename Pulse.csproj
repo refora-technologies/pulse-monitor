@@ -69,6 +69,7 @@
   <ItemGroup>
     <!-- Pulse's languages (Models\Lang.cs), one gettext file each. -->
     <EmbeddedResource Include="Languages\*.po" LogicalName="Pulse.Languages.%(Filename).po" />
+    <EmbeddedResource Include="Resources\Network\countries.bin" LogicalName="Pulse.Network.countries.bin" />
   </ItemGroup>
 
   <ItemGroup>

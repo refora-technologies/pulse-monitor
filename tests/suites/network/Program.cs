@@ -37,7 +37,7 @@ class Program
     static int Main()
     {
         Console.WriteLine("Network use\n");
-        Events(); Addresses(); Tally(); Names(); Line(); History(); Damage(); Tidy(); Summary(); Table(); Texts(); Cost();
+        Events(); Addresses(); Tally(); Names(); Where(); Line(); History(); Damage(); Tidy(); Summary(); Table(); Texts(); Cost();
         Console.WriteLine($"\n{_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
     }
@@ -301,6 +301,49 @@ class Program
         Check("nothing recorded is zeros, not a failure", NetworkSummary.Of(Array.Empty<(DateOnly, List<MinuteUse>)>(), midnight, hour, 24) is { Down: 0, Apps.Count: 0, Bars.Count: 24 });
     }
 
+    static unsafe void Where()
+    {
+        Console.WriteLine("\nCountries:");
+        Check("a place is its name, with its country where that is known", PlaceKey.Of("x.com", "US") == "x.com\tUS" && PlaceKey.Of("x.com", "") == "x.com"
+            && PlaceKey.Name("x.com\tUS") == "x.com" && PlaceKey.Country("x.com\tUS") == "US" && PlaceKey.Name("x.com") == "x.com" && PlaceKey.Country("x.com") == "");
+
+        var table = Countries.Table;
+        Check("the table is in Pulse", table is not null && table.Month.Length == 6, table?.Month ?? "missing");
+        if (table is null) return;
+        string Of(string address) => table.Find(Ip(address));
+        var known = new[] { ("8.8.8.8", "US"), ("133.11.0.1", "JP"), ("193.99.144.80", "DE"), ("2001:200::1", "JP") };
+        Check("addresses that have been one country's for decades", known.All(k => Of(k.Item1) == k.Item2), string.Join(" ", known.Select(k => Of(k.Item1))));
+        Check("the home network and this PC are in none", Of("192.168.1.1") == "" && Of("10.0.0.1") == "" && Of("fe80::1") == "" && Of("127.0.0.1") == "" && Of("239.255.255.250") == "");
+        Check("nobody's addresses, the first and the last there are, are in none", Of("0.0.0.1") == "" && Of("255.255.255.254") == "" && Of("::2") == "" && Of("4000::1") == "",
+            $"'{Of("0.0.0.1")}' '{Of("255.255.255.254")}' '{Of("::2")}' '{Of("4000::1")}'");
+
+        using var whole = (UnmanagedMemoryStream)typeof(Countries).Assembly.GetManifestResourceStream("Pulse.Network.countries.bin")!;
+        Check("a table cut short is not used", Countries.Open(new UnmanagedMemoryStream(whole.PositionPointer, whole.Length - 1)) is null && Countries.Open(new UnmanagedMemoryStream(whole.PositionPointer, 20)) is null);
+
+        var clock = Stopwatch.StartNew(); var address = Ip("2001:4860:4860::8888");
+        for (int i = 0; i < 100_000; i++) table.Find(address);
+        Check("finding one costs next to nothing", clock.Elapsed.TotalMilliseconds < 1000, $"{clock.Elapsed.TotalMilliseconds * 10:F0} ns");
+
+        // Folding keeps the country when it drops the name, and a program that talks to the whole
+        // world does not grow a row for each of it.
+        var uses = Enumerable.Range(0, 50).Select(i => new NetworkUse("a", PlaceKey.Of($"s{i}.com", i % 2 == 0 ? "US" : "DE"), 100 - i, 1)).ToList();
+        var few = NetworkLine.Fold(uses, 10);
+        Check("folded places keep their country", few.Count == 12 && few.Count(u => PlaceKey.Name(u.Place) == "") == 2 && few.Where(u => PlaceKey.Country(u.Place) == "DE").Sum(u => u.Down) == uses.Where(u => PlaceKey.Country(u.Place) == "DE").Sum(u => u.Down));
+        uses = Enumerable.Range(0, 400).Select(i => new NetworkUse("a", PlaceKey.Of($"s{i}", $"{(char)('A' + i % 20)}{(char)('A' + i / 20)}"), 1000 - i, 1)).ToList();
+        few = NetworkLine.Fold(uses, 10);
+        Check("but not all of them", few.Count == 10 + NetworkLine.FoldedCountries + 1 && few.Sum(u => u.Down) == uses.Sum(u => u.Down), $"{few.Count} rows");
+
+        var day = new DateOnly(2026, 12, 16); var midnight = day.ToDateTime(TimeOnly.MinValue);
+        var days = new[] { (day, new List<MinuteUse> { new(1, "a", "x.com\tUS", 10, 0), new(2, "a", "x.com\tDE", 30, 0), new(3, "b", "y.com\tUS", 50, 0), new(4, "b", "local", 5, 0), new(5, "b", "old.com", 900, 0) }) };
+        var s = NetworkSummary.Of(days, midnight, TimeSpan.FromDays(1), 1);
+        Check("a site in two countries is one place, shown in the larger", s.Places.Single(p => p.Name == "x.com") is { Down: 40, Country: "DE" } && s.Places.Count == 4);
+        Check("countries largest first, the home network its own, and not known last", string.Join(" ", s.Countries.Select(c => $"{c.Name}:{c.Down}")) == "US:60 DE:30 local:5 :900", string.Join(" ", s.Countries.Select(c => $"{c.Name}:{c.Down}")));
+        s = NetworkSummary.Of(days, midnight, TimeSpan.FromDays(1), 1, country: "US");
+        Check("one country: its apps, its places, its amount, and still every country", s.Down == 60 && s.Apps.Count == 2 && s.Places.Count == 2 && s.Places.Single(p => p.Name == "x.com").Down == 10 && s.Countries.Count == 4);
+        s = NetworkSummary.Of(days, midnight, TimeSpan.FromDays(1), 1, place: "x.com");
+        Check("one place: the countries it is in", s.Down == 40 && s.Countries.Count == 2 && s.Places.Count == 4);
+    }
+
     static void Table()
     {
         Console.WriteLine("\nSaved as a file:");
@@ -308,20 +351,20 @@ class Program
         var days = new[]
         {
             (day.AddDays(-1), new List<MinuteUse> { new(1439, @"C:\a\a.exe", "x.com", 7, 1) }),
-            (day, new List<MinuteUse> { new(61, @"C:\a\a.exe", "x.com", 10, 1), new(62, @"C:\a\a.exe", "x.com", 20, 2), new(62, @"C:\b\b.exe", "", 40, 4), new(130, @"C:\a\a.exe", "y.com", 80, 8) }),
+            (day, new List<MinuteUse> { new(61, @"C:\a\a.exe", "x.com", 10, 1), new(62, @"C:\a\a.exe", "x.com", 20, 2), new(62, @"C:\b\b.exe", "\tDE", 40, 4), new(130, @"C:\a\a.exe", "y.com\tUS", 80, 8) }),
         };
         string Save(DateTime from, bool byHour, char separator = ',', Func<string, (string, string)>? app = null, string? onlyApp = null, string? onlyPlace = null)
         {
             var to = new StringWriter();
-            NetworkCsv.Write(to, days, from, byHour, separator, app ?? (f => (Path.GetFileNameWithoutExtension(f), Path.GetFileName(f))), p => p == "" ? "Everywhere else" : p, onlyApp, onlyPlace);
+            NetworkCsv.Write(to, days, from, byHour, separator, app ?? (f => (Path.GetFileNameWithoutExtension(f), Path.GetFileName(f))), p => p == "" ? "Everywhere else" : p, c => c, onlyApp, onlyPlace);
             return to.ToString();
         }
         var midnight = day.ToDateTime(TimeOnly.MinValue);
         var text = Save(midnight, byHour: false);
         Check("a line for each minute, app and place, from the time asked for",
-            text == "Time,App,Program,Place,Received (bytes),Sent (bytes)\r\n2026-12-16 01:01,a,a.exe,x.com,10,1\r\n2026-12-16 01:02,a,a.exe,x.com,20,2\r\n2026-12-16 01:02,b,b.exe,Everywhere else,40,4\r\n2026-12-16 02:10,a,a.exe,y.com,80,8\r\n", text);
+            text == "Time,App,Program,Place,Country,Received (bytes),Sent (bytes)\r\n2026-12-16 01:01,a,a.exe,x.com,,10,1\r\n2026-12-16 01:02,a,a.exe,x.com,,20,2\r\n2026-12-16 01:02,b,b.exe,Everywhere else,DE,40,4\r\n2026-12-16 02:10,a,a.exe,y.com,US,80,8\r\n", text);
         text = Save(midnight.AddDays(-1), byHour: true);
-        Check("or for each hour, a month of them", text.StartsWith("Hour,") && text.Contains("2026-12-15 23:00,a,a.exe,x.com,7,1\r\n") && text.Contains("2026-12-16 01:00,a,a.exe,x.com,30,3\r\n"), text);
+        Check("or for each hour, a month of them", text.StartsWith("Hour,") && text.Contains("2026-12-15 23:00,a,a.exe,x.com,,7,1\r\n") && text.Contains("2026-12-16 01:00,a,a.exe,x.com,,30,3\r\n"), text);
         Check("only the app and place the page is narrowed to", Save(midnight, false, onlyApp: @"c:\A\a.exe", onlyPlace: "y.com").Split("\r\n").Length == 3);
         Check("never a program's folder, which can name a person", !Save(midnight.AddDays(-1), true).Contains('\\'));
         text = Save(midnight, false, ';', _ => ("=HYPERLINK(\"http://x\");1", "+b,c.exe"));

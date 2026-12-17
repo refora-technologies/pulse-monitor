@@ -29,7 +29,7 @@ public readonly record struct NetAddress(ulong High, ulong Low)
 
     public bool IsV4 => High == 0 && (Low & 0xFFFF_FFFF_0000_0000) == V4Prefix;
 
-    private uint V4 => (uint)Low;
+    internal uint V4 => (uint)Low;
 
     /// This PC talking to itself, or no address at all. Never leaves the PC, so never counted.
     public bool IsOwnPc => IsV4

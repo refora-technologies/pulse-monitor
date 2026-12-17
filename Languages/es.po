@@ -595,6 +595,10 @@ msgstr "Tu propia red"
 msgid "address with no name"
 msgstr "dirección sin nombre"
 
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Not known"
+msgstr "Desconocido"
+
 #: ViewModels/OverlayViewModel.cs
 msgid "GPU Memory"
 msgstr "Memoria GPU"
@@ -1753,6 +1757,14 @@ msgstr "ENVIADO"
 #: Views/SensorsWindow.xaml
 msgid "PLACES"
 msgstr "SITIOS"
+
+#: Views/SensorsWindow.xaml
+msgid "COUNTRIES"
+msgstr "PAÍSES"
+
+#: Views/SensorsWindow.xaml
+msgid "Country data by DB-IP.com. Looked up on this PC."
+msgstr "Datos de países de DB-IP.com. Se consultan en este equipo."
 
 #: Views/SensorsWindow.xaml
 msgid "Keep for"

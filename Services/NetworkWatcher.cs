@@ -110,11 +110,11 @@ public sealed unsafe class NetworkWatcher : IDisposable
         return reading;
     }
 
-    /// The whole home network is one place: which computer at home is nobody's question here.
-    public const string LocalNetwork = "local";
+    public const string LocalNetwork = PlaceKey.Local;
 
     private string Place(NetAddress address) =>
-        address == NetAddress.None ? "" : address.IsLocalNetwork ? LocalNetwork : _names.Find(address) ?? address.ToString();
+        address == NetAddress.None ? "" : address.IsLocalNetwork ? LocalNetwork
+            : PlaceKey.Of(_names.Find(address) ?? address.ToString(), Countries.Table?.Find(address) ?? "");
 
     public void Stop()
     {

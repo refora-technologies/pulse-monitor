@@ -49,6 +49,13 @@ Dear ImGui v1.93.0 (draws the in-game overlay)
   Source  : https://github.com/ocornut/imgui
   Copyright (c) 2014-2026 Omar Cornut
 
+IP to Country Lite, December 2026 (which country an address is in)
+  License : Creative Commons Attribution 4.0 International,
+            https://creativecommons.org/licenses/by/4.0/
+  Source  : https://db-ip.com
+  IP Geolocation by DB-IP. Changed: packed into a smaller form, with nothing
+  added or corrected.
+
 
 LibreHardwareMonitorLib ships several libraries of its own, and those travel
 inside Pulse.exe too:

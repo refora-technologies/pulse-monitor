@@ -3,7 +3,8 @@ using Newtonsoft.Json;
 
 namespace Pulse.Models.Network;
 
-/// What one app exchanged with one place, in bytes. An empty place is "everywhere else".
+/// What one app exchanged with one place (<see cref="PlaceKey"/>), in bytes. A place with no name
+/// is "everywhere else".
 public readonly record struct NetworkUse(string App, string Place, long Down, long Up)
 {
     [JsonIgnore] public long Total => Down + Up;
@@ -85,8 +86,8 @@ public static class NetworkLine
     }
 
     /// <summary>
-    /// At most <paramref name="max"/> rows with nothing lost: the smallest are added together per
-    /// app, under the empty place.
+    /// Nothing lost and few rows: past <paramref name="max"/>, the smallest are added together per
+    /// app and country, and past <see cref="FoldedCountries"/> countries, per app.
     /// </summary>
     public static List<NetworkUse> Fold(List<NetworkUse> uses, int max)
     {
@@ -95,13 +96,22 @@ public static class NetworkLine
         var kept = sorted.Take(max).ToList();
         foreach (var app in sorted.Skip(max).GroupBy(u => u.App, StringComparer.OrdinalIgnoreCase))
         {
-            long down = app.Sum(u => u.Down), up = app.Sum(u => u.Up);
-            int at = kept.FindIndex(u => u.Place.Length == 0 && string.Equals(u.App, app.Key, StringComparison.OrdinalIgnoreCase));
-            if (at >= 0) kept[at] = kept[at] with { Down = kept[at].Down + down, Up = kept[at].Up + up };
-            else kept.Add(new(app.Key, "", down, up));
+            int countries = 0;
+            foreach (var country in app.GroupBy(u => PlaceKey.Country(u.Place)).OrderByDescending(g => g.Sum(u => u.Total)))
+            {
+                var place = PlaceKey.Of("", countries++ < FoldedCountries ? country.Key : "");
+                long down = country.Sum(u => u.Down), up = country.Sum(u => u.Up);
+                int at = kept.FindIndex(u => u.Place == place && string.Equals(u.App, app.Key, StringComparison.OrdinalIgnoreCase));
+                if (at >= 0) kept[at] = kept[at] with { Down = kept[at].Down + down, Up = kept[at].Up + up };
+                else kept.Add(new(app.Key, place, down, up));
+            }
         }
         return kept;
     }
+
+    /// Countries an app's folded places keep. A program that talks to computers all over the world
+    /// would otherwise grow a row for each.
+    public const int FoldedCountries = 10;
 
     private static long Index(Dictionary<string, int> known, List<string> list, string name)
     {

@@ -137,18 +137,29 @@ public sealed class NetworkUseViewModel : BaseViewModel
 
     private void Warned() { OnPropertyChanged(nameof(KeepWarning)); OnPropertyChanged(nameof(HasKeepWarning)); }
 
-    private string? _app, _place;
-    private bool _allApps, _allPlaces;
+    private string? _app, _place, _country;
+    private bool _allApps, _allPlaces, _countries;
 
     /// Chooses a row, or lets go of it when it is the one chosen.
     public void Choose(NetworkRow row)
     {
-        if (row.IsApp) _app = _app == row.Key ? null : row.Key;
-        else _place = _place == row.Key ? null : row.Key;
+        string? now = row.Kind switch { NetworkList.Apps => _app, NetworkList.Places => _place, _ => _country };
+        var next = now == row.Key ? null : row.Key;
+        if (row.Kind == NetworkList.Apps) _app = next; else if (row.Kind == NetworkList.Places) _place = next; else _country = next;
         Refresh();
     }
 
-    public void ChooseAll() { _app = _place = null; Refresh(); }
+    public void ChooseAll() { _app = _place = _country = null; Refresh(); }
+
+    /// Beside the apps stand the places, or the countries they are in.
+    public bool ShowsCountries => _countries;
+    public bool ShowsPlaces => !_countries;
+    public void ShowCountries(bool on)
+    {
+        if (!Set(ref _countries, on, nameof(ShowsCountries))) return;
+        OnPropertyChanged(nameof(ShowsPlaces));
+        Refresh();
+    }
 
     public void ShowMore(bool apps)
     {
@@ -255,13 +266,21 @@ public sealed class NetworkUseViewModel : BaseViewModel
     {
         if (!_watching) return;
         int asked = ++_asked;
-        var period = Period; var app = _app; var place = _place;
+        var period = Period; var app = _app; var place = _place; var country = _country; bool countries = _countries;
         var recent = _recent.ToList(); var known = _days;
 
         Task.Run(() =>
         {
-            var found = period == NetworkPeriod.Now ? Now(recent, app, place) : Past(period, app, place, known);
-            return found with { Apps = Rows(found.Summary.Apps, true, app, period), Places = Rows(found.Summary.Places, false, place, period) };
+            var found = period == NetworkPeriod.Now ? Now(recent, app, place, country) : Past(period, app, place, country, known);
+            var s = found.Summary;
+            return found with
+            {
+                Apps = Rows(s.Apps, NetworkList.Apps, app, period),
+                Places = countries ? Rows(s.Countries, NetworkList.Countries, country, period) : Rows(s.Places, NetworkList.Places, place, period),
+                // What is chosen is named even while its list is not the one on show.
+                Choice = new[] { app is null ? null : NetworkNames.App(s.Apps.FirstOrDefault(a => a.Name == app).File ?? app).Name,
+                                 place is null ? null : NetworkNames.Place(place, "").Name, country is null ? null : NetworkNames.Country(country) }.OfType<string>().ToList(),
+            };
         }).ContinueWith(task =>
         {
             if (asked != _asked || !_watching) return;
@@ -274,7 +293,7 @@ public sealed class NetworkUseViewModel : BaseViewModel
         }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.FromCurrentSynchronizationContext());
     }
 
-    private sealed record Found(NetworkSummary Summary, DateTime From, TimeSpan Step, bool Any, List<NetworkRow> Apps, List<NetworkRow> Places);
+    private sealed record Found(NetworkSummary Summary, DateTime From, TimeSpan Step, bool Any, List<NetworkRow> Apps, List<NetworkRow> Places, List<string> Choice);
 
     /// When a period starts, and the bars it is drawn as. Everything kept is drawn by the week.
     private static (DateTime From, TimeSpan Step, int Bars) Reach(NetworkPeriod period)
@@ -296,28 +315,28 @@ public sealed class NetworkUseViewModel : BaseViewModel
             .Select(d => (d, d < today ? known.GetOrAdd(d, history.Read) : history.Read(d))).ToList();
     }
 
-    private static Found Past(NetworkPeriod period, string? app, string? place, ConcurrentDictionary<DateOnly, List<MinuteUse>> known)
+    private static Found Past(NetworkPeriod period, string? app, string? place, string? country, ConcurrentDictionary<DateOnly, List<MinuteUse>> known)
     {
         var (from, step, bars) = Reach(period);
         var days = Days(from, known);
-        var summary = NetworkSummary.Of(days, from, step, bars, app, place);
-        return new Found(summary, from, step, days.Any(d => d.Item2.Count > 0), new(), new());
+        var summary = NetworkSummary.Of(days, from, step, bars, app, place, country);
+        return new Found(summary, from, step, days.Any(d => d.Item2.Count > 0), new(), new(), new());
     }
 
     /// The last minute, as speeds. The lists are the last few readings together, so a program that
     /// sends now and then does not jump in and out of them.
-    private static Found Now(List<NetworkReading> recent, string? app, string? place)
+    private static Found Now(List<NetworkReading> recent, string? app, string? place, string? country)
     {
         var day = DateOnly.MinValue; var start = day.ToDateTime(TimeOnly.MinValue); var minute = TimeSpan.FromMinutes(1);
         var bars = new (long, long)[30]; int at = 30 - recent.Count;
         foreach (var r in recent)
         {
-            var one = NetworkSummary.Of(new[] { (day, Uses(new[] { r })) }, start, minute, 1, app, place);
+            var one = NetworkSummary.Of(new[] { (day, Uses(new[] { r })) }, start, minute, 1, app, place, country);
             bars[at++] = (PerSecond(one.Down, r.Milliseconds), PerSecond(one.Up, r.Milliseconds));
         }
         var last = recent.TakeLast(3).ToList(); long ms = Math.Max(1, last.Sum(r => r.Milliseconds));
-        var all = NetworkSummary.Of(new[] { (day, Uses(last)) }, start, minute, 1, app, place);
-        return new Found(all.AsSpeeds(ms, bars), default, default, recent.Count > 0, new(), new());
+        var all = NetworkSummary.Of(new[] { (day, Uses(last)) }, start, minute, 1, app, place, country);
+        return new Found(all.AsSpeeds(ms, bars), default, default, recent.Count > 0, new(), new(), new());
 
         static List<MinuteUse> Uses(IEnumerable<NetworkReading> from) => from.SelectMany(r => r.Uses).Select(u => new MinuteUse(0, u.App, u.Place, u.Down, u.Up)).ToList();
         static long PerSecond(long bytes, long ms) => bytes * 1000 / Math.Max(1, ms);
@@ -356,7 +375,7 @@ public sealed class NetworkUseViewModel : BaseViewModel
         Places = found.Places.Take(_allPlaces ? Long : Short).ToList();
         MoreApps = More(found.Apps.Count, _allApps);
         MorePlaces = More(found.Places.Count, _allPlaces);
-        Choice = string.Join(" · ", new[] { found.Apps.FirstOrDefault(a => a.IsChosen)?.Name, found.Places.FirstOrDefault(p => p.IsChosen)?.Name }.Where(n => n is not null));
+        Choice = string.Join(" · ", found.Choice);
 
         Message = !IsOn && !found.Any ? Lang.T("Switch this on to see which apps use your connection, where the data goes, and how much. It's counted and kept on this PC only.")
                 : found.Any ? ""
@@ -371,13 +390,18 @@ public sealed class NetworkUseViewModel : BaseViewModel
     private static string More(int count, bool all) =>
         count <= Short ? "" : all ? Lang.T("Show fewer") : Lang.T("Show {0} more", Math.Min(count, Long) - Short);
 
-    private static List<NetworkRow> Rows(IReadOnlyList<NetworkRank> ranks, bool apps, string? chosen, NetworkPeriod period)
+    private static List<NetworkRow> Rows(IReadOnlyList<NetworkRank> ranks, NetworkList kind, string? chosen, NetworkPeriod period)
     {
         long most = ranks.Count == 0 ? 0 : ranks.Max(r => r.Total);
         return ranks.Take(Long).Select(r =>
         {
-            var (name, detail, icon) = apps ? NetworkNames.App(r.File) : NetworkNames.Place(r.Name);
-            return new NetworkRow(r.Name, apps, name, detail, icon, r.Down, r.Up, most == 0 ? 0 : (double)r.Total / most, string.Equals(r.Name, chosen, StringComparison.OrdinalIgnoreCase), period == NetworkPeriod.Now);
+            var (name, detail, icon) = kind switch
+            {
+                NetworkList.Apps   => NetworkNames.App(r.File),
+                NetworkList.Places => NetworkNames.Place(r.Name, r.Country),
+                _                  => (NetworkNames.Country(r.Name), "", null),
+            };
+            return new NetworkRow(r.Name, kind, name, detail, icon, r.Down, r.Up, most == 0 ? 0 : (double)r.Total / most, string.Equals(r.Name, chosen, StringComparison.OrdinalIgnoreCase), period == NetworkPeriod.Now);
         }).ToList();
     }
 
@@ -393,7 +417,7 @@ public sealed class NetworkUseViewModel : BaseViewModel
     public async Task Save(string path)
     {
         var (from, _, _) = Reach(Period); bool byHour = Period is NetworkPeriod.Month or NetworkPeriod.All;
-        var app = _app; var place = _place; var known = _days;
+        var app = _app; var place = _place; var country = _country; var known = _days;
         // Excel reads a file laid out with the separator Windows is set to, which is a semicolon
         // wherever the comma is the decimal point.
         char separator = CultureInfo.CurrentCulture.TextInfo.ListSeparator == ";" ? ';' : ',';
@@ -403,7 +427,8 @@ public sealed class NetworkUseViewModel : BaseViewModel
             {
                 // With the mark that tells Excel the names are not in an old Windows alphabet.
                 using var to = new StreamWriter(path, append: false, new UTF8Encoding(true));
-                NetworkCsv.Write(to, Days(from, known), from, byHour, separator, NetworkNames.File, p => NetworkNames.Place(p).Name, app, place);
+                NetworkCsv.Write(to, Days(from, known), from, byHour, separator, NetworkNames.File, p => NetworkNames.Place(p, "").Name,
+                    c => c.Length > 0 ? NetworkNames.Country(c) : "", app, place, country);
             });
             _saved = Lang.T("Saved");
         }
@@ -438,7 +463,7 @@ public sealed class NetworkUseViewModel : BaseViewModel
             {
                 LogService.Warn(nameof(NetworkUseViewModel), $"The network history could not be cleared: {ex.GetType().Name}");
             }
-            _app = _place = null;
+            _app = _place = _country = null;
             _days = new();
             Refresh();
         }
@@ -453,9 +478,13 @@ public sealed class NetworkUseViewModel : BaseViewModel
     }
 }
 
-/// One app or place in the Network page's lists.
-public sealed record NetworkRow(string Key, bool IsApp, string Name, string Detail, ImageSource? Icon, long Down, long Up, double Share, bool IsChosen, bool Speeds)
+public enum NetworkList { Apps, Places, Countries }
+
+/// One app, place or country in the Network page's lists.
+public sealed record NetworkRow(string Key, NetworkList Kind, string Name, string Detail, ImageSource? Icon, long Down, long Up, double Share, bool IsChosen, bool Speeds)
 {
+    public bool IsApp => Kind == NetworkList.Apps;
+
     /// Stands in for a missing icon: a gear for Windows and its services, a window for a program.
     public string Glyph => Icon is not null ? "" : Key == ProcessNames.Windows || Key.Contains('|') ? "\uE713" : "\uE737";
 
@@ -469,7 +498,7 @@ public sealed record NetworkRow(string Key, bool IsApp, string Name, string Deta
 }
 
 /// <summary>
-/// What an app or a place is called on the page, and an app's icon. Read from the program's own
+/// What an app, a place or a country is called on the page, and an app's icon. Read from the program's own
 /// file once and remembered.
 /// </summary>
 internal static class NetworkNames
@@ -493,12 +522,35 @@ internal static class NetworkNames
         return (App(file).Name, bar > 0 ? file[(bar + 1)..] : file.Contains('\\') ? Path.GetFileName(file) : "");
     }
 
-    public static (string Name, string Detail, ImageSource? Icon) Place(string place) => place switch
+    /// A place by its name, with the country most of it was in beside it.
+    public static (string Name, string Detail, ImageSource? Icon) Place(string place, string country) => place switch
     {
         ""                          => (Lang.T("Everywhere else"), "", null),
         NetworkWatcher.LocalNetwork => (Lang.T("Your own network"), "", null),
-        _ => (place, IPAddress.TryParse(place, out _) ? Lang.T("address with no name") : "", null),
+        _ => (place, country.Length > 0 ? Country(country) : IPAddress.TryParse(place, out _) ? Lang.T("address with no name") : "", null),
     };
+
+    /// A country's name in Pulse's language, from the names Windows itself carries.
+    public static string Country(string code)
+    {
+        if (code.Length == 0) return Lang.T("Not known");
+        if (code == PlaceKey.Local) return Lang.T("Your own network");
+        return CountryNames.GetOrAdd((Lang.Current, code), key =>
+        {
+            try
+            {
+                var name = new char[128];
+                int length = uloc_getDisplayCountry("und_" + key.Code, key.Language, name, name.Length, out int error);
+                return error <= 0 && length is > 0 and <= 128 ? new string(name, 0, length) : key.Code;
+            }
+            catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
+            {
+                return key.Code;        // Windows 10 before 2019
+            }
+        });
+    }
+
+    private static readonly ConcurrentDictionary<(string Language, string Code), string> CountryNames = new();
 
     private static (string, string, ImageSource?) Read(string file)
     {
@@ -536,6 +588,7 @@ internal static class NetworkNames
         finally { CloseServiceHandle(manager); }
     }
 
+    [DllImport("icu.dll", CharSet = CharSet.Unicode)] private static extern int uloc_getDisplayCountry([MarshalAs(UnmanagedType.LPStr)] string locale, [MarshalAs(UnmanagedType.LPStr)] string inLanguage, [Out] char[] name, int size, out int error);
     [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] private static extern nint OpenSCManagerW(string? machine, string? database, uint access);
     [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] private static extern bool GetServiceDisplayNameW(nint manager, string service, [Out] char[] name, ref uint length);
     [DllImport("advapi32.dll")] private static extern bool CloseServiceHandle(nint handle);

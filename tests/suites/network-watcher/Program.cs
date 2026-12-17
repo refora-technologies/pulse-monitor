@@ -90,11 +90,14 @@ unsafe class Program
         var uses = watcher.Take().Uses;
         var mine = Environment.ProcessPath!;
         bool Has(string app, string place, long down, long up) => uses.Contains(new(app, place, down, up));
-        Check("every byte is there once, under the program and the site", Has(mine, "example.com", 2_000_000, 0), string.Join("; ", uses.Select(u => $"{Path.GetFileName(u.App)} {u.Place} {u.Down} {u.Up}")));
-        Check("a failed lookup names nothing", Has(mine, "50.50.50.50", 0, 300));
+        // Countries move with the list, so what each should be is asked of the table itself.
+        string In(string name, string address) => PlaceKey.Of(name, Countries.Table!.Find(NetAddress.From(IPAddress.Parse(address))));
+        Check("every byte is there once, under the program and the site", Has(mine, In("example.com", "93.184.216.34"), 2_000_000, 0), string.Join("; ", uses.Select(u => $"{Path.GetFileName(u.App)} {u.Place} {u.Down} {u.Up}")));
+        Check("with the country its address is in", uses.Any(u => PlaceKey.Name(u.Place) == "example.com" && PlaceKey.Country(u.Place).Length == 2));
+        Check("a failed lookup names nothing", Has(mine, In("50.50.50.50", "50.50.50.50"), 0, 300));
         Check("the home network is one place", Has(mine, NetworkWatcher.LocalNetwork, 42, 0));
-        Check("Windows' own traffic is Windows'", Has(ProcessNames.Windows, "2606:4700::1111", 0, 77));
-        Check("a closed program's traffic is still counted", Has(ProcessNames.Unknown, "60.60.60.60", 9, 0));
+        Check("Windows' own traffic is Windows'", Has(ProcessNames.Windows, In("2606:4700::1111", "2606:4700::1111"), 0, 77));
+        Check("a closed program's traffic is still counted", Has(ProcessNames.Unknown, In("60.60.60.60", "60.60.60.60"), 9, 0));
         Check("and nothing else is", uses.Count == 5, $"{uses.Count}");
         Check("each amount is given once", watcher.Take().Uses.Count == 0);
     }

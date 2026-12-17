@@ -18,11 +18,13 @@ public static class NetworkCsv
     /// <param name="separator">What this PC's spreadsheets expect between two columns.</param>
     /// <param name="app">An app's name and file.</param>
     /// <param name="place">A place's name.</param>
+    /// <param name="country">A country's name, from its code.</param>
     /// <returns>How many lines were written, the headings aside.</returns>
     public static int Write(TextWriter to, IEnumerable<(DateOnly Day, List<MinuteUse> Uses)> days, DateTime from, bool byHour, char separator,
-        Func<string, (string Name, string File)> app, Func<string, string> place, string? onlyApp = null, string? onlyPlace = null)
+        Func<string, (string Name, string File)> app, Func<string, string> place, Func<string, string> country,
+        string? onlyApp = null, string? onlyPlace = null, string? onlyCountry = null)
     {
-        Line(byHour ? "Hour" : "Time", "App", "Program", "Place", "Received (bytes)", "Sent (bytes)");
+        Line(byHour ? "Hour" : "Time", "App", "Program", "Place", "Country", "Received (bytes)", "Sent (bytes)");
         int lines = 0;
         foreach (var (day, uses) in days)
         {
@@ -30,13 +32,14 @@ public static class NetworkCsv
             var rows = uses
                 .Where(u => midnight.AddMinutes(u.Minute) >= from
                     && (onlyApp is null || string.Equals(onlyApp, NetworkSummary.AppKey(u.App), StringComparison.OrdinalIgnoreCase))
-                    && (onlyPlace is null || onlyPlace == u.Place))
-                .GroupBy(u => (Minute: byHour ? u.Minute / 60 * 60 : u.Minute, App: app(u.App), Place: place(u.Place)))
+                    && (onlyPlace is null || onlyPlace == PlaceKey.Name(u.Place))
+                    && (onlyCountry is null || onlyCountry == (PlaceKey.Name(u.Place) == PlaceKey.Local ? PlaceKey.Local : PlaceKey.Country(u.Place))))
+                .GroupBy(u => (Minute: byHour ? u.Minute / 60 * 60 : u.Minute, App: app(u.App), Place: place(PlaceKey.Name(u.Place)), Country: country(PlaceKey.Country(u.Place))))
                 .OrderBy(g => g.Key.Minute);
             foreach (var row in rows)
             {
                 Line(midnight.AddMinutes(row.Key.Minute).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture),
-                    row.Key.App.Name, row.Key.App.File, row.Key.Place,
+                    row.Key.App.Name, row.Key.App.File, row.Key.Place, row.Key.Country,
                     row.Sum(u => u.Down).ToString(CultureInfo.InvariantCulture), row.Sum(u => u.Up).ToString(CultureInfo.InvariantCulture));
                 lines++;
             }

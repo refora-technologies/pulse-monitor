@@ -12,6 +12,7 @@
 # Every guard also names the commit whose change it would have caught, and those are verified
 # by teeth.py, which runs the guards against the historical files and requires them to fail.
 
+import calendar
 import re
 import sys
 from pathlib import Path
@@ -1268,6 +1269,14 @@ def network_use_guards(src):
           "TidyNow();" in service[service.find("public void Start()"):service.find("private void OnSettings(")]
           and "History.Tidy(" not in service[service.find("private void OnUsed("):service.find("private void TidyNow()")],
           "a record switched off in spring still there at Christmas")
+
+    # The licence of the country list asks for its maker's name, and the list's month is part of it.
+    packed = src.root / "Resources/Network/countries.bin"
+    table = packed.read_bytes()[:14] if packed.exists() else b""
+    month = f"{calendar.month_name[int(table[12:14])]} {table[8:12].decode()}" if table[:8] == b"PULSECC1" else "?"
+    check("the country list's maker is credited, with the list's own month",
+          f"IP to Country Lite, {month}" in (src.text("THIRD-PARTY-NOTICES.txt") or "")
+          and "Country data by DB-IP.com" in (src.text("Views/SensorsWindow.xaml") or ""), month)
 
     # An exception out of the callback Windows makes for each event ends the process.
     callback = watcher[watcher.find("private static void OnEvent("):watcher.find("// ── Windows' event tracing")]

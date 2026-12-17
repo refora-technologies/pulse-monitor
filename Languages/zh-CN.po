@@ -595,6 +595,10 @@ msgstr ""
 msgid "address with no name"
 msgstr ""
 
+#: ViewModels/NetworkUseViewModel.cs
+msgid "Not known"
+msgstr ""
+
 #: ViewModels/OverlayViewModel.cs
 msgid "GPU Memory"
 msgstr ""
@@ -1752,6 +1756,14 @@ msgstr ""
 
 #: Views/SensorsWindow.xaml
 msgid "PLACES"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "COUNTRIES"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Country data by DB-IP.com. Looked up on this PC."
 msgstr ""
 
 #: Views/SensorsWindow.xaml
