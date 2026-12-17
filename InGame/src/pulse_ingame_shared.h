@@ -81,6 +81,7 @@ enum StatusState : uint32_t {
     Hidden = 2,       // working, but nothing to draw (turned off, overlay hidden, or no readings)
     NotDirectX = 3,   // the game shows its frames some other way (not DirectX 11 or 12)
     SwitchedOff = 4,  // an error inside the overlay; it stepped aside for this session
+    DrawsParts = 5,   // the program shows only the parts of its window that changed; not drawn on
 };
 
 struct Status {

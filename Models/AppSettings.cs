@@ -165,6 +165,9 @@ public partial class AppSettings
     /// Whether Pulse draws its overlay inside games.
     public bool InGameOverlayEnabled { get; set; } = false;
 
+    /// How far beyond games the in-game overlay goes: "Games", "Heavy" or "Most" (OverlayReach).
+    public string InGameReach { get; set; } = "Games";
+
     /// Off: the in-game overlay follows the window overlay's position, size and opacity. On: it
     /// uses the InGame* values below. On by default, with this look: one straight line at the
     /// top centre of the screen, flush with its edge like a camera notch.
@@ -287,6 +290,7 @@ public partial class AppSettings
             OverlayPosition = "TopRight";
 
         Language = Language?.Trim() ?? Lang.Automatic;
+        if (InGameReach is not ("Games" or "Heavy" or "Most")) InGameReach = "Games";
         if (InGameLayout is not ("List" or "Bar")) InGameLayout = "List";
         if (CompactLayout is not ("List" or "Bar")) CompactLayout = "List";
         InGameAnchorX           = Clamp(InGameAnchorX, 0.0, 1.0, 0.0);

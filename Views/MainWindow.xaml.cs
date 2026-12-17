@@ -63,6 +63,7 @@ public partial class MainWindow : Window
             HighlightInGameCorner();
             HighlightInGameLayout();
             HighlightCompactLayout();
+            HighlightReach();
             UpdateOverlayButton();
             PopulateMonitorButtons();
             PopulateGpuButtons();
@@ -121,6 +122,7 @@ public partial class MainWindow : Window
             NetUnitPanel.SizeChanged  += (_, _) => UpdateNetUnitIndicator(false);
             // Hidden until its switch is on, so it has no width to measure before then.
             InGameLayoutPanel.SizeChanged += (_, _) => UpdateInGameLayoutIndicator(false);
+            ReachPanel.SizeChanged += (_, _) => MoveLayoutIndicator(ReachPanel, ReachIndicator, ReachIndicatorTranslate, ReachIndex(), false);
             CompactLayoutPanel.SizeChanged += (_, _) => MoveLayoutIndicator(CompactLayoutPanel, CompactLayoutIndicator, CompactLayoutIndicatorTranslate, LookIndex(), false);
             Dispatcher.InvokeAsync(() => UpdateNetUnitIndicator(false),
                 System.Windows.Threading.DispatcherPriority.Loaded);
@@ -530,6 +532,27 @@ public partial class MainWindow : Window
         MoveLayoutIndicator(CompactLayoutPanel, CompactLayoutIndicator, CompactLayoutIndicatorTranslate, LookIndex(), true);
     }
 
+    private void Reach_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not WpfButton btn || _vm == null) return;
+        _vm.InGameReach = btn.Tag as string ?? "Games";
+        HighlightReach();
+    }
+
+    private static readonly string[] Reaches = { "Games", "Heavy", "Most" };
+    private int ReachIndex() => Math.Max(0, Array.IndexOf(Reaches, _vm?.InGameReach ?? "Games"));
+
+    private void HighlightReach()
+    {
+        if (_vm == null || ReachPanel == null) return;
+        var activeStyle = (WpfStyle)FindResource("SegBtnActive");
+        var normalStyle = (WpfStyle)FindResource("SegBtn");
+        foreach (var child in ReachPanel.Children)
+            if (child is WpfButton btn)
+                btn.Style = (btn.Tag as string) == _vm.InGameReach ? activeStyle : normalStyle;
+        MoveLayoutIndicator(ReachPanel, ReachIndicator, ReachIndicatorTranslate, ReachIndex(), true);
+    }
+
     /// Slides a segmented switch's highlight under the chosen part.
     private static void MoveLayoutIndicator(System.Windows.Controls.Grid panel, WpfBorder indicator, TranslateTransform move, int index, bool animate)
     {
@@ -618,6 +641,7 @@ public partial class MainWindow : Window
             UpdateSegIndicator(false);
             UpdateNetUnitIndicator(false);
             UpdateInGameLayoutIndicator(false);
+            MoveLayoutIndicator(ReachPanel, ReachIndicator, ReachIndicatorTranslate, ReachIndex(), false);
             MoveLayoutIndicator(CompactLayoutPanel, CompactLayoutIndicator, CompactLayoutIndicatorTranslate, LookIndex(), false);
         }, System.Windows.Threading.DispatcherPriority.Loaded);
     }

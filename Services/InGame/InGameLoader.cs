@@ -92,7 +92,7 @@ internal static class InGameLoader
     public static bool IsLoaded(Process process) => GameCheck.LoadedModuleNames(process).Contains(DllName);
 
     /// What the overlay in a game says it is doing (InGame/src/pulse_ingame_shared.h, Status).
-    public enum State : uint { Starting = 0, Drawing = 1, Hidden = 2, NotDirectX = 3, SwitchedOff = 4, Unknown = 99 }
+    public enum State : uint { Starting = 0, Drawing = 1, Hidden = 2, NotDirectX = 3, SwitchedOff = 4, DrawsParts = 5, Unknown = 99 }
 
     /// <summary>
     /// The overlay's own report from inside the game, and how old it is. The game writes this, so
@@ -113,7 +113,7 @@ internal static class InGameLoader
                 uint state = (uint)Marshal.ReadInt32(view, 4);
                 ulong at = (ulong)Marshal.ReadInt64(view, 8);
                 ulong now = GetTickCount64();
-                var known = state <= 4 ? (State)state : State.Unknown;
+                var known = state <= 5 ? (State)state : State.Unknown;
                 return (known, now >= at ? now - at : 0);
             }
             finally { UnmapViewOfFile(view); }

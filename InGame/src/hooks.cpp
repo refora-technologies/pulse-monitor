@@ -103,11 +103,33 @@ bool Bind(IDXGISwapChain* chain) {
     return true;
 }
 
-void Draw(IDXGISwapChain* chain) {
+// A program may show only the parts of a frame that changed. The overlay is not among them: it
+// would be seen in pieces, and stay behind where the program does not draw again. Left for a
+// while after the last such frame, as these programs mix them with whole ones.
+ULONGLONG g_partsUntil = 0;
+
+bool ShowsParts(IDXGISwapChain1* chain, const DXGI_PRESENT_PARAMETERS* params) {
+    if (!params || (!params->DirtyRectsCount && !params->pScrollRect)) return false;
+    DXGI_SWAP_CHAIN_DESC1 desc;
+    if (params->pScrollRect || !params->pDirtyRects || FAILED(chain->GetDesc1(&desc))) return true;
+    for (UINT i = 0; i < params->DirtyRectsCount; ++i) {
+        const RECT& r = params->pDirtyRects[i];
+        if (r.left <= 0 && r.top <= 0 && r.right >= (LONG)desc.Width && r.bottom >= (LONG)desc.Height) return false;
+    }
+    return true;
+}
+
+void Draw(IDXGISwapChain* chain, bool parts) {
     // Only the chain being played, decided the way Pulse decides it: not a launcher, splash
     // screen or second window that happened to present first.
     const void* played = DominantChain();
     if (!played || chain != played || chain == g_refused) return;
+
+    if (parts) g_partsUntil = GetTickCount64() + 5000;
+    if (g_partsUntil) {
+        if (GetTickCount64() < g_partsUntil) { ReportStatus(DrawsParts); return; }
+        g_partsUntil = 0;
+    }
 
     if (g_bound != chain || g_rebind) {
         if (g_bound) Log(g_rebind ? "the swap chain changed buffer count or format; setting up again" : "the game moved to another swap chain; following it");
@@ -144,13 +166,13 @@ void Draw(IDXGISwapChain* chain) {
 
 thread_local int t_depth = 0;  // DXGI may pass one present through the other: count and draw once
 
-void OnFrame(IDXGISwapChain* chain, UINT flags) {
+void OnFrame(IDXGISwapChain* chain, UINT flags, bool parts) {
     if (t_depth != 1 || (flags & DXGI_PRESENT_TEST)) return;
     ++g_presentsSeen;
     OnPresent(chain);
     if (g_disabled) { ReportStatus(SwitchedOff); return; }
     try {
-        Draw(chain);
+        Draw(chain, parts);
     } catch (...) {
         g_disabled = true;
         Log("an error inside the overlay; switched off for this session, the game carries on");
@@ -159,7 +181,7 @@ void OnFrame(IDXGISwapChain* chain, UINT flags) {
 
 HRESULT STDMETHODCALLTYPE HookedPresent(IDXGISwapChain* chain, UINT sync, UINT flags) {
     ++t_depth;
-    OnFrame(chain, flags);
+    OnFrame(chain, flags, false);
     HRESULT hr = TableOf(chain)->present(chain, sync, flags);
     --t_depth;
     return hr;
@@ -167,7 +189,7 @@ HRESULT STDMETHODCALLTYPE HookedPresent(IDXGISwapChain* chain, UINT sync, UINT f
 
 HRESULT STDMETHODCALLTYPE HookedPresent1(IDXGISwapChain1* chain, UINT sync, UINT flags, const DXGI_PRESENT_PARAMETERS* params) {
     ++t_depth;
-    OnFrame(chain, flags);
+    OnFrame(chain, flags, ShowsParts(chain, params));
     HRESULT hr = TableOf(chain)->present1(chain, sync, flags, params);
     --t_depth;
     return hr;

@@ -20,12 +20,20 @@ internal enum Verdict
     NoDirectX,       // does not use DirectX 11 or 12 (yet)
     NotOpenable,     // protected, or gone
     Unrecognised,    // draws with DirectX but shows nothing that says "game"; the player can say it is one
+    WhileDrawing,    // the same, where the player wants it beyond games: only while it draws all the time
 }
+
+/// How far beyond games the player wants the overlay to go.
+internal enum OverlayReach { Games, Heavy, Most }
 
 internal readonly record struct GameInfo(int Pid, string Name, string Path, Verdict Verdict, string Detail)
 {
     /// It draws with Vulkan: a game all the same, where NoDirectX alone may be any program.
     public bool DrawsWithVulkan { get; init; }
+
+    /// Nothing but the player says it is a game, so it may stop drawing at any moment, as programs
+    /// do and games do not. What was drawn then stays on its window, so Pulse steps back.
+    public bool OnlyWhileDrawing { get; init; }
 }
 
 /// <summary>
@@ -83,6 +91,17 @@ internal static class GameCheck
     };
 
     /// <summary>
+    /// The ones of NotGames that show moving pictures of their own: players and creative programs.
+    /// The overlay goes into these only at the widest reach. The others stay out at any: Windows,
+    /// browsers and chat apps draw from another process, and a launcher starts the game.
+    /// </summary>
+    internal static readonly HashSet<string> DrawingApps = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "vlc", "mpc-hc64", "mpc-be64", "PotPlayerMini64", "mpv", "wmplayer",
+        "Photoshop", "Illustrator", "AfterFX", "Premiere Pro", "Resolve", "blender",
+    };
+
+    /// <summary>
     /// Games whose anti-cheat lives inside the game itself or in a platform, so there may be no
     /// file to find in the game's folder. Executable names without ".exe".
     /// </summary>
@@ -130,11 +149,11 @@ internal static class GameCheck
     /// The verdict for the program with this process id.
     /// </summary>
     public static GameInfo Check(int pid, IReadOnlyCollection<string> excluded) =>
-        Check(pid, excluded, Array.Empty<string>(), IntPtr.Zero);
+        Check(pid, excluded, Array.Empty<string>(), IntPtr.Zero, OverlayReach.Games);
 
     /// <param name="included">Games the player said are games, from "Show Pulse in this game".</param>
     /// <param name="window">The program's window in front, to see whether it fills the screen.</param>
-    public static GameInfo Check(int pid, IReadOnlyCollection<string> excluded, IReadOnlyCollection<string> included, IntPtr window)
+    public static GameInfo Check(int pid, IReadOnlyCollection<string> excluded, IReadOnlyCollection<string> included, IntPtr window, OverlayReach reach)
     {
         Process process;
         string name, path;
@@ -152,7 +171,8 @@ internal static class GameCheck
 
         using (process)
         {
-            if (pid == Environment.ProcessId || NotGames.Contains(process.ProcessName))
+            bool drawingApp = DrawingApps.Contains(process.ProcessName);
+            if (pid == Environment.ProcessId || NotGames.Contains(process.ProcessName) && !(drawingApp && reach == OverlayReach.Most))
                 return new GameInfo(pid, name, path, Verdict.NotAGame, "not a game");
 
             var exe = System.IO.Path.GetFileName(path);
@@ -201,9 +221,12 @@ internal static class GameCheck
             // Last, so a game with anti-cheat is always called that, and never offered "show
             // Pulse in this game".
             bool chosen = included.Any(e => string.Equals(e, exe, StringComparison.OrdinalIgnoreCase));
-            var signal = chosen ? "the player said it is a game" : GameSignal(process.ProcessName, path, modules, CoversItsScreen(window));
+            // A player in full screen fills the screen as a game does, and is not one.
+            var signal = drawingApp ? null : GameSignal(process.ProcessName, path, modules, CoversItsScreen(window));
+            if (signal == null && chosen)
+                return new GameInfo(pid, name, path, Verdict.Allowed, "the player said it is a game") { OnlyWhileDrawing = true };
             if (signal == null)
-                return new GameInfo(pid, name, path, Verdict.Unrecognised, "it does not look like a game");
+                return new GameInfo(pid, name, path, reach == OverlayReach.Games ? Verdict.Unrecognised : Verdict.WhileDrawing, "it does not look like a game");
 
             return new GameInfo(pid, name, path, Verdict.Allowed, signal);
         }

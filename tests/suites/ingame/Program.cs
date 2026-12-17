@@ -41,6 +41,7 @@ class Program
         TextIsCutWhole();
         AntiCheatRules();
         NotGames();
+        BeyondGames();
         LooksLikeAGame();
         ProtectedGamesAreNamed();
         WindowOverlayPlace();
@@ -454,6 +455,57 @@ class Program
         foreach (var name in new[] { "Pulse", "explorer", "chrome", "msedge", "Discord", "steam", "steamwebhelper", "obs64", "RTSS", "Code" })
             Check($"{name} is not a game", set.Contains(name));
         Check("compared without case", set.Contains("DISCORD"));
+        var drawing = (HashSet<string>)T("Pulse.Services.InGame.GameCheck").GetField("DrawingApps", Any)!.GetValue(null)!;
+        Check("the widest reach adds only programs from that list", drawing.Count > 0 && drawing.All(set.Contains));
+        Check("and never a browser, a chat app, a launcher, a recorder or Windows",
+              !new[] { "Pulse", "explorer", "dwm", "chrome", "msedge", "firefox", "brave", "Discord", "steam", "EpicGamesLauncher", "obs64", "RTSS" }.Any(drawing.Contains));
+    }
+
+    // ── beyond games ─────────────────────────────────────────────────────────────
+
+    // Programs that are not games draw only now and then. The overlay goes into one that draws all
+    // the time, and leaves its window when it stops.
+    static void BeyondGames()
+    {
+        Console.WriteLine();
+        Console.WriteLine("Beyond games:");
+        var type = T("Pulse.Services.InGame.DrawingRhythm"); var reachType = T("Pulse.Services.InGame.OverlayReach");
+        object Reach(string name) => Enum.Parse(reachType, name);
+        var t0 = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+        // A rate for each half second; the second it would go in, or -1.
+        double GoesIn(string reach, params (double Seconds, float? Fps)[] parts)
+        {
+            var r = Activator.CreateInstance(type)!; double at = 0;
+            foreach (var (seconds, fps) in parts)
+                for (double s = 0; s < seconds; s += 0.5, at += 0.5)
+                    if ((bool)type.GetMethod("HasSettled")!.Invoke(r, new[] { fps, Reach(reach), t0.AddSeconds(at) })!) return at;
+            return -1;
+        }
+        Check("drawing all the time: in after ten seconds", GoesIn("Heavy", (20, 60f)) == 10, $"{GoesIn("Heavy", (20, 60f))}");
+        Check("scrolling a page now and then: never", GoesIn("Heavy", (6, 60f), (2, null), (6, 60f), (1, 3f), (9, 60f)) == -1);
+        Check("a film is not heavy, and is drawn all the time", GoesIn("Heavy", (30, 12f)) == -1 && GoesIn("Most", (30, 24f)) == 10 && GoesIn("Most", (30, 2f)) == -1);
+
+        var w = Activator.CreateInstance(type)!;
+        bool Stopped(bool drew, double at) => (bool)type.GetMethod("HasJustStopped")!.Invoke(w, new object[] { drew, t0.AddSeconds(at) })!;
+        bool Rests() => (bool)type.GetProperty("IsResting")!.GetValue(w)!;
+        Check("while it draws the overlay stays", !Stopped(true, 0) && !Rests());
+        Check("it stops: told once, and out", Stopped(false, 1) && !Stopped(false, 1.5) && Rests());
+        Check("drawn once more to clear its window: still out", !Stopped(true, 2) && Rests() && !Stopped(false, 4) && Rests());
+        Check("back once it draws for five seconds again", !Stopped(true, 10) && !Stopped(true, 14.5) && Rests() && !Stopped(true, 15) && !Rests());
+
+        var settings = Activator.CreateInstance(T("Pulse.Models.AppSettings"))!;
+        var value = settings.GetType().GetProperty("InGameReach")!;
+        Check("games only, until the player chooses more", (string)value.GetValue(settings)! == "Games" && (int)Reach("Games") == 0);
+        value.SetValue(settings, "Everywhere"); settings.GetType().GetMethod("Sanitise", Any)!.Invoke(settings, null);
+        Check("a value nobody knows is games only", (string)value.GetValue(settings)! == "Games");
+
+        var source = Source("Services/InGame/GameCheck.cs");
+        Check("at any reach, anti-cheat is looked for before the program is said to be one it may go into",
+              source.IndexOf("Verdict.AntiCheat, antiCheat)", StringComparison.Ordinal) is > 0 and var found
+              && found < source.IndexOf("Verdict.Unrecognised : Verdict.WhileDrawing", StringComparison.Ordinal));
+        Check("the frame capture runs where it is needed to judge",
+              Source("Services/FpsService.cs").Contains("bool wanted      = active.Contains(\"fps\") || lowOn || judging;"));
+        Check("both sides number the states alike", Regex.IsMatch(Header(), @"DrawsParts = 5,") && (uint)Convert.ToUInt32(Enum.Parse(T("Pulse.Services.InGame.InGameLoader").GetNestedType("State", Any)!, "DrawsParts")) == 5);
     }
 
     // ── its place and settings ───────────────────────────────────────────────────

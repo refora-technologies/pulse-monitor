@@ -367,6 +367,11 @@ msgstr ""
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
+msgid "{0} is not drawing all the time, so the window overlay is shown"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
 msgid "Starting in {0}"
 msgstr ""
 
@@ -383,6 +388,11 @@ msgstr ""
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "Not in {0}: it does not use DirectX 11 or 12"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Not in {0}: it draws its window in parts, so the window overlay is shown"
 msgstr ""
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
@@ -1130,6 +1140,18 @@ msgid "{0} is available"
 msgstr ""
 
 #: ViewModels/SettingsViewModel.cs
+msgid "Games, and other programs while they draw all the time, such as benchmarks and emulators. Pulse steps back when the drawing stops."
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Also video players and creative apps while they draw all the time. Some may not get on with it: you can turn it off for any of them. Never in browsers, chat apps or Windows itself."
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Only in programs Pulse recognises as games."
+msgstr ""
+
+#: ViewModels/SettingsViewModel.cs
 msgid "Show Pulse in this game"
 msgstr ""
 
@@ -1760,6 +1782,37 @@ msgstr ""
 
 #: Views/MainWindow.xaml
 msgid "Show the in-game overlay in these games again"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Where it shows"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgctxt "where the in-game overlay shows"
+msgid "Games"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Show it in games only"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgctxt "where the in-game overlay shows"
+msgid "Heavy apps too"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Show it in games and heavy apps"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgctxt "where the in-game overlay shows"
+msgid "Most apps"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Show it in most apps"
 msgstr ""
 
 #: Views/MainWindow.xaml

@@ -367,6 +367,11 @@ msgstr "Esperando un juego"
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
+msgid "{0} is not drawing all the time, so the window overlay is shown"
+msgstr "{0} no dibuja todo el tiempo, así que se muestra la superposición de ventana"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
 msgid "Starting in {0}"
 msgstr "Iniciándose en {0}"
 
@@ -384,6 +389,11 @@ msgstr "Listo en {0}"
 #: Services/InGame/InGameOverlayService.cs
 msgid "Not in {0}: it does not use DirectX 11 or 12"
 msgstr "No se muestra en {0}: no usa DirectX 11 ni 12"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: Services/InGame/InGameOverlayService.cs
+msgid "Not in {0}: it draws its window in parts, so the window overlay is shown"
+msgstr "No se muestra en {0}: dibuja su ventana por partes, así que se muestra la superposición de ventana"
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
@@ -1130,6 +1140,18 @@ msgid "{0} is available"
 msgstr "{0} está disponible"
 
 #: ViewModels/SettingsViewModel.cs
+msgid "Games, and other programs while they draw all the time, such as benchmarks and emulators. Pulse steps back when the drawing stops."
+msgstr "Juegos, y otros programas mientras dibujan todo el tiempo, como pruebas de rendimiento y emuladores. Pulse se retira cuando dejan de dibujar."
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Also video players and creative apps while they draw all the time. Some may not get on with it: you can turn it off for any of them. Never in browsers, chat apps or Windows itself."
+msgstr "También reproductores de vídeo y aplicaciones creativas mientras dibujan todo el tiempo. Con alguna puede no llevarse bien: puede desactivarlo en cualquiera de ellas. Nunca en navegadores, aplicaciones de chat ni en el propio Windows."
+
+#: ViewModels/SettingsViewModel.cs
+msgid "Only in programs Pulse recognises as games."
+msgstr "Solo en programas que Pulse reconoce como juegos."
+
+#: ViewModels/SettingsViewModel.cs
 msgid "Show Pulse in this game"
 msgstr "Mostrar Pulse en este juego"
 
@@ -1761,6 +1783,37 @@ msgstr "Volver a activar"
 #: Views/MainWindow.xaml
 msgid "Show the in-game overlay in these games again"
 msgstr "Mostrar de nuevo la superposición en estos juegos"
+
+#: Views/MainWindow.xaml
+msgid "Where it shows"
+msgstr "Dónde se muestra"
+
+#: Views/MainWindow.xaml
+msgctxt "where the in-game overlay shows"
+msgid "Games"
+msgstr "Juegos"
+
+#: Views/MainWindow.xaml
+msgid "Show it in games only"
+msgstr "Mostrarla solo en juegos"
+
+#: Views/MainWindow.xaml
+msgctxt "where the in-game overlay shows"
+msgid "Heavy apps too"
+msgstr "Y pesadas"
+
+#: Views/MainWindow.xaml
+msgid "Show it in games and heavy apps"
+msgstr "Mostrarla en juegos y aplicaciones pesadas"
+
+#: Views/MainWindow.xaml
+msgctxt "where the in-game overlay shows"
+msgid "Most apps"
+msgstr "Casi todas"
+
+#: Views/MainWindow.xaml
+msgid "Show it in most apps"
+msgstr "Mostrarla en la mayoría de las aplicaciones"
 
 #: Views/MainWindow.xaml
 msgid "Use its own position and look"

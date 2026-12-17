@@ -1788,6 +1788,38 @@
                                             Click="InGameClearExclusions_Click"/>
                                 </Grid>
 
+                                <!-- Beyond games: what a program must do for Pulse to show in it. -->
+                                <StackPanel Margin="18,2,18,16">
+                                    <TextBlock Text="{v:T 'Where it shows'}" FontSize="12" FontWeight="SemiBold"
+                                               Foreground="#A9A4CE" Margin="0,0,0,8"/>
+                                    <Border Background="#0A0918" CornerRadius="10"
+                                            BorderBrush="#181530" BorderThickness="1" Padding="3">
+                                        <Grid>
+                                            <Border x:Name="ReachIndicator" HorizontalAlignment="Left"
+                                                    VerticalAlignment="Stretch" Background="#1C1540" CornerRadius="8">
+                                                <Border.RenderTransform>
+                                                    <TranslateTransform x:Name="ReachIndicatorTranslate"/>
+                                                </Border.RenderTransform>
+                                            </Border>
+                                            <Grid x:Name="ReachPanel">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Button Grid.Column="0" Content="{v:T 'Games', Context='where the in-game overlay shows'}" Style="{StaticResource SegBtn}"
+                                                        Tag="Games" Click="Reach_Click" AutomationProperties.Name="{v:T 'Show it in games only'}"/>
+                                                <Button Grid.Column="1" Content="{v:T 'Heavy apps too', Context='where the in-game overlay shows'}" Style="{StaticResource SegBtn}"
+                                                        Tag="Heavy" Click="Reach_Click" AutomationProperties.Name="{v:T 'Show it in games and heavy apps'}"/>
+                                                <Button Grid.Column="2" Content="{v:T 'Most apps', Context='where the in-game overlay shows'}" Style="{StaticResource SegBtn}"
+                                                        Tag="Most" Click="Reach_Click" AutomationProperties.Name="{v:T 'Show it in most apps'}"/>
+                                            </Grid>
+                                        </Grid>
+                                    </Border>
+                                    <TextBlock Text="{Binding InGameReachText}" FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
+                                               TextWrapping="Wrap" LineHeight="16" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"/>
+                                </StackPanel>
+
                                 <Border Height="1" Background="#131128"/>
 
                                 <!-- Its own place and look, or the window overlay's. -->

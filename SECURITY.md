@@ -55,7 +55,7 @@ you agree, so the newest version is the one to test and the one we support.
   diagnostics file you can save. The record of network use names programs and websites, so
   anything that gets it into the logs or the diagnostics file, or off the PC, is in scope.
 - **The in-game overlay:** when it is on, Pulse puts a small part of itself into the game in
-  front, and the game reads Pulse's readings from a block of memory only Pulse can write.
+  front (or another program, when set to go beyond games), and it reads Pulse's readings from a block of memory only Pulse can write.
   Anything that lets another program use this to get its own code into a game, change what the
   overlay shows, or make Pulse go into a program it should have left alone, such as one with
   anti-cheat, is in scope.

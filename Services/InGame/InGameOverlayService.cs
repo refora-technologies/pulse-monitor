@@ -64,6 +64,10 @@ public sealed class InGameOverlayService : IDisposable
     private static readonly TimeSpan ClosedSoon = TimeSpan.FromSeconds(30);
     private readonly Dictionary<int, (GameInfo Game, DateTime At)> _entered = new();
 
+    /// For programs that are not known to be games: whether each draws all the time.
+    private readonly Dictionary<int, DrawingRhythm> _rhythms = new();
+    private OverlayReach _reach;
+
     /// What was last turned off by Pulse itself, and why, said until another game is in front.
     private (string Exe, string Text)? _turnedOffNote;
     private readonly List<TileViewModel> _ownTiles = new();
@@ -118,6 +122,15 @@ public sealed class InGameOverlayService : IDisposable
             return;
         }
 
+        // Chosen differently: every program is judged again.
+        var reach = Enum.TryParse<OverlayReach>(settings.InGameReach, out var chosen) ? chosen : OverlayReach.Games;
+        if (reach != _reach)
+        {
+            _reach = reach;
+            _checked.Clear();
+            if (_shownGame is { OnlyWhileDrawing: true }) { _shownGame = null; _shownWindow = null; }
+        }
+
         WatchLoadedGames();
         WatchEnteredGames(app);
 
@@ -129,6 +142,12 @@ public sealed class InGameOverlayService : IDisposable
 
         int pid = ForegroundProcessId();
         GameInfo? found = pid == 0 || pid == Environment.ProcessId ? null : CheckGame(pid, settings);
+
+        // Not known to be a game: like one while it draws all the time, and from then on, as the
+        // overlay is in it and steps back by itself when the drawing stops.
+        if (found is { Verdict: Verdict.WhileDrawing } program
+            && (RhythmOf(pid).HasSettled(FpsService.IsStarted ? FpsService.Instance.FpsOf(pid) : null, _reach, DateTime.UtcNow) || _loaded.Contains(pid)))
+            found = program with { Verdict = Verdict.Allowed, OnlyWhileDrawing = true };
 
         // A game the overlay can go into, in front: added to it once, and it becomes the game.
         if (found is { Verdict: Verdict.Allowed } game)
@@ -144,8 +163,8 @@ public sealed class InGameOverlayService : IDisposable
                 if (DateTime.UtcNow - since >= SettleTime)
                 {
                     // Asked again from scratch just before going in: nothing remembered is trusted for this.
-                    var latest = GameCheck.Check(pid, settings.InGameExcludedGames, settings.InGameIncludedGames, GetForegroundWindow());
-                    if (latest.Verdict != Verdict.Allowed)
+                    var latest = GameCheck.Check(pid, settings.InGameExcludedGames, settings.InGameIncludedGames, GetForegroundWindow(), _reach);
+                    if (latest.Verdict is not (Verdict.Allowed or Verdict.WhileDrawing))
                     {
                         LogService.Info(nameof(InGameOverlayService), $"Process {pid}: {latest.Verdict} on the last look before adding the overlay.");
                         _checked[pid] = (latest, DateTime.UtcNow);
@@ -205,7 +224,7 @@ public sealed class InGameOverlayService : IDisposable
                             && DateTime.UtcNow - seen < TimeSpan.FromMinutes(1);
             SetStatus(starting ? Lang.T("Waiting for {0} to start", info.Name) : TurnedOffText(info) ?? NotInText(info, _exclusive.Contains(pid)),
                       info.Verdict is Verdict.Excluded or Verdict.Unrecognised ? ExeName(info) : null,
-                      info.Verdict == Verdict.Unrecognised, starting ? StatusTone.Waiting : StatusTone.PassedOver);
+                      info.Verdict == Verdict.Unrecognised, starting || info.Verdict == Verdict.WhileDrawing ? StatusTone.Waiting : StatusTone.PassedOver);
             return;
         }
 
@@ -217,7 +236,7 @@ public sealed class InGameOverlayService : IDisposable
                       tone: IsExcluded(waiting, settings) ? StatusTone.PassedOver : StatusTone.Waiting);
         else if (_lastGame is { } last && IsRunning(last.Pid))
             SetStatus(TurnedOffText(last) ?? NotInText(last, _exclusive.Contains(last.Pid)), last.Verdict == Verdict.Excluded ? ExeName(last) : null,
-                      tone: last.Verdict == Verdict.Allowed ? StatusTone.Waiting : StatusTone.PassedOver);
+                      tone: last.Verdict is Verdict.Allowed or Verdict.WhileDrawing ? StatusTone.Waiting : StatusTone.PassedOver);
         else
         {
             _lastGame = null;
@@ -233,10 +252,23 @@ public sealed class InGameOverlayService : IDisposable
     private void DrawIn(App app, InGameFrame frame, bool visible, GameInfo info)
     {
         int pid = info.Pid;
-        _writer.Write(frame with { Enabled = visible, TargetPid = (uint)pid });
-
         var status = InGameLoader.ReadStatus(pid);
         bool fresh = status is { AgeMs: < 1500 };
+
+        // A program that has stopped drawing would go on showing the overlay as it was. It is told
+        // to draw nothing and asked to draw its window once more, and the window overlay shows.
+        var rhythm = info.OnlyWhileDrawing && status is not null ? RhythmOf(pid) : null;
+        bool stopped = rhythm?.HasJustStopped(fresh, DateTime.UtcNow) == true;
+        bool resting = rhythm is { IsResting: true };
+        _writer.Write(frame with { Enabled = visible && !resting, TargetPid = (uint)pid });
+        if (stopped && _shownWindow is { } window) RedrawWindow(window.Handle, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_ALLCHILDREN);
+        if (resting)
+        {
+            Suppress(app, false);
+            SetStatus(Lang.T("{0} is not drawing all the time, so the window overlay is shown", info.Name), ExeName(info));
+            return;
+        }
+
         bool drawing = fresh && status!.Value.State == InGameLoader.State.Drawing;
         Suppress(app, drawing);
         SetStatus(!fresh ? Lang.T("Starting in {0}", info.Name) : status!.Value.State switch
@@ -244,12 +276,13 @@ public sealed class InGameOverlayService : IDisposable
             InGameLoader.State.Drawing => Lang.T("Showing in {0}", info.Name),
             InGameLoader.State.Hidden => Lang.T("Ready in {0}", info.Name),
             InGameLoader.State.NotDirectX => Lang.T("Not in {0}: it does not use DirectX 11 or 12", info.Name),
+            InGameLoader.State.DrawsParts => Lang.T("Not in {0}: it draws its window in parts, so the window overlay is shown", info.Name),
             InGameLoader.State.SwitchedOff => Lang.T("Stopped in {0} after an error; the window overlay is shown", info.Name),
             _ => Lang.T("Starting in {0}", info.Name),
         }, ExeName(info), tone: !fresh ? StatusTone.Waiting : status!.Value.State switch
         {
             InGameLoader.State.Drawing => StatusTone.Showing,
-            InGameLoader.State.NotDirectX or InGameLoader.State.SwitchedOff => StatusTone.PassedOver,
+            InGameLoader.State.NotDirectX or InGameLoader.State.SwitchedOff or InGameLoader.State.DrawsParts => StatusTone.PassedOver,
             _ => StatusTone.Waiting,
         });
     }
@@ -283,6 +316,7 @@ public sealed class InGameOverlayService : IDisposable
         Verdict.Excluded => Lang.T("Turned off for {0}", info.Name),
         Verdict.AntiCheat or Verdict.NotOpenable => Lang.T("Not in {0}: {1}, so the window overlay is shown", info.Name, info.Detail),
         Verdict.Unrecognised => Lang.T("Not in {0}: it does not look like a game. If it is one, Pulse can show in it", info.Name),
+        Verdict.WhileDrawing => Lang.T("{0} is not drawing all the time, so the window overlay is shown", info.Name),
         // Left during its few seconds' wait: it goes in once the game is back in front.
         Verdict.Allowed => Lang.T("Getting ready in {0}: it shows when you go back to the game", info.Name),
         _ => Lang.T("Not in {0}: {1}", info.Name, info.Detail),
@@ -395,13 +429,13 @@ public sealed class InGameOverlayService : IDisposable
         {
             // Asked again: a game still loading its graphics, one that may yet fill the screen or be
             // named a game by the player, and one the player has just turned off or back on.
-            bool recheck = known.Info.Verdict is Verdict.NoDirectX or Verdict.Unrecognised && now - known.CheckedAt > TimeSpan.FromSeconds(2)
+            bool recheck = known.Info.Verdict is Verdict.NoDirectX or Verdict.Unrecognised or Verdict.WhileDrawing && now - known.CheckedAt > TimeSpan.FromSeconds(2) && !_loaded.Contains(pid)
                         || known.Info.Verdict == Verdict.Unrecognised && IsIncluded(known.Info, settings)
                         || known.Info.Verdict == Verdict.Excluded || known.Info.Verdict == Verdict.Allowed && IsExcluded(known.Info, settings);
             if (!recheck) return known.Info;
         }
 
-        var info = GameCheck.Check(pid, settings.InGameExcludedGames, settings.InGameIncludedGames, GetForegroundWindow());
+        var info = GameCheck.Check(pid, settings.InGameExcludedGames, settings.InGameIncludedGames, GetForegroundWindow(), _reach);
         if (!_checked.ContainsKey(pid) || _checked[pid].Info.Verdict != info.Verdict)
             // By process number and verdict only: Pulse's privacy policy promises no application,
             // game, window or file name is ever in its log, and the reasons name files (a library
@@ -414,10 +448,12 @@ public sealed class InGameOverlayService : IDisposable
         // Forget games that have closed, so their process ids can be used again.
         foreach (var gone in _checked.Keys.Where(p => !IsRunning(p)).ToList())
         {
-            _checked.Remove(gone); _loaded.Remove(gone); _loadFailed.Remove(gone); _firstSeen.Remove(gone); _readySince.Remove(gone); _exclusive.Remove(gone);
+            _checked.Remove(gone); _loaded.Remove(gone); _loadFailed.Remove(gone); _firstSeen.Remove(gone); _readySince.Remove(gone); _exclusive.Remove(gone); _rhythms.Remove(gone);
         }
         return info;
     }
+
+    private DrawingRhythm RhythmOf(int pid) => _rhythms.TryGetValue(pid, out var rhythm) ? rhythm : _rhythms[pid] = new();
 
     private static bool IsIncluded(GameInfo info, AppSettings settings) =>
         settings.InGameIncludedGames.Any(e => string.Equals(e, ExeName(info), StringComparison.OrdinalIgnoreCase));
@@ -555,7 +591,9 @@ public sealed class InGameOverlayService : IDisposable
     }
 
     private const int DWMWA_CLOAKED = 14;
+    private const uint RDW_INVALIDATE = 0x0001, RDW_ALLCHILDREN = 0x0080;
 
+    [DllImport("user32.dll")] private static extern bool RedrawWindow(IntPtr window, IntPtr rect, IntPtr region, uint flags);
     [DllImport("user32.dll")] private static extern bool IsWindow(IntPtr window);
     [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr window);
     [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr window);

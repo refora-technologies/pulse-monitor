@@ -462,6 +462,27 @@ public class SettingsViewModel : BaseViewModel
         }
     }
 
+    /// How far beyond games it goes: "Games", "Heavy" or "Most".
+    public string InGameReach
+    {
+        get => SettingsService.Instance.Settings.InGameReach;
+        set
+        {
+            if (value == InGameReach) return;
+            SettingsService.Instance.Settings.InGameReach = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(InGameReachText));
+            SettingsService.Instance.Save();
+        }
+    }
+
+    public string InGameReachText => InGameReach switch
+    {
+        "Heavy" => Lang.T("Games, and other programs while they draw all the time, such as benchmarks and emulators. Pulse steps back when the drawing stops."),
+        "Most"  => Lang.T("Also video players and creative apps while they draw all the time. Some may not get on with it: you can turn it off for any of them. Never in browsers, chat apps or Windows itself."),
+        _       => Lang.T("Only in programs Pulse recognises as games."),
+    };
+
     /// Off: the in-game overlay sits where the window overlay does and looks the same. On: the
     /// controls below.
     private bool _inGameOwnLook;

@@ -171,6 +171,9 @@ public class FpsService : IDisposable
 
     public float? CurrentFps { get; private set; }
 
+    /// The frame rate of this program, when it is the one in front and is drawing.
+    internal float? FpsOf(int pid) { lock (_lock) return _foregroundPid == (uint)pid ? CurrentFps : null; }
+
     /// <summary>
     /// The 1% low: the frame rate at the 99th percentile of recent frame times.
     /// </summary>
@@ -224,14 +227,16 @@ public class FpsService : IDisposable
     /// PresentMon captures system-wide, so every present from every process arrives on
     /// stdout and gets parsed. Running that when nobody is looking at an FPS number is
     /// pure waste — a whole extra process plus continuous line parsing — so capture is
-    /// tied to the tile being enabled.
+    /// tied to the tile being enabled, or to the in-game overlay looking beyond games.
     /// </summary>
     private void ApplyCaptureState()
     {
         var active = SettingsService.Instance.Settings.ActiveTileIds;
 
         bool lowOn       = active.Contains("fps_1low");
-        bool wanted      = active.Contains("fps") || lowOn;
+        // Beyond games, the in-game overlay goes by how a program draws, which only this can say.
+        bool judging     = SettingsService.Instance.Settings is { InGameOverlayEnabled: true, InGameReach: not "Games" };
+        bool wanted      = active.Contains("fps") || lowOn || judging;
 
         // The 1% low keeps up to a minute of frames; nobody pays for that unless the tile
         // showing it is actually on.
