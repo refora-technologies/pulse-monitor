@@ -37,7 +37,7 @@ class Program
     static int Main()
     {
         Console.WriteLine("Network use\n");
-        Events(); Addresses(); Tally(); Names(); Where(); Graph(); Limits(); Apps(); FirstTime(); Line(); History(); Damage(); Tidy(); Summary(); Table(); Texts(); Cost();
+        Events(); Addresses(); Tally(); Names(); Where(); Graph(); Limits(); Apps(); Past(); FirstTime(); Line(); History(); Damage(); Tidy(); Summary(); Table(); Texts(); Cost();
         Console.WriteLine($"\n{_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
     }
@@ -401,6 +401,44 @@ class Program
         var limit = new NetworkLimit { App = Key(shop + @"Maker.Music_1.2.0.0_x64__abc\MusicStarter.exe"), Bytes = 5 };
         Check("a Store app is the same app whichever of its programs goes online", limit.Counts(Key(shop + @"Maker.Music_1.3.0.0_x64__abc\bin\Music.exe"), "x.com") && !limit.Counts(Key(shop + @"Maker.Mail_1.3.0.0_x64__abc\Mail.exe"), "x.com"));
         Check("any other program is only itself", !NetworkSummary.SameApp(@"C:\Office\Word.exe", @"C:\Office\Mail.exe") && NetworkSummary.SameApp(@"C:\Office\Word.exe", @"c:\office\WORD.EXE"));
+    }
+
+    static void Past()
+    {
+        Console.WriteLine("\nHours from Windows' own record:");
+        var day = new DateOnly(2026, 3, 10); var midnight = day.ToDateTime(TimeOnly.MinValue);
+        IReadOnlySet<int> Had(DateOnly d) => d == day ? new HashSet<int> { 9, 10 } : new HashSet<int>();
+        var missing = PastUse.Missing(midnight.AddHours(7.5), midnight.AddHours(13).AddMinutes(20), Had);
+        Check("only whole hours with nothing recorded", string.Join(",", missing.Select(h => h.Hour)) == "8,11,12", string.Join(",", missing.Select(h => h.Hour)));
+        Check("none when nothing has passed", PastUse.Missing(midnight.AddHours(8), midnight.AddHours(8), Had).Count == 0);
+
+        var drives = new Dictionary<string, string> { [@"\Device\HarddiskVolume3"] = "C:", [@"\Device\HarddiskVolume30"] = "D:" };
+        var known = new[] { @"C:\Program Files\Web\Browser.exe", @"C:\Program Files\WindowsApps\Maker.Music_2.0.0.0_x64__abc\Music.exe" };
+        string App(string id) => PastUse.AppOf(id, known, drives, f => f == "Maker.Music_abc" ? @"C:\Program Files\WindowsApps\Maker.Music_2.0.0.0_x64__abc\Starter.exe" : null);
+        Check("a program is the one Pulse knows, however it is spelled", App(@"\device\harddiskvolume3\program files\web\browser.exe") == known[0]);
+        Check("one it does not know has its drive", App(@"\device\harddiskvolume30\games\g.exe") == @"D:\games\g.exe", App(@"\device\harddiskvolume30\games\g.exe"));
+        Check("a Store app is the one Pulse knows", App("Maker.Music_abc") == known[1], App("Maker.Music_abc"));
+        Check("one that is gone keeps its name", App("Maker.Gone_xyz") == "Maker.Gone");
+        Check("Windows is Windows, and no name is none", App("System") == "System" && App(@"System\IPv6 Control Message") == "System" && App("") == "");
+
+        var folder = Path.Combine(Path.GetTempPath(), "pulse-past-" + Guid.NewGuid().ToString("N")[..8]);
+        var history = new NetworkHistory(folder);
+        history.Add(new NetworkReading { Milliseconds = 1000, Uses = { new NetworkUse("a.exe", "x.com", 5, 1) } }, midnight.AddHours(9));
+        history.AddPast(day, new[] { new MinuteUse(8 * 60, "b.exe", PlaceKey.Past, 70, 7), new MinuteUse(8 * 60, "b.exe", PlaceKey.Past, 30, 3), new MinuteUse(11 * 60, "a.exe", PlaceKey.Past, 9, 9) });
+        history.Add(new NetworkReading { Milliseconds = 1000, Uses = { new NetworkUse("c.exe", "y.com", 2, 2) } }, midnight.AddHours(12));
+        history.Flush();
+        var read = new NetworkHistory(folder).Read(day).OrderBy(u => u.Minute).ToList();
+        Check("it goes in among what Pulse counted, names and all",
+              string.Join(" ", read.Select(u => $"{u.Minute / 60}:{u.App}/{u.Place}:{u.Down}+{u.Up}")) == "8:b.exe/past:100+10 9:a.exe/x.com:5+1 11:a.exe/past:9+9 12:c.exe/y.com:2+2",
+              string.Join(" ", read.Select(u => $"{u.Minute / 60}:{u.App}/{u.Place}:{u.Down}+{u.Up}")));
+        Check("and counts towards no limit", !new NetworkLimit { Bytes = 1 }.Counts("b.exe", PlaceKey.Past) && new NetworkLimit { Bytes = 1 }.Counts("b.exe", "x.com"));
+
+        var mark = Path.Combine(folder, "windows.mark");
+        Check("no mark yet is the beginning", PastUse.Load(mark) == default);
+        PastUse.Save(mark, new(midnight, midnight.AddHours(5)));
+        Check("a mark comes back as it was", PastUse.Load(mark) == new PastUse.Mark(midnight, midnight.AddHours(5)));
+        Check("and is not taken for a day", new NetworkHistory(folder).Days().Count == 1);
+        Directory.Delete(folder, true);
     }
 
     static void Limits()

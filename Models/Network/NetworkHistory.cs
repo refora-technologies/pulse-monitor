@@ -71,6 +71,34 @@ public sealed class NetworkHistory
         }
     }
 
+    /// Adds hours of a day from somewhere else than Pulse's own counting, each as its first minute.
+    public void AddPast(DateOnly day, IReadOnlyCollection<MinuteUse> uses)
+    {
+        lock (_lock)
+        {
+            WritePending();
+            Forget();       // the names it adds are numbered after the ones in the file
+            var path = PathOf(day);
+            Directory.CreateDirectory(_folder);
+            var had = ReadFile(path);
+            Names apps = new(had.Apps), places = new(had.Places);
+            var text = new StringBuilder();
+            if (!had.Exists) text.Append(Header).Append('\n');
+            else if (!had.EndsCleanly) text.Append("x\n");
+            foreach (var hour in uses.GroupBy(u => u.Minute).OrderBy(h => h.Key))
+            {
+                var line = new StringBuilder("m ").Append(hour.Key.ToString(CultureInfo.InvariantCulture));
+                foreach (var use in hour.GroupBy(u => (u.App, u.Place)))
+                {
+                    int app = apps.Number(text, 'a', use.Key.App), place = places.Number(text, 'p', use.Key.Place);
+                    line.Append(CultureInfo.InvariantCulture, $" {app},{place},{use.Sum(u => u.Down)},{use.Sum(u => u.Up)}");
+                }
+                text.Append(line).Append('\n');
+            }
+            File.AppendAllText(path, text.ToString());
+        }
+    }
+
     /// Writes the minute so far. Called when Pulse closes, so the last minute is not lost.
     public void Flush() { lock (_lock) WritePending(); }
 

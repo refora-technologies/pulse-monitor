@@ -97,7 +97,7 @@ public sealed class NetworkLimit
 
     /// Whether this app's traffic with this place counts: the app's own, and never the home network.
     public bool Counts(string appKey, string place) =>
-        (IsEverything || NetworkSummary.SameApp(App, appKey)) && PlaceKey.Name(place) != PlaceKey.Local;
+        (IsEverything || NetworkSummary.SameApp(App, appKey)) && PlaceKey.Name(place) is not (PlaceKey.Local or PlaceKey.Past);
 
     // ── The file ───────────────────────────────────────────────────────────
 

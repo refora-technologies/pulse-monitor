@@ -30,6 +30,7 @@ public sealed class NewAppService
         _started = true;
         NetworkUseService.Instance.Updated += OnUsed;
         NetworkUseService.Instance.Switched += () => { lock (_gate) _learned = default; };
+        NetworkPastService.Instance.Filled += () => { lock (_gate) _learned = default; };      // more days to know apps from
         SettingsService.Instance.SettingsChanged += (_, _) => { if (!SettingsService.Instance.Settings.TellNewApps) lock (_gate) _learned = default; };
     }
 

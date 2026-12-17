@@ -875,6 +875,10 @@ msgid "Switch this on to see which apps use your connection, where the data goes
 msgstr "Actívalo para ver qué aplicaciones usan tu conexión, adónde van los datos y cuántos son. Se cuenta y se guarda solo en este equipo."
 
 #: ViewModels/NetworkUseViewModel.cs
+msgid "Getting what Windows recorded before Pulse was here…"
+msgstr "Obteniendo lo que Windows registró antes de Pulse…"
+
+#: ViewModels/NetworkUseViewModel.cs
 msgid "Windows didn't let Pulse count network use. Pulse tries again every minute, and the reason is in its log."
 msgstr "Windows no permitió que Pulse contara el uso de la red. Pulse lo intenta de nuevo cada minuto, y el motivo está en su registro."
 
@@ -936,12 +940,16 @@ msgid "Your own network"
 msgstr "Tu propia red"
 
 #: ViewModels/NetworkUseViewModel.cs
-msgid "address with no name"
-msgstr "dirección sin nombre"
-
-#: ViewModels/NetworkUseViewModel.cs
 msgid "Not known"
 msgstr "Desconocido"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "from Windows' own record"
+msgstr "del registro propio de Windows"
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "address with no name"
+msgstr "dirección sin nombre"
 
 #: ViewModels/OverlayViewModel.cs
 msgid "GPU Memory"
@@ -2298,6 +2306,10 @@ msgstr "Uso de la red en el tiempo"
 #: Views/SensorsWindow.xaml
 msgid "Network use by hour of the day"
 msgstr "Uso de la red por hora del día"
+
+#: Views/SensorsWindow.xaml
+msgid "Some of this is from Windows' own record, for times Pulse wasn't running. It knows the app and the amount, but not where the data went."
+msgstr "Parte de esto es del registro propio de Windows, de cuando Pulse no estaba en marcha. Conoce la aplicación y la cantidad, pero no adónde fueron los datos."
 
 #: Views/SensorsWindow.xaml
 msgid "Find an app, website or country"

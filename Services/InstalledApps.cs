@@ -30,6 +30,21 @@ public static class InstalledApps
         return StartMenu.Apps(entries, Environment.GetFolderPath(Environment.SpecialFolder.Windows));
     }
 
+    /// The program of a Store app by its family name ("Maker.App_abc"), or null when it is not installed.
+    internal static string? StoreProgram(string family)
+    {
+        uint count = 0, length = 0;
+        if (GetPackagesByPackageFamily(family, ref count, null, ref length, null) != 122 || count == 0) return null;     // 122: says how much room it takes
+        var names = new nint[count]; var text = new char[length];
+        if (GetPackagesByPackageFamily(family, ref count, names, ref length, text) != 0) return null;
+        var full = new string(text, 0, Array.IndexOf(text, '\0'));
+        var folder = new char[1024]; uint size = (uint)folder.Length;
+        return GetPackagePathByFullName(full, ref size, folder) == 0 ? StartMenu.ProgramIn(new string(folder, 0, (int)size - 1)) : null;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] private static extern int GetPackagesByPackageFamily(string family, ref uint count, [Out] nint[]? names, ref uint length, [Out] char[]? text);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] private static extern int GetPackagePathByFullName(string name, ref uint length, [Out] char[] path);
+
     private static List<StartMenuEntry> Entries()
     {
         var list = new List<StartMenuEntry>();

@@ -38,13 +38,16 @@ public static class StartMenu
 
     private static readonly Regex NotTheApp = new(@"\\(unins|uninst)[^\\]*(\\[^\\]*)?\.exe$|_proxy\.exe$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
+    /// The program of a Store app by its folder alone, when its id is not known: the first it has.
+    public static string? ProgramIn(string folder) => ProgramIn(folder, "");
+
     /// The program a Store app starts, from the description in its folder. One that is only a website has none.
     private static string? ProgramIn(string folder, string id)
     {
         try
         {
             var app = XDocument.Load(Path.Combine(folder, "AppxManifest.xml")).Descendants().Where(e => e.Name.LocalName == "Application")
-                .FirstOrDefault(e => id.EndsWith("!" + (string?)e.Attribute("Id"), StringComparison.OrdinalIgnoreCase));
+                .FirstOrDefault(e => id.Length == 0 ? e.Attribute("Executable") is not null : id.EndsWith("!" + (string?)e.Attribute("Id"), StringComparison.OrdinalIgnoreCase));
             return (string?)app?.Attribute("Executable") is { Length: > 0 } program ? Path.GetFullPath(Path.Combine(folder, program)) : null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or XmlException or ArgumentException)

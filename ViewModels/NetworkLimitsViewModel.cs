@@ -256,7 +256,7 @@ public sealed class NetworkLimitsViewModel : BaseViewModel
                 daily[""][day] = 0;         // a day something was recorded on, if only at home
                 foreach (var use in history.Read(day))
                 {
-                    if (PlaceKey.Name(use.Place) == PlaceKey.Local) continue;
+                    if (PlaceKey.Name(use.Place) is PlaceKey.Local or PlaceKey.Past) continue;
                     if (!keys.TryGetValue(use.App, out var key)) keys[use.App] = key = NetworkSummary.AppKey(use.App);
                     daily[""][day] += use.Down + use.Up;
                     if (key.Length == 0) continue;

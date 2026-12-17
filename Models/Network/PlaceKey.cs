@@ -13,6 +13,10 @@ public static class PlaceKey
     /// The whole home network is one place: which computer at home is nobody's question here.
     public const string Local = "local";
 
+    /// From Windows' own record (<see cref="PastUse"/>), which knows how much and not where, nor
+    /// whether it stayed at home. So it counts towards no data limit.
+    public const string Past = "past";
+
     public static string Of(string name, string country) => country.Length == 0 ? name : name + '\t' + country;
 
     public static string Name(string key) => key.IndexOf('\t') is var tab and >= 0 ? key[..tab] : key;

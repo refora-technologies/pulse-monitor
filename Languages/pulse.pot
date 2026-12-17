@@ -875,6 +875,10 @@ msgid "Switch this on to see which apps use your connection, where the data goes
 msgstr ""
 
 #: ViewModels/NetworkUseViewModel.cs
+msgid "Getting what Windows recorded before Pulse was here…"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
 msgid "Windows didn't let Pulse count network use. Pulse tries again every minute, and the reason is in its log."
 msgstr ""
 
@@ -936,11 +940,15 @@ msgid "Your own network"
 msgstr ""
 
 #: ViewModels/NetworkUseViewModel.cs
-msgid "address with no name"
+msgid "Not known"
 msgstr ""
 
 #: ViewModels/NetworkUseViewModel.cs
-msgid "Not known"
+msgid "from Windows' own record"
+msgstr ""
+
+#: ViewModels/NetworkUseViewModel.cs
+msgid "address with no name"
 msgstr ""
 
 #: ViewModels/OverlayViewModel.cs
@@ -2297,6 +2305,10 @@ msgstr ""
 
 #: Views/SensorsWindow.xaml
 msgid "Network use by hour of the day"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Some of this is from Windows' own record, for times Pulse wasn't running. It knows the app and the amount, but not where the data went."
 msgstr ""
 
 #: Views/SensorsWindow.xaml

@@ -941,6 +941,9 @@
                                 </UniformGrid>
                             </Grid>
 
+                            <TextBlock Text="{v:T 'Some of this is from Windows\' own record, for times Pulse wasn\'t running. It knows the app and the amount, but not where the data went.'}"
+                                       FontSize="10.5" Foreground="{StaticResource Text3}" TextWrapping="Wrap" Margin="0,-4,0,16" Visibility="{Binding HasPast, Converter={StaticResource BoolToVis}}"/>
+
                             <Border HorizontalAlignment="Left" Width="300" Height="32" Background="{StaticResource Inset}" CornerRadius="8" BorderBrush="{StaticResource Line}"
                                     BorderThickness="1" Padding="11,0,4,0" Margin="0,0,0,14">
                                 <Grid>

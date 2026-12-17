@@ -18,6 +18,7 @@ public sealed class NetworkUseService : IDisposable
     public static NetworkUseService Instance => LazyInstance.Value;
 
     private readonly object _gate = new();
+    private bool _applied;
     private bool _on, _started;
     private DateOnly _day;
     private long _today;
@@ -64,7 +65,10 @@ public sealed class NetworkUseService : IDisposable
         HardwareService.Instance.NetworkUsed += OnUsed;
         SettingsService.Instance.SettingsChanged += OnSettings;
         Apply();
+        _applied = true;
         TidyNow();
+        NetworkPastService.Instance.Filled += OnFilled;
+        if (SettingsService.Instance.Settings.CountNetworkUse) NetworkPastService.Instance.Start();
     }
 
     private void OnSettings(object? sender, EventArgs e) => Apply();
@@ -77,11 +81,16 @@ public sealed class NetworkUseService : IDisposable
             if (History.KeepDays != settings.NetworkKeepDays) { History.KeepDays = settings.NetworkKeepDays; if (_started) TidyNow(); }
             if (_on == settings.CountNetworkUse) return;
             _on = settings.CountNetworkUse;
+            // Switched by hand, not read as Pulse starts: what passes in between stays uncounted.
+            if (_applied) NetworkPastService.Instance.Forget();
             if (!_on) { History.Flush(); Latest = null; IsRefused = false; _recent.Clear(); }
         }
         HardwareService.Instance.CountNetwork(settings.CountNetworkUse);
         Switched?.Invoke();
     }
+
+    /// Hours from Windows' record were added, today's perhaps among them.
+    private void OnFilled() { lock (_gate) _day = default; }
 
     private void OnUsed(NetworkReading reading)
     {
@@ -118,6 +127,7 @@ public sealed class NetworkUseService : IDisposable
     /// Deletes everything recorded.
     public void Clear()
     {
+        NetworkPastService.Instance.Forget();
         lock (_gate) { History.Clear(); _day = default; _recent.Clear(); }
         Switched?.Invoke();
     }
@@ -129,6 +139,7 @@ public sealed class NetworkUseService : IDisposable
     {
         _tidy.Dispose();
         if (!_started) return;
+        NetworkPastService.Instance.Dispose();
         HardwareService.Instance.NetworkUsed -= OnUsed;
         SettingsService.Instance.SettingsChanged -= OnSettings;
         History.Flush();

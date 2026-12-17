@@ -89,6 +89,7 @@ public sealed class NetworkUseViewModel : BaseViewModel
             if (value)
             {
                 NetworkUseService.Instance.Updated += OnUpdated;
+                NetworkPastService.Instance.Filled += OnFilled;
                 Limits.Watching = true;
                 _again.Start();
                 if (!_hasShown) Asking();
@@ -97,6 +98,7 @@ public sealed class NetworkUseViewModel : BaseViewModel
             else
             {
                 NetworkUseService.Instance.Updated -= OnUpdated;
+                NetworkPastService.Instance.Filled -= OnFilled;
                 Limits.Watching = false;
                 _again.Stop(); _slow.Stop();
                 _days = new();
@@ -482,6 +484,13 @@ public sealed class NetworkUseViewModel : BaseViewModel
         if (_watching && (Period == NetworkPeriod.Now || HasMessage)) Refresh();
     });
 
+    /// Earlier days have more in them now.
+    private void OnFilled() => _dispatcher.BeginInvoke(() => { if (_watching) { _days = new(); Refresh(); } });
+
+    private bool _hasPast;
+    /// Some of what is on show is from Windows' record, which does not know where the data went.
+    public bool HasPast { get => _hasPast; private set => Set(ref _hasPast, value); }
+
     public override void RefreshLanguage() { base.RefreshLanguage(); Limits.RefreshLanguage(); Refresh(); }
 
     private void Refresh()
@@ -667,8 +676,11 @@ public sealed class NetworkUseViewModel : BaseViewModel
         _appFile = _app is null ? null : s.Apps.FirstOrDefault(a => a.Name == _app).File;
         OnPropertyChanged(nameof(CanLimitApp));
 
+        HasPast = s.Places.Any(p => p.Name == PlaceKey.Past);
+
         Message = !IsOn && !found.Any ? Lang.T("Switch this on to see which apps use your connection, where the data goes, and how much. It's counted and kept on this PC only.")
                 : found.Any ? ""
+                : NetworkPastService.Instance.IsBusy && period != NetworkPeriod.Now ? Lang.T("Getting what Windows recorded before Pulse was here…")
                 : NetworkUseService.Instance.IsRefused ? Lang.T("Windows didn't let Pulse count network use. Pulse tries again every minute, and the reason is in its log.")
                 : NetworkUseService.Instance.Latest is null ? Lang.T("Waiting for the first numbers. They come with the sensor readings.")
                 : Lang.T("Nothing has used the network yet.");
@@ -879,6 +891,7 @@ internal static class NetworkNames
     {
         ""                          => (Lang.T("Everywhere else"), "", null),
         NetworkWatcher.LocalNetwork => (Lang.T("Your own network"), "", null),
+        PlaceKey.Past               => (Lang.T("Not known"), Lang.T("from Windows' own record"), null),
         _ => (place, country.Length > 0 ? Country(country) : IPAddress.TryParse(place, out _) ? Lang.T("address with no name") : "", null),
     };
 
