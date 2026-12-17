@@ -143,6 +143,22 @@ public sealed class NetworkUseViewModel : BaseViewModel
 
     private void Warned() { OnPropertyChanged(nameof(KeepWarning)); OnPropertyChanged(nameof(HasKeepWarning)); }
 
+    // ── Finding something ──────────────────────────────────────────────────
+
+    private string _search = "";
+    /// Narrows the two lists to what matches. The graph and the totals stay: choosing a row is what
+    /// narrows those.
+    public string Search
+    {
+        get => _search;
+        set { if (Set(ref _search, value ?? "")) { OnPropertyChanged(nameof(IsSearching)); Refresh(); } }
+    }
+    public bool IsSearching => !string.IsNullOrWhiteSpace(_search);
+
+    private bool _noApps, _noPlaces;
+    public bool NoApps { get => _noApps; private set => Set(ref _noApps, value); }
+    public bool NoPlaces { get => _noPlaces; private set => Set(ref _noPlaces, value); }
+
     // ── How it is drawn ────────────────────────────────────────────────────
 
     private NetworkView _view;
@@ -410,7 +426,7 @@ public sealed class NetworkUseViewModel : BaseViewModel
         if (!_watching) return;
         int asked = ++_asked;
         var period = Period; var app = _app; var place = _place; var country = _country; bool countries = _countries;
-        var known = _days; var zoom = _zoom; var view = View;
+        var known = _days; var zoom = _zoom; var view = View; var typed = _search;
 
         Task.Run(() =>
         {
@@ -418,8 +434,8 @@ public sealed class NetworkUseViewModel : BaseViewModel
             var s = found.Summary;
             return found with
             {
-                Apps = Rows(s.Apps, NetworkList.Apps, app, period),
-                Places = countries ? Rows(s.Countries, NetworkList.Countries, country, period) : Rows(s.Places, NetworkList.Places, place, period),
+                Apps = Rows(s.Apps, NetworkList.Apps, app, period, typed),
+                Places = countries ? Rows(s.Countries, NetworkList.Countries, country, period, typed) : Rows(s.Places, NetworkList.Places, place, period, typed),
                 // What is chosen is named even while its list is not the one on show.
                 Choice = new[] { app is null ? null : NetworkNames.App(s.Apps.FirstOrDefault(a => a.Name == app).File ?? app).Name,
                                  place is null ? null : NetworkNames.Place(place, "").Name, country is null ? null : NetworkNames.Country(country) }.OfType<string>().ToList(),
@@ -573,6 +589,8 @@ public sealed class NetworkUseViewModel : BaseViewModel
         Places = found.Places.Take(_allPlaces ? Long : Short).ToList();
         MoreApps = More(found.Apps.Count, _allApps);
         MorePlaces = More(found.Places.Count, _allPlaces);
+        NoApps = IsSearching && found.Apps.Count == 0;
+        NoPlaces = IsSearching && found.Places.Count == 0;
         Choice = string.Join(" · ", found.Choice);
 
         Message = !IsOn && !found.Any ? Lang.T("Switch this on to see which apps use your connection, where the data goes, and how much. It's counted and kept on this PC only.")
@@ -588,10 +606,11 @@ public sealed class NetworkUseViewModel : BaseViewModel
     private static string More(int count, bool all) =>
         count <= Short ? "" : all ? Lang.T("Show fewer") : Lang.T("Show {0} more", Math.Min(count, Long) - Short);
 
-    private static List<NetworkRow> Rows(IReadOnlyList<NetworkRank> ranks, NetworkList kind, string? chosen, NetworkPeriod period)
+    private static List<NetworkRow> Rows(IReadOnlyList<NetworkRank> ranks, NetworkList kind, string? chosen, NetworkPeriod period, string typed)
     {
         long most = ranks.Count == 0 ? 0 : ranks.Max(r => r.Total);
-        return ranks.Take(Long).Select(r =>
+        bool all = string.IsNullOrWhiteSpace(typed);
+        return (all ? ranks.Take(Long) : ranks).Select(r =>
         {
             var (name, detail, icon) = kind switch
             {
@@ -600,7 +619,7 @@ public sealed class NetworkUseViewModel : BaseViewModel
                 _                  => (NetworkNames.Country(r.Name), "", null),
             };
             return new NetworkRow(r.Name, kind, name, detail, icon, r.Down, r.Up, most == 0 ? 0 : (double)r.Total / most, string.Equals(r.Name, chosen, StringComparison.OrdinalIgnoreCase), period == NetworkPeriod.Now);
-        }).ToList();
+        }).Where(r => all || NetworkText.Matches(typed, r.Name, r.Detail, r.Key)).Take(Long).ToList();
     }
 
     // ── Saving it as a file ────────────────────────────────────────────────

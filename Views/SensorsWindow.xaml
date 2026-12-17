@@ -564,6 +564,33 @@
                                 </UniformGrid>
                             </Grid>
 
+                            <Border HorizontalAlignment="Left" Width="300" Height="32" Background="{StaticResource Inset}" CornerRadius="8" BorderBrush="{StaticResource Line}"
+                                    BorderThickness="1" Padding="11,0,4,0" Margin="0,0,0,14">
+                                <Grid>
+                                    <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{StaticResource Text3}" VerticalAlignment="Center"/>
+                                    <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=150}" PreviewKeyDown="NetworkSearch_KeyDown"
+                                             Margin="20,0,26,0" Padding="0" VerticalAlignment="Center" MaxLength="100"
+                                             Background="Transparent" BorderThickness="0"
+                                             Foreground="{StaticResource Text1}" CaretBrush="{StaticResource Accent}" FontSize="12"
+                                             AutomationProperties.Name="{v:T 'Find an app, website or country'}"/>
+                                    <TextBlock Text="{v:T 'Find an app, website or country'}" FontSize="12" Foreground="{StaticResource Text3}" VerticalAlignment="Center" Margin="22,0,0,0"
+                                               IsHitTestVisible="False">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Search}" Value="">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <Button Style="{StaticResource QuietBtn}" Content="✕" Click="NetworkSearchClear_Click" HorizontalAlignment="Right" Padding="8,0"
+                                            AutomationProperties.Name="{v:T 'Clear the search'}" Visibility="{Binding IsSearching, Converter={StaticResource BoolToVis}}"/>
+                                </Grid>
+                            </Border>
+
                             <local:SideBySide Margin="-8,0,-8,0" Halves="300" RowGap="14">
                                 <StackPanel>
                                     <Grid Margin="8,0,8,4">
@@ -572,6 +599,8 @@
                                         <TextBlock Text="{v:T 'SENT'}" Style="{StaticResource ColumnHead}"/>
                                     </Grid>
                                     <ItemsControl ItemsSource="{Binding Apps}" ItemTemplate="{StaticResource NetworkRowTemplate}"/>
+                                    <TextBlock Text="{v:T 'Nothing found'}" FontSize="12" Foreground="{StaticResource Text3}" Margin="8,6,8,10"
+                                               Visibility="{Binding NoApps, Converter={StaticResource BoolToVis}}"/>
                                     <Button Style="{StaticResource QuietBtn}" Content="{Binding MoreApps}" CommandParameter="Apps" Click="NetworkMore_Click" Padding="8,0" HorizontalAlignment="Left"
                                             Visibility="{Binding HasMoreApps, Converter={StaticResource BoolToVis}}"/>
                                 </StackPanel>
@@ -585,6 +614,8 @@
                                         <TextBlock Text="{v:T 'SENT'}" Style="{StaticResource ColumnHead}"/>
                                     </Grid>
                                     <ItemsControl ItemsSource="{Binding Places}" ItemTemplate="{StaticResource NetworkRowTemplate}"/>
+                                    <TextBlock Text="{v:T 'Nothing found'}" FontSize="12" Foreground="{StaticResource Text3}" Margin="8,6,8,10"
+                                               Visibility="{Binding NoPlaces, Converter={StaticResource BoolToVis}}"/>
                                     <Button Style="{StaticResource QuietBtn}" Content="{Binding MorePlaces}" CommandParameter="Places" Click="NetworkMore_Click" Padding="8,0" HorizontalAlignment="Left"
                                             Visibility="{Binding HasMorePlaces, Converter={StaticResource BoolToVis}}"/>
                                     <TextBlock Text="{v:T 'Country data by DB-IP.com. Looked up on this PC.'}" FontSize="10.5" Foreground="{StaticResource Text3}" TextWrapping="Wrap" Margin="8,6,8,0"

@@ -412,6 +412,8 @@ class Program
         string A(long n) => NetworkText.Amount(n);
         Check("amounts", A(0) == "0 KB" && A(5) == "1 KB" && A(1536) == "1.50 KB" && A(15 << 20) == "15.0 MB" && A(500 << 20) == "500 MB" && A(5L << 30) == "5.00 GB" && A(3L << 40) == "3.00 TB", A(1536));
         Check("on a scale, no zeros that say nothing", NetworkText.Plain("80.0 MB") == "80 MB" && NetworkText.Plain("1.50 GB") == "1.5 GB" && NetworkText.Plain("100 MB") == "100 MB" && NetworkText.Plain("2.00 Mbps") == "2 Mbps");
+        Check("searching: any part, any capitals, accents or not, and every word", NetworkText.Matches("CHROME", "Google Chrome", "chrome.exe") && NetworkText.Matches("espana", "España")
+            && NetworkText.Matches("github states", "github.com", "United States") && !NetworkText.Matches("github france", "github.com", "United States") && NetworkText.Matches("  ", "x"));
         Check("never a thousand of one unit", A(1023L << 10) == "1.00 MB" && A(1023L << 20) == "1.00 GB", A(1023L << 10));
         Check("speeds in bytes", NetworkText.Speed(0, false) == "0.00 KB/s" && NetworkText.Speed(1.5 * 1048576, false) == "1.50 MB/s" && NetworkText.Speed(200 * 1024, false) == "200 KB/s");
         Check("and in bits, as internet plans count them", NetworkText.Speed(12_500_000, true) == "100 Mbps" && NetworkText.Speed(1000, true) == "8.00 Kbps");

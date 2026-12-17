@@ -1803,6 +1803,14 @@ msgid "Network use by hour of the day"
 msgstr "Uso de la red por hora del día"
 
 #: Views/SensorsWindow.xaml
+msgid "Find an app, website or country"
+msgstr "Busca una aplicación, un sitio o un país"
+
+#: Views/SensorsWindow.xaml
+msgid "Clear the search"
+msgstr "Borrar la búsqueda"
+
+#: Views/SensorsWindow.xaml
 msgid "APPS"
 msgstr "APLICACIONES"
 
@@ -1813,6 +1821,10 @@ msgstr "RECIBIDO"
 #: Views/SensorsWindow.xaml
 msgid "SENT"
 msgstr "ENVIADO"
+
+#: Views/SensorsWindow.xaml
+msgid "Nothing found"
+msgstr "No se encontró nada"
 
 #: Views/SensorsWindow.xaml
 msgid "PLACES"

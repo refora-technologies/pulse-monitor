@@ -238,6 +238,14 @@ public static class NetworkText
             ? text[..end].TrimEnd('0').TrimEnd(point.ToCharArray()) + text[end..] : text;
     }
 
+    /// <summary>
+    /// Whether every word typed is somewhere in these texts, whatever the capitals and accents:
+    /// "espana" finds España.
+    /// </summary>
+    public static bool Matches(string typed, params string[] texts) =>
+        typed.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).All(word => texts.Any(text =>
+            CultureInfo.InvariantCulture.CompareInfo.IndexOf(text, word, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0));
+
     /// Three figures at most: 1.25, 12.5, 125.
     private static string Short(double n) =>
         n.ToString(n >= 99.95 ? "0" : n >= 9.995 ? "0.0" : "0.00", CultureInfo.CurrentCulture);

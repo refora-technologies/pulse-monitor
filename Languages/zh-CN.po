@@ -1803,6 +1803,14 @@ msgid "Network use by hour of the day"
 msgstr ""
 
 #: Views/SensorsWindow.xaml
+msgid "Find an app, website or country"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Clear the search"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
 msgid "APPS"
 msgstr ""
 
@@ -1812,6 +1820,10 @@ msgstr ""
 
 #: Views/SensorsWindow.xaml
 msgid "SENT"
+msgstr ""
+
+#: Views/SensorsWindow.xaml
+msgid "Nothing found"
 msgstr ""
 
 #: Views/SensorsWindow.xaml

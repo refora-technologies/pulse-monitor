@@ -119,6 +119,16 @@ public partial class SensorsWindow : Window
             _vm.NetworkUse.Draw(Enum.Parse<NetworkView>(view));
     }
 
+    /// Escape empties the box first; with nothing in it, it does what it does in the rest of the window.
+    private void NetworkSearch_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape || _vm.NetworkUse.Search.Length == 0) return;
+        _vm.NetworkUse.Search = "";
+        e.Handled = true;
+    }
+
+    private void NetworkSearchClear_Click(object sender, RoutedEventArgs e) => _vm.NetworkUse.Search = "";
+
     private void NetworkZoomOut_Click(object sender, RoutedEventArgs e) => _vm.NetworkUse.ZoomOut();
 
     private void NetworkGraph_Loaded(object sender, RoutedEventArgs e)
