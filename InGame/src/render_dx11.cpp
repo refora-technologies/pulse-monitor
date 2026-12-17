@@ -40,7 +40,8 @@ void Dx11Draw(IDXGISwapChain* chain) {
     if (FAILED(hr) || !rtv) return;
 
     ImGui_ImplDX11_NewFrame();
-    BuildOverlay((float)desc.Width, (float)desc.Height, PixelsPerDip(chain, (float)desc.Width));
+    Seen seen = SeenPart(chain, (float)desc.Width, (float)desc.Height);
+    BuildOverlay(seen.width, seen.height, seen.pixelsPerDip);
 
     // Draw onto the frame, then put the game's own render targets back as they were.
     ID3D11RenderTargetView* savedRtv = nullptr; ID3D11DepthStencilView* savedDsv = nullptr;

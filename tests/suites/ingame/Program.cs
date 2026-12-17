@@ -512,6 +512,16 @@ class Program
         Check("the frame capture runs where it is needed to judge",
               Source("Services/FpsService.cs").Contains("bool wanted      = active.Contains(\"fps\") || lowOn || judging;"));
 
+        var windows = T("Pulse.Services.InGame.ProgramWindows");
+        bool MayDraw(int style) => (bool)windows.GetMethod("MayDraw", Any)!.Invoke(null, new object[] { style })!;
+        Check("a window beside the one in front may have it, another program's overlay or tool may not",
+              MayDraw(0) && MayDraw(0x100) && MayDraw(0x8) && !MayDraw(0x80) && !MayDraw(0x20) && !MayDraw(0x08000000));
+        var front = windows.GetMethod("GetForegroundWindow", Any)!.Invoke(null, null)!;
+        Check("the window in front is never covered", !(bool)windows.GetMethod("IsCovered", Any)!.Invoke(null, new[] { front })!);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        for (int i = 0; i < 20; i++) windows.GetMethod("OnScreenNow", Any)!.Invoke(null, null);
+        Check("looking over the windows costs next to nothing", clock.ElapsedMilliseconds < 20 * 25, $"{clock.ElapsedMilliseconds / 20.0:F1} ms");
+
         // A block left by the Pulse before is taken over only when an administrator made it. One
         // made here belongs to whoever runs this: an administrator on GitHub, nobody special elsewhere.
         using (var block = System.IO.MemoryMappedFiles.MemoryMappedFile.CreateNew(null, 4096))

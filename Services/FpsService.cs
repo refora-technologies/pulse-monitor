@@ -182,12 +182,38 @@ public class FpsService : IDisposable
         }
     }
 
-    /// <summary>The frame rate of this program, or null when it is not in front or has stopped drawing.</summary>
-    /// <remarks>A frame or two in a second is too few for a rate, and is still drawing: zero then.</remarks>
+    /// <summary>The frames a second of any program, in front or not, or null when it has stopped drawing.</summary>
+    /// <remarks>Counted while the in-game overlay looks beyond games, from every window the program draws.</remarks>
     internal float? FpsOf(int pid)
     {
-        lock (_lock)
-            return _foregroundPid == (uint)pid && _lastFrameArrival != 0 && AwakeClock.Milliseconds - _lastFrameArrival <= StaleAfterMs ? CurrentFps ?? 0 : null;
+        long now = AwakeClock.Milliseconds;
+        lock (_drawing)
+        {
+            if (!_drawing.TryGetValue((uint)pid, out var d) || now - d.Last > StaleAfterMs) return null;
+            return now - d.Since > FrameWindowMs ? d.Count * 1000f / (now - d.Since) : d.Rate;
+        }
+    }
+
+    private sealed class Drawing { public long Since, Last; public int Count; public float Rate; }
+    private readonly Dictionary<uint, Drawing> _drawing = new();
+    private volatile bool _judging;
+
+    private void NoteDrawing(uint pid)
+    {
+        long now = AwakeClock.Milliseconds;
+        lock (_drawing)
+        {
+            if (!_drawing.TryGetValue(pid, out var d) || now - d.Last > StaleAfterMs)
+            {
+                foreach (var old in _drawing.Where(o => now - o.Value.Last > 60_000).Select(o => o.Key).ToList()) _drawing.Remove(old);
+                _drawing[pid] = d = new Drawing { Since = now };
+            }
+            d.Last = now;
+            d.Count++;
+            if (now - d.Since < FrameWindowMs) return;
+            d.Rate = d.Count * 1000f / (now - d.Since);
+            d.Since = now; d.Count = 0;
+        }
     }
 
     /// <summary>
@@ -266,6 +292,7 @@ public class FpsService : IDisposable
         }
 
         _lowWanted     = lowOn;
+        _judging       = judging;
         _captureWanted = wanted;
 
         if (wanted && _process is null)
@@ -828,6 +855,7 @@ public class FpsService : IDisposable
             lock (_rowsByPid)
                 _rowsByPid[pid] = _rowsByPid.TryGetValue(pid, out var n) ? n + 1 : 1;
 
+        if (_judging) NoteDrawing(pid);
         if (pid != _foregroundPid) return;
         // Finite, positive, and within reach of reality. "ms <= 0" alone is not enough:
         // double.TryParse accepts "NaN" and "Infinity", and every comparison against NaN is

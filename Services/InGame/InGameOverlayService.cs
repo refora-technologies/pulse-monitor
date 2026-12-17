@@ -50,7 +50,7 @@ public sealed class InGameOverlayService : IDisposable
     /// Games last seen in exclusive full screen, where the window overlay cannot show either. Kept
     /// after the game leaves the front, since that is when the panel is read.
     private readonly HashSet<int> _exclusive = new();
-    private DateTime _nextWatch;
+    private DateTime _nextWatch, _nextLook;
 
     /// How long a game draws before the overlay goes in: some anti-cheat starts a few seconds after
     /// the game's graphics do, and has to be seen before Pulse is inside, not after.
@@ -141,61 +141,20 @@ public sealed class InGameOverlayService : IDisposable
         var (frame, visible) = snapshot!.Value;
 
         int pid = ForegroundProcessId();
-        GameInfo? found = pid == 0 || pid == Environment.ProcessId ? null : CheckGame(pid, settings);
+        GameInfo? found = pid == 0 || pid == Environment.ProcessId ? null : CheckGame(pid, settings, GetForegroundWindow());
 
-        // Not known to be a game: like one while it draws all the time, and from then on, as the
-        // overlay is in it and steps back by itself when the drawing stops.
-        if (found is { Verdict: Verdict.WhileDrawing } program
-            && (RhythmOf(pid).HasSettled(FpsService.IsStarted ? FpsService.Instance.FpsOf(pid) : null, _reach, DateTime.UtcNow) || _loaded.Contains(pid)))
-            found = program with { Verdict = Verdict.Allowed, OnlyWhileDrawing = true };
-
-        // A game the overlay can go into, in front: added to it once, and it becomes the game.
-        if (found is { Verdict: Verdict.Allowed } game)
-        {
-            if (!_loaded.Contains(pid) && !_loadFailed.Contains(pid))
-            {
-                // Not the moment it starts drawing: after it has drawn for a while, so anti-cheat that starts a
-                // few seconds behind the graphics is there to be seen. Counted from when the program started,
-                // not from when it was first in front and allowed: one that has been running for minutes should
-                // not wait ten seconds more when the player goes back to it. One started that long ago goes in
-                // at once.
-                if (!_readySince.TryGetValue(pid, out var since)) _readySince[pid] = since = StartedAt(pid);
-                if (DateTime.UtcNow - since >= SettleTime)
-                {
-                    // Asked again from scratch just before going in: nothing remembered is trusted for this.
-                    var latest = GameCheck.Check(pid, settings.InGameExcludedGames, settings.InGameIncludedGames, GetForegroundWindow(), _reach);
-                    if (latest.Verdict is not (Verdict.Allowed or Verdict.WhileDrawing))
-                    {
-                        LogService.Info(nameof(InGameOverlayService), $"Process {pid}: {latest.Verdict} on the last look before adding the overlay.");
-                        _checked[pid] = (latest, DateTime.UtcNow);
-                        found = latest;
-                    }
-                    else
-                    {
-                        _entered[pid] = (latest with { OnlyWhileDrawing = game.OnlyWhileDrawing }, DateTime.UtcNow, Hold(pid));
-                        var problem = Load(pid, out bool refused);
-                        if (problem == null) _loaded.Add(pid);
-                        else
-                        {
-                            _loadFailed.Add(pid);
-                            LogService.Warn(nameof(InGameOverlayService), $"Could not put the in-game overlay into process {pid}: {problem}.");
-                            if (refused && IsRunning(pid) && _entered.Remove(pid))
-                                TurnOff(app, latest, Lang.T("the game did not let Pulse in, which often means anti-cheat"));
-                        }
-                    }
-                }
-            }
-            if (_loaded.Contains(pid))
-            {
-                _shownGame = game;
-                _shownWindow = (pid, GetForegroundWindow());
-            }
-        }
+        // A game the overlay can go into, in front: it becomes the game.
+        if (found is { } front) found = Enter(app, front, GetForegroundWindow(), settings);
 
         // The game keeps the overlay until it is closed, turned off in Pulse, or minimised.
         // Whatever else is in front, a chat app, Steam, the other screen, does not matter.
         if (_shownGame is { } shown && !IsRunning(shown.Pid)) { _shownGame = null; _shownWindow = null; }
-        if (_shownGame is { } current && _shownWindow is { } window && !IsExcluded(current, settings) && OnScreen(window.Handle))
+
+        // None in front, and none that shows it: another on screen will do, without being clicked
+        // first. A video beside the work, or a game on the second screen.
+        if (!CanShow(settings) || _shownGame is { OnlyWhileDrawing: true } idle && RhythmOf(idle.Pid).IsResting) LookBeside(app, pid, settings);
+
+        if (_shownGame is { } current && CanShow(settings))
         {
             DrawIn(app, frame, visible, current);
             return;
@@ -245,6 +204,93 @@ public sealed class InGameOverlayService : IDisposable
         }
     }
 
+    /// Whether the game the overlay is in can be seen, and is to have it.
+    private bool CanShow(AppSettings settings) =>
+        _shownGame is { } game && _shownWindow is { } window && !IsExcluded(game, settings)
+        && ProgramWindows.IsOnScreen(window.Handle) && !ProgramWindows.IsCovered(window.Handle);
+
+    /// Once a second: the programs on screen that are not in front, the topmost first.
+    private void LookBeside(App app, int front, AppSettings settings)
+    {
+        if (DateTime.UtcNow < _nextLook) return;
+        _nextLook = DateTime.UtcNow + TimeSpan.FromSeconds(1);
+
+        bool entered = false;
+        foreach (var (pid, window) in ProgramWindows.OnScreenNow())
+        {
+            if (pid == front) continue;
+            var info = CheckGame(pid, settings, window);
+            // Each is asked, though one has been found: a program is only known to draw all the time
+            // by having been watched.
+            if (info.Verdict == Verdict.WhileDrawing) RhythmOf(pid).HasSettled(FpsOf(pid), _reach, DateTime.UtcNow);
+            if (entered || _loadFailed.Contains(pid) || _shownGame?.Pid == pid) continue;
+            Enter(app, info, window, settings);
+            entered = _shownGame?.Pid == pid;
+        }
+    }
+
+    /// Whether a program the overlay is in has stopped drawing, by the overlay's own report from there.
+    private bool Rests(int pid, out bool justStopped)
+    {
+        var rhythm = RhythmOf(pid);
+        justStopped = InGameLoader.ReadStatus(pid) is { } status && rhythm.HasJustStopped(status.AgeMs < DrawingRhythm.StoppedMs, DateTime.UtcNow);
+        return rhythm.IsResting;
+    }
+
+    private static float? FpsOf(int pid) => FpsService.IsStarted ? FpsService.Instance.FpsOf(pid) : null;
+
+    /// <summary>
+    /// Puts the overlay into a program it may go into, once, and makes that the game that shows it.
+    /// </summary>
+    /// <returns>What is known of the program now: the last look before going in may say otherwise.</returns>
+    private GameInfo Enter(App app, GameInfo info, IntPtr window, AppSettings settings)
+    {
+        int pid = info.Pid;
+
+        // Not known to be a game: like one while it draws all the time, and from then on, as the
+        // overlay is in it and steps back by itself when the drawing stops.
+        if (info.Verdict == Verdict.WhileDrawing && (RhythmOf(pid).HasSettled(FpsOf(pid), _reach, DateTime.UtcNow) || _loaded.Contains(pid)))
+            info = info with { Verdict = Verdict.Allowed, OnlyWhileDrawing = true };
+        if (info.Verdict != Verdict.Allowed) return info;
+
+        if (!_loaded.Contains(pid) && !_loadFailed.Contains(pid))
+        {
+            // Not the moment it starts drawing: after it has drawn for a while, so anti-cheat that starts a
+            // few seconds behind the graphics is there to be seen. Counted from when the program started,
+            // not from when it was first in front and allowed: one that has been running for minutes should
+            // not wait ten seconds more when the player goes back to it. One started that long ago goes in
+            // at once.
+            if (!_readySince.TryGetValue(pid, out var since)) _readySince[pid] = since = StartedAt(pid);
+            if (DateTime.UtcNow - since < SettleTime) return info;
+
+            // Asked again from scratch just before going in: nothing remembered is trusted for this.
+            var latest = GameCheck.Check(pid, settings.InGameExcludedGames, settings.InGameIncludedGames, window, _reach);
+            if (latest.Verdict is not (Verdict.Allowed or Verdict.WhileDrawing))
+            {
+                LogService.Info(nameof(InGameOverlayService), $"Process {pid}: {latest.Verdict} on the last look before adding the overlay.");
+                _checked[pid] = (latest, DateTime.UtcNow);
+                return latest;
+            }
+            _entered[pid] = (latest with { OnlyWhileDrawing = info.OnlyWhileDrawing }, DateTime.UtcNow, Hold(pid));
+            var problem = Load(pid, out bool refused);
+            if (problem == null) _loaded.Add(pid);
+            else
+            {
+                _loadFailed.Add(pid);
+                LogService.Warn(nameof(InGameOverlayService), $"Could not put the in-game overlay into process {pid}: {problem}.");
+                if (refused && IsRunning(pid) && _entered.Remove(pid))
+                    TurnOff(app, latest, Lang.T("the game did not let Pulse in, which often means anti-cheat"));
+            }
+        }
+        // One that has stopped drawing does not take the overlay from one that shows it.
+        if (_loaded.Contains(pid) && (_shownGame is null || _shownGame?.Pid == pid || !info.OnlyWhileDrawing || !Rests(pid, out _)))
+        {
+            _shownGame = info;
+            _shownWindow = (pid, window);
+        }
+        return info;
+    }
+
     /// <summary>
     /// The game that draws: only this one, any other with the overlay loaded keeps quiet. The
     /// window overlay hides once the game says it is drawing, and not before.
@@ -257,9 +303,7 @@ public sealed class InGameOverlayService : IDisposable
 
         // A program that has stopped drawing would go on showing the overlay as it was. It is told
         // to draw nothing and asked to draw its window once more, and the window overlay shows.
-        var rhythm = info.OnlyWhileDrawing && status is not null ? RhythmOf(pid) : null;
-        bool stopped = rhythm?.HasJustStopped(status is { AgeMs: < DrawingRhythm.StoppedMs }, DateTime.UtcNow) == true;
-        bool resting = rhythm is { IsResting: true };
+        bool stopped = false, resting = info.OnlyWhileDrawing && Rests(pid, out stopped);
         _writer.Write(frame with { Enabled = visible && !resting, TargetPid = (uint)pid });
         if (stopped && _shownWindow is { } window) RedrawWindow(window.Handle, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_ALLCHILDREN);
         if (resting)
@@ -451,20 +495,20 @@ public sealed class InGameOverlayService : IDisposable
 
     /// The verdict for a game, remembered: a game's folder and anti-cheat do not change while it runs.
     /// "No DirectX yet" is asked again for a while, as a game loads its graphics after starting.
-    private GameInfo CheckGame(int pid, AppSettings settings)
+    private GameInfo CheckGame(int pid, AppSettings settings, IntPtr window)
     {
         var now = DateTime.UtcNow;
         if (_checked.TryGetValue(pid, out var known))
         {
             // Asked again: a game still loading its graphics, one that may yet fill the screen or be
             // named a game by the player, and one the player has just turned off or back on.
-            bool recheck = known.Info.Verdict is Verdict.NoDirectX or Verdict.Unrecognised or Verdict.WhileDrawing && now - known.CheckedAt > TimeSpan.FromSeconds(2) && !_loaded.Contains(pid)
+            bool recheck = known.Info.Verdict is Verdict.NoDirectX or Verdict.Unrecognised or Verdict.WhileDrawing && now - known.CheckedAt > TimeSpan.FromSeconds(window == GetForegroundWindow() ? 2 : 10) && !_loaded.Contains(pid)
                         || known.Info.Verdict == Verdict.Unrecognised && IsIncluded(known.Info, settings)
                         || known.Info.Verdict == Verdict.Excluded || known.Info.Verdict == Verdict.Allowed && IsExcluded(known.Info, settings);
             if (!recheck) return known.Info;
         }
 
-        var info = GameCheck.Check(pid, settings.InGameExcludedGames, settings.InGameIncludedGames, GetForegroundWindow(), _reach);
+        var info = GameCheck.Check(pid, settings.InGameExcludedGames, settings.InGameIncludedGames, window, _reach);
         if (!_checked.ContainsKey(pid) || _checked[pid].Info.Verdict != info.Verdict)
             // By process number and verdict only: Pulse's privacy policy promises no application,
             // game, window or file name is ever in its log, and the reasons name files (a library
@@ -610,23 +654,9 @@ public sealed class InGameOverlayService : IDisposable
         _writer.Dispose();
     }
 
-    /// Whether a game's window can be seen: there, shown, not minimised, and not hidden by Windows
-    /// (another virtual desktop, for one). A game that stops drawing while behind something else
-    /// also stops reporting, and its status going stale brings the window overlay back.
-    private static bool OnScreen(IntPtr window)
-    {
-        if (!IsWindow(window) || !IsWindowVisible(window) || IsIconic(window)) return false;
-        return DwmGetWindowAttribute(window, DWMWA_CLOAKED, out int cloaked, sizeof(int)) != 0 || cloaked == 0;
-    }
-
-    private const int DWMWA_CLOAKED = 14;
     private const uint RDW_INVALIDATE = 0x0001, RDW_ALLCHILDREN = 0x0080;
 
     [DllImport("user32.dll")] private static extern bool RedrawWindow(IntPtr window, IntPtr rect, IntPtr region, uint flags);
-    [DllImport("user32.dll")] private static extern bool IsWindow(IntPtr window);
-    [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr window);
-    [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr window);
-    [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out int value, int size);
     [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
 }

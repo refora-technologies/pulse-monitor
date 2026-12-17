@@ -431,23 +431,51 @@ void BuildOverlay(float width, float height, float pixelsPerDip) {
     ImGui::Render();
 }
 
-// Device-independent pixels to buffer pixels for this game: the scaling Windows applies on the
-// game's screen (what sizes the window overlay), times the stretch when the game renders at a
-// different resolution than its window shows. Looked up once a second; it rarely changes.
-float PixelsPerDip(IDXGISwapChain* chain, float bufferWidth) {
-    static ULONGLONG nextLook = 0;
-    static float cached = 1.0f;
-    ULONGLONG now = GetTickCount64();
-    if (now < nextLook) return cached;
-    nextLook = now + 1000;
+// The part of the frame that is seen, and how many of its pixels make one device-independent
+// pixel: the scaling Windows applies on the program's screen (what sizes the window overlay), times
+// any stretch between the frame and the window.
+//
+// Most programs have the whole frame stretched over their window. Some make it as large as the
+// screen and show only its top left part, as it is (no scaling), or name a part of it to show.
+// Asked every frame, so the overlay follows while a window is being resized; only the screen's
+// scaling, which rarely changes, is looked up once a second.
+Seen SeenPart(IDXGISwapChain* chain, float width, float height) {
+    Seen seen{ width, height, 1.0f };
     DXGI_SWAP_CHAIN_DESC desc{};
-    if (FAILED(chain->GetDesc(&desc)) || !desc.OutputWindow) return cached;
-    UINT dpi = GetDpiForWindow(desc.OutputWindow);
+    if (FAILED(chain->GetDesc(&desc)) || !desc.OutputWindow) return seen;
+
+    static ULONGLONG nextLook = 0;
+    static float dpi = 1.0f;
+    ULONGLONG now = GetTickCount64();
+    if (now >= nextLook) {
+        nextLook = now + 1000;
+        UINT d = GetDpiForWindow(desc.OutputWindow);
+        dpi = d ? d / 96.0f : 1.0f;
+    }
     RECT client{};
     GetClientRect(desc.OutputWindow, &client);
-    float stretch = client.right > 0 ? bufferWidth / float(client.right) : 1.0f;
-    cached = (dpi ? dpi / 96.0f : 1.0f) * stretch;
-    return cached;
+
+    DXGI_SCALING scaling = DXGI_SCALING_STRETCH;
+    IDXGISwapChain2* chain2 = nullptr;
+    if (SUCCEEDED(chain->QueryInterface(IID_PPV_ARGS(&chain2)))) {
+        DXGI_SWAP_CHAIN_DESC1 desc1{};
+        if (SUCCEEDED(chain2->GetDesc1(&desc1))) scaling = desc1.Scaling;
+        UINT w = 0, h = 0;
+        if (SUCCEEDED(chain2->GetSourceSize(&w, &h)) && w && h) {
+            seen.width = std::min(seen.width, float(w));
+            seen.height = std::min(seen.height, float(h));
+        }
+        chain2->Release();
+    }
+    if (client.right <= 0 || client.bottom <= 0) return seen;
+    if (scaling == DXGI_SCALING_NONE) {
+        seen.width = std::min(seen.width, float(client.right));
+        seen.height = std::min(seen.height, float(client.bottom));
+        seen.pixelsPerDip = dpi;
+    } else {
+        seen.pixelsPerDip = dpi * seen.width / float(client.right);
+    }
+    return seen;
 }
 
 // ImGui for this overlay: no files written, no mouse, no keyboard, Pulse's fonts.

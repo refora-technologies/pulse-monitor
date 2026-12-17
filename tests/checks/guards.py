@@ -625,7 +625,7 @@ def wiring_guards(src):
     ingame_cs = src.text("Services/InGame/InGameOverlayService.cs") or ""
     check("the wait before the in-game overlay goes in counts from the game's start",
           "_readySince[pid] = since = StartedAt(pid);" in ingame_cs
-          and "if (DateTime.UtcNow - since >= SettleTime)" in ingame_cs
+          and "if (DateTime.UtcNow - since < SettleTime) return info;" in ingame_cs
           and "TimeSpan.FromSeconds(10)" in ingame_cs,
           "ten more seconds of waiting after allowing a game that has long been running")
 

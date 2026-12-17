@@ -151,7 +151,8 @@ void Dx12Draw(IDXGISwapChain* chain) {
     g_device->CreateRenderTargetView(buffer, nullptr, rtv);
 
     ImGui_ImplDX12_NewFrame();
-    BuildOverlay((float)rd.Width, (float)rd.Height, PixelsPerDip(chain, (float)rd.Width));
+    Seen seen = SeenPart(chain, (float)rd.Width, (float)rd.Height);
+    BuildOverlay(seen.width, seen.height, seen.pixelsPerDip);
 
     Slot& slot = g_slots[index];
     WaitFence(slot.fence);  // the GPU must be done with this slot's last overlay before reuse

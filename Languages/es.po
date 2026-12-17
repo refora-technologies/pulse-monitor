@@ -331,10 +331,6 @@ msgstr "tiene un sistema antitrampas cargado ({0})"
 msgid "anti-cheat files are in its folder ({0})"
 msgstr "hay archivos de un sistema antitrampas en su carpeta ({0})"
 
-#: Services/InGame/InGameOverlayService.cs
-msgid "the game did not let Pulse in, which often means anti-cheat"
-msgstr "el juego no dejó entrar a Pulse, lo que suele indicar un sistema antitrampas"
-
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "Not in {0}: Pulse could not add it to this game"
@@ -364,6 +360,10 @@ msgstr "Listo para {0}: volverá a mostrarse cuando el juego esté de nuevo en p
 #: Views/MainWindow.xaml
 msgid "Waiting for a game"
 msgstr "Esperando un juego"
+
+#: Services/InGame/InGameOverlayService.cs
+msgid "the game did not let Pulse in, which often means anti-cheat"
+msgstr "el juego no dejó entrar a Pulse, lo que suele indicar un sistema antitrampas"
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs

@@ -39,7 +39,8 @@ void SetUpImGui();                               // context, settings and fonts
 void ShutDownImGui();
 void BuildOverlay(float width, float height, float pixelsPerDip);
 bool ShouldDraw();                                // anything to draw this frame; asked before any drawing work
-float PixelsPerDip(IDXGISwapChain* chain, float bufferWidth);  // the screen's scaling, times any stretch
+struct Seen { float width, height, pixelsPerDip; };
+Seen SeenPart(IDXGISwapChain* chain, float width, float height);  // what of a frame is shown, and at what scale
 
 // render_dx11.cpp and render_dx12.cpp. Each Init takes the chain the game presents with, and
 // each draws onto the frame about to be shown.

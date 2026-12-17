@@ -331,10 +331,6 @@ msgstr ""
 msgid "anti-cheat files are in its folder ({0})"
 msgstr ""
 
-#: Services/InGame/InGameOverlayService.cs
-msgid "the game did not let Pulse in, which often means anti-cheat"
-msgstr ""
-
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "Not in {0}: Pulse could not add it to this game"
@@ -363,6 +359,10 @@ msgstr ""
 #: Services/InGame/InGameOverlayService.cs
 #: Views/MainWindow.xaml
 msgid "Waiting for a game"
+msgstr ""
+
+#: Services/InGame/InGameOverlayService.cs
+msgid "the game did not let Pulse in, which often means anti-cheat"
 msgstr ""
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
