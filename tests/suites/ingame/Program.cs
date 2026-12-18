@@ -168,6 +168,12 @@ class Program
         Check("and goes on to Windows' own function, read from Windows' file",
               hooks.Contains("WindowsEntry(table, kPresent)") && hooks.Contains("WindowsEntry(g_queueTable, kExecuteCommandLists)")
               && hooks.Contains("t->present = t->windowsPresent"));
+        // Steam puts a jump over the start of Windows' function that leads back to ours, so Windows'
+        // function is entered past it, and ours go in only after every throwaway swap chain is made.
+        Check("Windows' function is entered past a jump put over its start",
+              hooks.Contains("found = PastJumps(") && hooks.Contains("int InstructionLength(const BYTE* code)"));
+        int made = hooks.IndexOf("CreateSwapChainForHwnd(queue, probe12"), patched = hooks.IndexOf("ok11 = HookTable(sc11");
+        Check("every throwaway swap chain is made before an entry is changed", made > 0 && patched > made);
 
         // A game that crashes after the first seconds is left alone from then on too: that one
         // used to crash again every time it was played.

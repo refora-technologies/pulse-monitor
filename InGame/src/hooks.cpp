@@ -10,10 +10,13 @@
 // A watchdog checks every few seconds that our entries are still ours. If another program
 // replaced one, it says so in the log and steps aside: it never puts ours back.
 //
-// An overlay that was in the table before us and goes in again after us (Steam's does) keeps our
-// entry as the one it calls on, while ours calls on it: each calls the other until the game runs
-// out of stack and crashes. So each of ours notices when it is called again for the same frame,
-// and then calls Windows' own function directly, read from Windows' file on disk.
+// Steam's overlay puts a jump to itself over the start of Windows' functions, and does the same to
+// the functions of each swap chain made later: if ours are in the table by then, to ours. Steam
+// then calls ours for Windows' own, while ours calls Windows' own, which jumps to Steam: each
+// calls the other until the game runs out of stack and crashes (One-armed robber, The Factory Must
+// Fall). So ours go in only after every throwaway swap chain is made; and each of ours notices
+// when it is called again for the same frame, and then goes into Windows' function past any jump
+// at its start, with the first instructions copied from Windows' file on disk.
 #include "internal.h"
 
 #include <cstdio>
@@ -48,6 +51,64 @@ void** g_queueTable = nullptr;
 ExecuteFn g_windowsExecute = nullptr;
 
 // ---- Windows' own entries ---------------------------------------------------------------------
+
+// The length of one instruction of the kinds a function starts with (saving registers, making room
+// on the stack), or 0 for any other, and for one that addresses memory relative to where it is:
+// those cannot be run from anywhere else.
+int InstructionLength(const BYTE* code) {
+    int i = 0;
+    if ((code[i] & 0xF0) == 0x40) ++i;                     // REX
+    BYTE op = code[i++];
+    if (op >= 0x50 && op <= 0x5F) return i;                 // push, pop
+    auto withModRM = [&](int immediate) {
+        BYTE m = code[i++];
+        int mod = m >> 6, rm = m & 7;
+        if (mod == 0 && rm == 5) return 0;                  // relative to the instruction
+        if (mod != 3 && rm == 4) { BYTE sib = code[i++]; if (mod == 0 && (sib & 7) == 5) i += 4; }
+        if (mod == 1) i += 1; else if (mod == 2) i += 4;
+        return i + immediate;
+    };
+    switch (op) {
+        case 0x89: case 0x8B: case 0x8D: case 0x31: case 0x33: case 0x2B: case 0x03: case 0x85: case 0x39: case 0x3B: return withModRM(0);
+        case 0x83: return withModRM(1);
+        case 0x81: case 0xC7: return withModRM(4);
+        case 0x0F: {                                        // movaps / movups, saving xmm registers
+            BYTE op2 = code[i++];
+            return op2 == 0x28 || op2 == 0x29 || op2 == 0x10 || op2 == 0x11 ? withModRM(0) : 0;
+        }
+    }
+    return 0;
+}
+
+// A way into Windows' function that goes past anything put at its start since it was loaded.
+// Another overlay (Steam's) puts a jump to itself over the first bytes, and once it has gone in
+// after ours, that jump leads back to ours. The first instructions, as the file on disk has them,
+// are copied out, followed by a jump to the rest of the function, where nothing was changed.
+// The function's own address when nothing could be copied: right as long as nobody jumps away.
+void* PastJumps(BYTE* function, const BYTE (&original)[32]) {
+    int changed = 0;                                        // how far the start differs from the file
+    for (int k = 0; k < 32; ++k) if (function[k] != original[k]) changed = k + 1;
+    if (changed > 16) return function;                      // not a jump at the start: leave it
+    // As much as a long jump would cover, so one put there later is gone past too.
+    int need = changed > 14 ? changed : 14, copied = 0;
+    while (copied < need) {
+        int length = InstructionLength(original + copied);
+        if (length == 0 || copied + length > 32) break;
+        copied += length;
+    }
+    if (copied < changed || copied < 5) return function;
+    BYTE* way = static_cast<BYTE*>(VirtualAlloc(nullptr, 64, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE));
+    if (!way) return function;
+    std::memcpy(way, original, copied);
+    BYTE jump[14] = { 0xFF, 0x25, 0, 0, 0, 0 };             // jmp [rip+0], then the address
+    ULONGLONG rest = ULONGLONG(function) + copied;
+    std::memcpy(jump + 6, &rest, sizeof rest);
+    std::memcpy(way + copied, jump, sizeof jump);
+    DWORD old;
+    if (!VirtualProtect(way, 64, PAGE_EXECUTE_READ, &old)) { VirtualFree(way, 0, MEM_RELEASE); return function; }
+    FlushInstructionCache(GetCurrentProcess(), way, 64);
+    return way;
+}
 
 // The entry a table had when Windows loaded it: the value in the file on disk, moved to where the
 // file is loaded. Trusted only if the file is the one loaded, which is checked on the first
@@ -109,7 +170,11 @@ void* WindowsEntry(void** table, int slot) {
             same = fromFile(s, value) && value == ULONGLONG(table[s]);
         }
         ULONGLONG value;
-        if (same && fromFile(slot, value) && executable(value)) found = reinterpret_cast<void*>(value);
+        LONGLONG codeAt;
+        BYTE original[32];
+        if (same && fromFile(slot, value) && executable(value) && fileOffset(reinterpret_cast<void*>(value), codeAt)
+            && read(codeAt, original, sizeof original))
+            found = PastJumps(reinterpret_cast<BYTE*>(value), original);
     }
     CloseHandle(file);
     return found;
@@ -456,56 +521,74 @@ DWORD WINAPI Install(void*) {
     WNDCLASSW wc{}; wc.lpfnWndProc = DefWindowProcW; wc.hInstance = GetModuleHandleW(nullptr);
     wc.lpszClassName = L"PulseIngameProbe";
     RegisterClassW(&wc);
+    // One window each: a window takes only one swap chain of this kind at a time.
     HWND probe = CreateWindowW(wc.lpszClassName, L"", WS_OVERLAPPEDWINDOW, 0, 0, 64, 64, nullptr, nullptr, wc.hInstance, nullptr);
+    HWND probe12 = CreateWindowW(wc.lpszClassName, L"", WS_OVERLAPPEDWINDOW, 0, 0, 64, 64, nullptr, nullptr, wc.hInstance, nullptr);
     bool ok11 = false, ok12 = false;
 
+    // Every throwaway swap chain is made before any entry is changed. Steam's overlay hooks the
+    // functions of each new swap chain as it is made: made after ours were in, ours were hooked,
+    // and Steam then called ours for Windows' own, and ours called it back.
+    ID3D11Device* dev11 = nullptr; ID3D11DeviceContext* ctx11 = nullptr; IDXGISwapChain* sc11 = nullptr;
     {
         DXGI_SWAP_CHAIN_DESC sd{};
         sd.BufferCount = 2; sd.BufferDesc.Width = 64; sd.BufferDesc.Height = 64;
         sd.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM; sd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
         sd.OutputWindow = probe; sd.SampleDesc.Count = 1; sd.Windowed = TRUE; sd.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
-        ID3D11Device* dev = nullptr; ID3D11DeviceContext* ctx = nullptr; IDXGISwapChain* sc = nullptr;
-        if (SUCCEEDED(D3D11CreateDeviceAndSwapChain(nullptr, D3D_DRIVER_TYPE_WARP, nullptr, 0, nullptr, 0, D3D11_SDK_VERSION, &sd, &sc, &dev, nullptr, &ctx))) {
-            IDXGISwapChain3* sc3 = nullptr;
-            bool has3 = SUCCEEDED(sc->QueryInterface(IID_PPV_ARGS(&sc3)));
-            if (sc3) sc3->Release();
-            ok11 = HookTable(sc, true, has3);
-            sc->Release(); ctx->Release(); dev->Release();
+        if (FAILED(D3D11CreateDeviceAndSwapChain(nullptr, D3D_DRIVER_TYPE_WARP, nullptr, 0, nullptr, 0, D3D11_SDK_VERSION, &sd, &sc11, &dev11, nullptr, &ctx11)))
+            sc11 = nullptr;
+    }
+    IDXGIFactory4* factory = nullptr; IDXGIAdapter* warp = nullptr; ID3D12Device* dev12 = nullptr;
+    ID3D12CommandQueue* queue = nullptr; IDXGISwapChain1* sc12 = nullptr;
+    if (SUCCEEDED(CreateDXGIFactory1(IID_PPV_ARGS(&factory))) && SUCCEEDED(factory->EnumWarpAdapter(IID_PPV_ARGS(&warp))) &&
+        SUCCEEDED(D3D12CreateDevice(warp, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&dev12)))) {
+        D3D12_COMMAND_QUEUE_DESC qd{}; qd.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
+        if (SUCCEEDED(dev12->CreateCommandQueue(&qd, IID_PPV_ARGS(&queue)))) {
+            DXGI_SWAP_CHAIN_DESC1 sd{}; sd.Width = 64; sd.Height = 64; sd.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+            sd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT; sd.BufferCount = 2; sd.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD; sd.SampleDesc.Count = 1;
+            if (FAILED(factory->CreateSwapChainForHwnd(queue, probe12, &sd, nullptr, nullptr, &sc12))) sc12 = nullptr;
         }
     }
-    {
-        IDXGIFactory4* factory = nullptr; IDXGIAdapter* warp = nullptr; ID3D12Device* dev = nullptr; ID3D12CommandQueue* queue = nullptr;
-        if (SUCCEEDED(CreateDXGIFactory1(IID_PPV_ARGS(&factory))) && SUCCEEDED(factory->EnumWarpAdapter(IID_PPV_ARGS(&warp))) &&
-            SUCCEEDED(D3D12CreateDevice(warp, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&dev)))) {
-            D3D12_COMMAND_QUEUE_DESC qd{}; qd.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
-            if (SUCCEEDED(dev->CreateCommandQueue(&qd, IID_PPV_ARGS(&queue)))) {
-                g_queueTable = *reinterpret_cast<void***>(queue);
-                g_windowsExecute = reinterpret_cast<ExecuteFn>(WindowsEntry(g_queueTable, kExecuteCommandLists));
-                bool okQueue = PatchSlot(g_queueTable, kExecuteCommandLists, reinterpret_cast<void*>(&HookedExecuteCommandLists),
-                                         reinterpret_cast<void**>(&g_originalExecute));
-                DXGI_SWAP_CHAIN_DESC1 sd{}; sd.Width = 64; sd.Height = 64; sd.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
-                sd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT; sd.BufferCount = 2; sd.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD; sd.SampleDesc.Count = 1;
-                IDXGISwapChain1* sc = nullptr;
-                if (okQueue && SUCCEEDED(factory->CreateSwapChainForHwnd(queue, probe, &sd, nullptr, nullptr, &sc))) {
-                    ok12 = HookTable(sc, true, true);
-                    sc->Release();
-                }
-                queue->Release();
-            }
-        }
-        if (dev) dev->Release();
-        if (warp) warp->Release();
-        if (factory) factory->Release();
+
+    // Then the entries.
+    if (sc11) {
+        IDXGISwapChain3* sc3 = nullptr;
+        bool has3 = SUCCEEDED(sc11->QueryInterface(IID_PPV_ARGS(&sc3)));
+        if (sc3) sc3->Release();
+        ok11 = HookTable(sc11, true, has3);
     }
+    if (queue && sc12) {
+        g_queueTable = *reinterpret_cast<void***>(queue);
+        g_windowsExecute = reinterpret_cast<ExecuteFn>(WindowsEntry(g_queueTable, kExecuteCommandLists));
+        bool okQueue = PatchSlot(g_queueTable, kExecuteCommandLists, reinterpret_cast<void*>(&HookedExecuteCommandLists),
+                                 reinterpret_cast<void**>(&g_originalExecute));
+        ok12 = okQueue && HookTable(sc12, true, true);
+    }
+
+    if (sc11) sc11->Release();
+    if (ctx11) ctx11->Release();
+    if (dev11) dev11->Release();
+    if (sc12) sc12->Release();
+    if (queue) queue->Release();
+    if (dev12) dev12->Release();
+    if (warp) warp->Release();
+    if (factory) factory->Release();
     DestroyWindow(probe);
+    DestroyWindow(probe12);
     UnregisterClassW(wc.lpszClassName, wc.hInstance);
 
     int tables = 0;
     for (Table& t : g_tables) tables += t.table != nullptr;
-    int known = 0;
-    for (Table& t : g_tables) known += t.table && t.windowsPresent;
-    Log("attached: DirectX 11 %s, DirectX 12 %s; %d swap chain table(s), Windows' own present known for %d, its own queue %s",
-        ok11 ? "yes" : "no", ok12 ? "yes" : "no", tables, known, g_windowsExecute ? "known" : "not known");
+    int known = 0, copied = 0;
+    for (Table& t : g_tables) {
+        if (!t.table || !t.windowsPresent) continue;
+        ++known;
+        HMODULE m = nullptr;   // in no file: a copy of its start, past any jump put there
+        if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                                reinterpret_cast<LPCWSTR>(t.windowsPresent), &m)) ++copied;
+    }
+    Log("attached: DirectX 11 %s, DirectX 12 %s; %d swap chain table(s), Windows' own present known for %d (%d past any jump), its own queue %s",
+        ok11 ? "yes" : "no", ok12 ? "yes" : "no", tables, known, copied, g_windowsExecute ? "known" : "not known");
     if (!ok11 && !ok12) { Log("could not attach at all; overlay stays off"); return 0; }
 
     HANDLE watchdog = CreateThread(nullptr, 0, Watchdog, nullptr, 0, nullptr);
