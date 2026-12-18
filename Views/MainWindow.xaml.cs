@@ -1185,7 +1185,17 @@ public partial class MainWindow : Window
     /// </summary>
     private void GpuCombo_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
     {
-        if (sender is not WpfComboBox combo || combo.IsDropDownOpen) return;
+        if (sender is not WpfComboBox combo) return;
+
+        // Open, the dropdown has the mouse to itself, so the wheel reached nothing: the list did
+        // not scroll and neither did the panel. Over the list, it scrolls the list; anywhere else
+        // it closes the list and scrolls the panel, as a page in a browser does.
+        if (combo.IsDropDownOpen)
+        {
+            if (combo.Template.FindName("PART_Popup", combo) is System.Windows.Controls.Primitives.Popup { Child: UIElement list } && list.IsMouseOver)
+                return;
+            combo.IsDropDownOpen = false;
+        }
 
         e.Handled = true;
 

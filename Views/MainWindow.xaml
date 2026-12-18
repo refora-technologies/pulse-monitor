@@ -592,7 +592,10 @@
                                         <DropShadowEffect Color="#000000" BlurRadius="22" ShadowDepth="5"
                                                           Opacity="0.5" Direction="270"/>
                                     </Border.Effect>
-                                    <ItemsPresenter/>
+                                    <!-- A long list scrolls inside, rather than running off the screen. -->
+                                    <ScrollViewer MaxHeight="320" VerticalScrollBarVisibility="Auto" CanContentScroll="False" Focusable="False">
+                                        <ItemsPresenter/>
+                                    </ScrollViewer>
                                 </Border>
                             </Popup>
                         </Grid>
