@@ -29,6 +29,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         TextLanguage.Follow(this);
+        HoldBackLaterParts();
 
         // Not in the markup: a decode that fails there is a XamlParseException, and this
         // window is built during startup. See App.ApplyIcon.
@@ -1074,6 +1075,33 @@ public partial class MainWindow : Window
 
     private void BtnResetInGameTileOrder_Click(object sender, RoutedEventArgs e)
         => _vm?.ResetInGameTileOrder();
+
+    // ── the page, a part at a time ──────────────────────────────────────────────────────
+    // Laying out the whole page at once kept the panel from answering for most of a second after
+    // it appeared. What is seen first (the title, the tiles, the GPU) is laid out with the window;
+    // the parts further down follow one at a time behind anything the person does, and are all
+    // there long before anyone scrolls to them.
+    private readonly List<UIElement> _laterParts = new();
+
+    private void HoldBackLaterParts()
+    {
+        int from = PageContent.Children.IndexOf(LaterFrom);
+        if (from < 0) return;
+        while (PageContent.Children.Count > from)
+        {
+            _laterParts.Add(PageContent.Children[from]);
+            PageContent.Children.RemoveAt(from);
+        }
+        ContentRendered += (_, _) => AddLaterParts();
+    }
+
+    private void AddLaterParts()
+    {
+        if (_laterParts.Count == 0) return;
+        PageContent.Children.Add(_laterParts[0]);
+        _laterParts.RemoveAt(0);
+        Dispatcher.BeginInvoke(AddLaterParts, System.Windows.Threading.DispatcherPriority.Background);
+    }
 
     private void BtnAdvancedFold_Click(object sender, RoutedEventArgs e)
     {

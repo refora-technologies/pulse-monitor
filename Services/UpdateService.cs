@@ -48,8 +48,12 @@ public class UpdateService
     private const string Repo  = "pulse-monitor";
     private const string ReleasesPage = "https://github.com/refora-technologies/pulse-monitor/releases";
 
-    private static readonly HttpClient ApiHttp = CreateApiClient();
-    private static readonly HttpClient DownloadHttp = CreateDownloadClient();
+    // Made on first use, on the thread that checks or downloads, not when anything first touches
+    // this class: the version label is read on the interface thread as Pulse starts.
+    private static readonly Lazy<HttpClient> LazyApiHttp = new(CreateApiClient);
+    private static readonly Lazy<HttpClient> LazyDownloadHttp = new(CreateDownloadClient);
+    private static HttpClient ApiHttp => LazyApiHttp.Value;
+    private static HttpClient DownloadHttp => LazyDownloadHttp.Value;
 
     private static HttpClient CreateApiClient()
     {

@@ -559,6 +559,24 @@ public partial class App : WinApplication
             _trayIcon.Icon = System.Drawing.SystemIcons.Application;
         }
 
+        // The menu is made on the first right-click, not here: the first Windows Forms menu loads
+        // Windows' common controls and their fonts, which held the interface up for about half a
+        // second while Pulse started. Made on the button going down, it is there for Windows to
+        // show when the button comes up.
+        _trayIcon.MouseDown += (_, e) => { if (e.Button == System.Windows.Forms.MouseButtons.Right) EnsureTrayMenu(); };
+        _trayIcon.DoubleClick     += (_, _) => ShowControlPanel();
+        _trayIcon.BalloonTipClicked += (_, _) =>
+        {
+            if (!_networkNoticeShown) return;
+            ShowControlPanel();
+            _mainWindow?.ShowNetworkPage(_networkNoticeApp);
+        };
+    }
+
+    private void EnsureTrayMenu()
+    {
+        if (_trayIcon == null || _trayIcon.ContextMenuStrip != null) return;
+
         // Built from the real state rather than a fixed string; UpdateTrayMenu corrects it
         // whenever that changes. Hardcoding "Hide Overlay" meant that when the overlay failed to
         // build, the label nobody had corrected was also the wrong one.
@@ -579,13 +597,6 @@ public partial class App : WinApplication
         _exitItem = menu.Items.Add(Lang.T("Exit Pulse"), null, (_, _) => ExitApp());
 
         _trayIcon.ContextMenuStrip = menu;
-        _trayIcon.DoubleClick     += (_, _) => ShowControlPanel();
-        _trayIcon.BalloonTipClicked += (_, _) =>
-        {
-            if (!_networkNoticeShown) return;
-            ShowControlPanel();
-            _mainWindow?.ShowNetworkPage(_networkNoticeApp);
-        };
     }
 
     public void ShowControlPanel()
