@@ -122,6 +122,7 @@ public partial class MainWindow : Window
             Pulse.Services.HardwareService.Instance.ActiveGpuChanged += OnActiveGpuChanged;
 
             PollRatePanel.SizeChanged += (_, _) => UpdateSegIndicator(false);
+            MonitorPanel.SizeChanged  += (_, _) => UpdateMonitorIndicator(false);
             NetUnitPanel.SizeChanged  += (_, _) => UpdateNetUnitIndicator(false);
             // Hidden until its switch is on, so it has no width to measure before then.
             InGameLayoutPanel.SizeChanged += (_, _) => UpdateInGameLayoutIndicator(false);
@@ -666,21 +667,48 @@ public partial class MainWindow : Window
         MonitorSelectionRow.Visibility = System.Windows.Visibility.Visible;
         MonitorPanel.Children.Clear();
 
-        var activeStyle = (WpfStyle)FindResource("MonitorBtnActive");
-        var normalStyle = (WpfStyle)FindResource("MonitorBtn");
+        var activeStyle = (WpfStyle)FindResource("SegBtnActive");
+        var normalStyle = (WpfStyle)FindResource("SegBtn");
 
         for (int i = 0; i < screens.Length; i++)
         {
-            var idx = i;
             var btn = new WpfButton
             {
                 Content = Lang.T("Display {0}", i + 1),
                 Tag = i,
                 Style = i == _vm.SelectedMonitorIndex ? activeStyle : normalStyle,
-                Margin = new System.Windows.Thickness(0, 0, i < screens.Length - 1 ? 8 : 0, 0),
+                Padding = new System.Windows.Thickness(16, 7, 16, 7),
             };
             btn.Click += Monitor_Click;
             MonitorPanel.Children.Add(btn);
+        }
+        UpdateMonitorIndicator(false);
+    }
+
+    /// Slides the highlight under the chosen display, as the other choices do.
+    private void UpdateMonitorIndicator(bool animate)
+    {
+        if (_vm == null || MonitorPanel == null || MonitorIndicator == null) return;
+        int count = MonitorPanel.Children.Count;
+        if (count == 0 || MonitorPanel.ActualWidth <= 0) return;
+
+        double segW = MonitorPanel.ActualWidth / count;
+        MonitorIndicator.Width = segW;
+        double targetX = Math.Clamp(_vm.SelectedMonitorIndex, 0, count - 1) * segW;
+
+        if (animate)
+        {
+            MonitorIndicatorTranslate.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation
+            {
+                To = targetX,
+                Duration = TimeSpan.FromMilliseconds(200),
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+            });
+        }
+        else
+        {
+            MonitorIndicatorTranslate.BeginAnimation(TranslateTransform.XProperty, null);
+            MonitorIndicatorTranslate.X = targetX;
         }
     }
 
@@ -1239,14 +1267,15 @@ public partial class MainWindow : Window
     {
         if (_vm == null || MonitorPanel == null) return;
 
-        var activeStyle = (WpfStyle)FindResource("MonitorBtnActive");
-        var normalStyle = (WpfStyle)FindResource("MonitorBtn");
+        var activeStyle = (WpfStyle)FindResource("SegBtnActive");
+        var normalStyle = (WpfStyle)FindResource("SegBtn");
 
         foreach (var child in MonitorPanel.Children)
         {
             if (child is WpfButton b)
                 b.Style = (int)b.Tag == _vm.SelectedMonitorIndex ? activeStyle : normalStyle;
         }
+        UpdateMonitorIndicator(true);
     }
 
     // Both of these are async void, so an exception escaping one goes straight to the

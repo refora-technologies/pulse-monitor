@@ -67,8 +67,22 @@
             <Setter Property="Margin" Value="0,0,12,0"/>
         </Style>
 
+        <!-- Where the keyboard is: shown only when moving with Tab and the arrow keys, never after a
+             click (WPF gives a clicked button keyboard focus too, so an outline drawn on that
+             stayed round every choice made with the mouse). -->
+        <Style x:Key="KeyFocus">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border CornerRadius="9" BorderBrush="#A78BFA" BorderThickness="1.5" Margin="-2"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- ═══ TILE TOGGLE ═══ -->
         <Style x:Key="TileToggle" TargetType="CheckBox">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyFocus}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FontFamily" Value="{StaticResource Jakarta}"/>
             <Setter Property="Template">
@@ -151,13 +165,6 @@
                                     </BeginStoryboard>
                                 </Trigger.ExitActions>
                             </Trigger>
-                                                    <!-- Without this there is no way to tell which tile the keyboard
-                                 is on, which made Alt+arrow reordering impossible to aim. -->
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Pill" Property="BorderBrush" Value="#A78BFA"/>
-                                <Setter TargetName="Pill" Property="BorderThickness" Value="2"/>
-                                <Setter TargetName="Pill" Property="Padding" Value="9,7"/>
-                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -170,6 +177,7 @@
              disabled switch: a disabled control in WPF takes no clicks, no focus and shows no
              tooltip, so the user would press it, get nothing, and never learn why. -->
         <Style x:Key="TileUnavailable" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyFocus}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FontFamily" Value="{StaticResource Jakarta}"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
@@ -192,11 +200,6 @@
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Pill" Property="BorderBrush" Value="#33333E"/>
                                 <Setter TargetName="Glyph" Property="Foreground" Value="#A1A1AD"/>
-                            </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Pill" Property="BorderBrush" Value="#A78BFA"/>
-                                <Setter TargetName="Pill" Property="BorderThickness" Value="2"/>
-                                <Setter TargetName="Pill" Property="Padding" Value="9,7"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -258,6 +261,7 @@
 
         <!-- ═══ SEGMENT BUTTON (polling rate) ═══ -->
         <Style x:Key="SegBtn" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyFocus}"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="#8A8A96"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -285,18 +289,15 @@
                                     <Setter.Value><ScaleTransform ScaleX="0.95" ScaleY="0.95"/></Setter.Value>
                                 </Setter>
                             </Trigger>
-                                                    <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#A78BFA"/>
-                                <Setter TargetName="Bd" Property="BorderThickness" Value="2"/>
-                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
         <Style x:Key="SegBtnActive" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyFocus}"/>
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#F4F4F7"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="0,9"/>
             <Setter Property="FontSize" Value="12"/>
@@ -318,10 +319,6 @@
                                     <Setter.Value><ScaleTransform ScaleX="0.95" ScaleY="0.95"/></Setter.Value>
                                 </Setter>
                             </Trigger>
-                                                    <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#A78BFA"/>
-                                <Setter TargetName="Bd" Property="BorderThickness" Value="2"/>
-                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -330,6 +327,7 @@
 
         <!-- ═══ CORNER BUTTON ═══ -->
         <Style x:Key="CornerBtn" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyFocus}"/>
             <Setter Property="Width" Value="52"/>
             <Setter Property="Height" Value="42"/>
             <Setter Property="Background" Value="#0A0A0E"/>
@@ -359,10 +357,6 @@
                                 <Setter Property="RenderTransform">
                                     <Setter.Value><ScaleTransform ScaleX="0.94" ScaleY="0.94"/></Setter.Value>
                                 </Setter>
-                            </Trigger>
-                                                    <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#A78BFA"/>
-                                <Setter TargetName="Bd" Property="BorderThickness" Value="2"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -452,6 +446,7 @@
         </Style>
 
         <Style x:Key="MonitorBtn" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyFocus}"/>
             <Setter Property="Background" Value="#0A0A0E"/>
             <Setter Property="Foreground" Value="#A1A1AD"/>
             <Setter Property="BorderBrush" Value="#23232C"/>
@@ -482,10 +477,6 @@
                                 <Setter Property="RenderTransform">
                                     <Setter.Value><ScaleTransform ScaleX="0.96" ScaleY="0.96"/></Setter.Value>
                                 </Setter>
-                            </Trigger>
-                                                    <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#A78BFA"/>
-                                <Setter TargetName="Bd" Property="BorderThickness" Value="2"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -623,6 +614,7 @@
              opening a browser. Violet-tinted so it is visibly a different kind of control
              from the link buttons it sits near, without shouting for attention. -->
         <Style x:Key="ActionBtn" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyFocus}"/>
             <Setter Property="Background" Value="#22222B"/>
             <Setter Property="Foreground" Value="#ECECF1"/>
             <Setter Property="BorderBrush" Value="#22222B"/>
@@ -648,9 +640,6 @@
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="#3A3A46"/>
                                 <Setter Property="Foreground" Value="#F4F4F7"/>
                             </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#8B5CF6"/>
-                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -665,7 +654,7 @@
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontFamily" Value="{StaticResource Jakarta}"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyFocus}"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -678,9 +667,6 @@
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="#1C1C24"/>
                                 <Setter Property="Foreground" Value="#ECECF1"/>
-                            </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#A78BFA"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -699,7 +685,7 @@
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontFamily" Value="{StaticResource Jakarta}"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyFocus}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -718,9 +704,6 @@
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="#1C1C24"/>
                             </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#A78BFA"/>
-                            </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
                             </Trigger>
@@ -736,6 +719,7 @@
              RowRadius so the hover fill follows the rounded card on the first and last rows. -->
         <CornerRadius x:Key="RowRadius">0</CornerRadius>
         <Style x:Key="ListRow" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyFocus}"/>
             <Setter Property="Foreground" Value="#D4D4DC"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="Medium"/>
@@ -764,9 +748,6 @@
                                 <Setter TargetName="Chevron" Property="Stroke" Value="#A1A1AD"/>
                                 <Setter Property="Foreground" Value="#F4F4F7"/>
                             </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#A78BFA"/>
-                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -784,6 +765,7 @@
 
         <!-- ═══ ACCENT BUTTON ═══ -->
         <Style x:Key="AccentBtn" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyFocus}"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -807,10 +789,6 @@
                                 <Setter Property="RenderTransform">
                                     <Setter.Value><ScaleTransform ScaleX="0.97" ScaleY="0.97"/></Setter.Value>
                                 </Setter>
-                            </Trigger>
-                                                    <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#A78BFA"/>
-                                <Setter TargetName="Bd" Property="BorderThickness" Value="2"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -885,6 +863,7 @@
         </Style>
 
         <Style x:Key="PillBtn" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyFocus}"/>
             <Setter Property="Background" Value="#15151B"/>
             <Setter Property="Foreground" Value="#A1A1AD"/>
             <Setter Property="BorderBrush" Value="#23232C"/>
@@ -919,10 +898,6 @@
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.4"/>
-                            </Trigger>
-                                                    <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#A78BFA"/>
-                                <Setter TargetName="Bd" Property="BorderThickness" Value="2"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -1510,7 +1485,7 @@
                                     <Grid>
                                         <!-- Sliding active indicator (behind buttons) -->
                                         <Border x:Name="SegIndicator" HorizontalAlignment="Left"
-                                                VerticalAlignment="Stretch" Background="#24242D" CornerRadius="7" BorderBrush="#2E2E39" BorderThickness="1">
+                                                VerticalAlignment="Stretch" Background="#30303A" CornerRadius="7" BorderBrush="#44444F" BorderThickness="1">
                                             <Border.RenderTransform>
                                                 <TranslateTransform x:Name="SegIndicatorTranslate"/>
                                             </Border.RenderTransform>
@@ -1547,7 +1522,7 @@
                                         BorderBrush="#23232C" BorderThickness="1" Padding="3">
                                     <Grid>
                                         <Border x:Name="NetUnitIndicator" HorizontalAlignment="Left"
-                                                VerticalAlignment="Stretch" Background="#24242D" CornerRadius="7" BorderBrush="#2E2E39" BorderThickness="1">
+                                                VerticalAlignment="Stretch" Background="#30303A" CornerRadius="7" BorderBrush="#44444F" BorderThickness="1">
                                             <Border.RenderTransform>
                                                 <TranslateTransform x:Name="NetUnitIndicatorTranslate"/>
                                             </Border.RenderTransform>
@@ -1584,7 +1559,7 @@
                                         BorderBrush="#23232C" BorderThickness="1" Padding="3">
                                     <Grid>
                                         <Border x:Name="CompactLayoutIndicator" HorizontalAlignment="Left"
-                                                VerticalAlignment="Stretch" Background="#24242D" CornerRadius="7" BorderBrush="#2E2E39" BorderThickness="1">
+                                                VerticalAlignment="Stretch" Background="#30303A" CornerRadius="7" BorderBrush="#44444F" BorderThickness="1">
                                             <Border.RenderTransform>
                                                 <TranslateTransform x:Name="CompactLayoutIndicatorTranslate"/>
                                             </Border.RenderTransform>
@@ -1673,8 +1648,19 @@
                                                    FontSize="10.5" FontWeight="Medium"
                                                    Foreground="#7C7C88" TextWrapping="Wrap"/>
                                     </StackPanel>
-                                    <StackPanel x:Name="MonitorPanel" Grid.Column="1"
-                                                Orientation="Horizontal" VerticalAlignment="Center"/>
+                                    <!-- One bar with a sliding highlight, as the other choices; a button per display. -->
+                                    <Border Grid.Column="1" VerticalAlignment="Center" Background="#0A0A0E" CornerRadius="10"
+                                            BorderBrush="#23232C" BorderThickness="1" Padding="3">
+                                        <Grid>
+                                            <Border x:Name="MonitorIndicator" HorizontalAlignment="Left" VerticalAlignment="Stretch"
+                                                    Background="#30303A" CornerRadius="7" BorderBrush="#44444F" BorderThickness="1">
+                                                <Border.RenderTransform>
+                                                    <TranslateTransform x:Name="MonitorIndicatorTranslate"/>
+                                                </Border.RenderTransform>
+                                            </Border>
+                                            <UniformGrid x:Name="MonitorPanel" Rows="1"/>
+                                        </Grid>
+                                    </Border>
                                 </Grid>
 
                                 <TextBlock Text="{v:T 'Snap to corner'}" FontSize="12" FontWeight="SemiBold"
@@ -1883,7 +1869,7 @@
                                             BorderBrush="#23232C" BorderThickness="1" Padding="3">
                                         <Grid>
                                             <Border x:Name="ReachIndicator" HorizontalAlignment="Left"
-                                                    VerticalAlignment="Stretch" Background="#24242D" CornerRadius="7" BorderBrush="#2E2E39" BorderThickness="1">
+                                                    VerticalAlignment="Stretch" Background="#30303A" CornerRadius="7" BorderBrush="#44444F" BorderThickness="1">
                                                 <Border.RenderTransform>
                                                     <TranslateTransform x:Name="ReachIndicatorTranslate"/>
                                                 </Border.RenderTransform>
@@ -1933,7 +1919,7 @@
                                             BorderBrush="#23232C" BorderThickness="1" Padding="3">
                                         <Grid>
                                             <Border x:Name="InGameLayoutIndicator" HorizontalAlignment="Left"
-                                                    VerticalAlignment="Stretch" Background="#24242D" CornerRadius="7" BorderBrush="#2E2E39" BorderThickness="1">
+                                                    VerticalAlignment="Stretch" Background="#30303A" CornerRadius="7" BorderBrush="#44444F" BorderThickness="1">
                                                 <Border.RenderTransform>
                                                     <TranslateTransform x:Name="InGameLayoutIndicatorTranslate"/>
                                                 </Border.RenderTransform>
@@ -2515,7 +2501,7 @@
                         <Run Text="© 2026 Refora Technologies  ·  "/>
                         <Run Text="{Binding AppVersionLabel, Mode=OneWay}"/>
                     </TextBlock>
-                    <Button x:Name="BtnOverlayToggle" HorizontalAlignment="Right" VerticalAlignment="Center"
+                    <Button x:Name="BtnOverlayToggle" HorizontalAlignment="Right" VerticalAlignment="Center" FocusVisualStyle="{StaticResource KeyFocus}"
                             AutomationProperties.Name="{v:T 'Show or hide the overlay'}"
                                             Click="BtnOverlayToggle_Click" Cursor="Hand" Padding="20,11"
                             FontWeight="Bold" FontSize="12" FontFamily="{StaticResource Jakarta}"
@@ -2531,9 +2517,7 @@
                                     <Trigger Property="IsMouseOver" Value="True">
                                         <Setter TargetName="Bd" Property="Background" Value="#9B72F8"/>
                                     </Trigger>
-                                    <Trigger Property="IsKeyboardFocused" Value="True">
-                                        <Setter TargetName="Bd" Property="BorderBrush" Value="#F4F4F7"/>
-                                    </Trigger>
+
                                     <Trigger Property="IsPressed" Value="True">
                                         <Setter Property="RenderTransform">
                                             <Setter.Value><ScaleTransform ScaleX="0.97" ScaleY="0.97"/></Setter.Value>

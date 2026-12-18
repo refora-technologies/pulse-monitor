@@ -24,8 +24,22 @@ public class SteadyWidth : Decorator
     protected override Size MeasureOverride(Size constraint)
     {
         var size = base.MeasureOverride(constraint);
+        // Just let go: the content's own width, all through this layout pass. The first measure
+        // after letting go can still report what was shown before, as what is inside is measured
+        // after this; held, that width stayed (switching the overlay from the straight line to
+        // the list kept the line's width, and the list stretched across it).
+        if (_lettingGo) { (_held, _neededSince, _lastFull) = (size.Width, 0, DateTime.UtcNow); return new Size(Math.Min(size.Width, constraint.Width), size.Height); }
         return new Size(Math.Min(Hold(size.Width, DateTime.UtcNow), constraint.Width), size.Height);
     }
+
+    protected override Size ArrangeOverride(Size arrangeSize)
+    {
+        // Arranged means measured through: held again from here.
+        _lettingGo = false;
+        return base.ArrangeOverride(arrangeSize);
+    }
+
+    private bool _lettingGo;
 
     /// The width to take for a content this wide, at this moment.
     internal double Hold(double width, DateTime now)
@@ -45,7 +59,9 @@ public class SteadyWidth : Decorator
     public void LetGo()
     {
         _held = _neededSince = 0;
+        _lettingGo = true;
         InvalidateMeasure();
+        InvalidateArrange();
     }
 }
 

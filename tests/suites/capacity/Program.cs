@@ -1081,6 +1081,34 @@ class Program
         Check("until it has not been needed for half a minute, and then down to what was", At(95, 31) == 110, "110 was the widest since");
         Check("needing it again starts the half minute over", At(110, 40) == 110 && At(90, 69) == 110 && At(90, 70) == 90);
 
+        // Letting go holds nothing until the next layout pass is through. The first measure after
+        // letting go can still see what was shown before (inside is measured after this), and
+        // held, that width stayed: the list kept the straight line's width and stretched across it.
+        double afterSwitch = -1, nextPass = -1;
+        var pass = new System.Threading.Thread(() =>
+        {
+            var wrapper = (System.Windows.Controls.Decorator)Activator.CreateInstance(_asm.GetType("Pulse.Views.SteadyWidth")!)!;
+            var inside = new System.Windows.Controls.Border { Width = 487, Height = 10 };
+            wrapper.Child = inside;
+            var any = new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity);
+            wrapper.Measure(any); wrapper.Arrange(new System.Windows.Rect(wrapper.DesiredSize));
+            wrapper.GetType().GetMethod("LetGo")!.Invoke(wrapper, null);
+            wrapper.Measure(any);                 // still the straight line
+            inside.Width = 194;                   // the list, measured after
+            wrapper.InvalidateMeasure();          // as the layout pass does for a child that changed size
+            wrapper.Measure(any);
+            afterSwitch = wrapper.DesiredSize.Width;
+            wrapper.Arrange(new System.Windows.Rect(wrapper.DesiredSize));
+            inside.Width = 180;                   // a narrower number: held again from here
+            wrapper.InvalidateMeasure();
+            wrapper.Measure(any);
+            nextPass = wrapper.DesiredSize.Width;
+        });
+        pass.SetApartmentState(System.Threading.ApartmentState.STA);
+        pass.Start(); pass.Join();
+        Check("after another look, the new look's own width, though the old was measured first", afterSwitch == 194, $"{afterSwitch}");
+        Check("and held steady again once that pass is through", nextPass == 194, $"{nextPass}");
+
         var xaml = FindSource("Views/OverlayWindow.xaml") ?? "";
         Check("the whole overlay is inside it", xaml.Contains("<views:WholePixels x:Name=\"Whole\">"));
         var code = FindSource("Views/OverlayWindow.xaml.cs") ?? "";
