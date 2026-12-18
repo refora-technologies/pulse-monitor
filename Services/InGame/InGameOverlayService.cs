@@ -70,6 +70,11 @@ public sealed class InGameOverlayService : IDisposable
     private static readonly TimeSpan ClosedSoon = TimeSpan.FromSeconds(30);
     private readonly Dictionary<int, (GameInfo Game, DateTime At, Process? Running)> _entered = new();
 
+    /// Games the overlay is in, after those first seconds: one that crashes later, however long
+    /// after, may also have crashed because of it, and is left alone from then on as well. Without
+    /// this a game that crashed a minute in crashed again every time it was played.
+    private readonly Dictionary<int, (GameInfo Game, Process Running)> _inside = new();
+
     /// For programs that are not known to be games: whether each draws all the time.
     private readonly Dictionary<int, DrawingRhythm> _rhythms = new();
     private OverlayReach _reach;
@@ -431,10 +436,29 @@ public sealed class InGameOverlayService : IDisposable
             bool running = IsRunning(pid);
             if (running && DateTime.UtcNow - at < ClosedSoon) continue;
             _entered.Remove(pid);
+            if (running && process != null && _loaded.Contains(pid))
+            {
+                _inside[pid] = (game, process);   // watched for a crash from now on
+                continue;
+            }
             bool blamed = !game.OnlyWhileDrawing || EndedInACrash(process);
             process?.Dispose();
             if (!running && blamed && DateTime.UtcNow - at < ClosedSoon + TimeSpan.FromSeconds(2))
                 TurnOff(app, game, Lang.T("it closed just after Pulse went in. If you closed it yourself, you can turn it back on"));
+        }
+
+        // Later, only a crash counts: a game closed by the player ends with its own code.
+        foreach (var (pid, (game, process)) in _inside.ToList())
+        {
+            bool ended;
+            try { ended = process.HasExited; }
+            catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { ended = true; }  // cannot be asked: forgotten
+            if (!ended) continue;
+            _inside.Remove(pid);
+            bool crashed = EndedInACrash(process);
+            process.Dispose();
+            if (crashed)
+                TurnOff(app, game, Lang.T("it crashed while Pulse was in it. If something else made it crash, you can turn it back on"));
         }
     }
 

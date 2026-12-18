@@ -9,6 +9,11 @@
 //
 // A watchdog checks every few seconds that our entries are still ours. If another program
 // replaced one, it says so in the log and steps aside: it never puts ours back.
+//
+// An overlay that was in the table before us and goes in again after us (Steam's does) keeps our
+// entry as the one it calls on, while ours calls on it: each calls the other until the game runs
+// out of stack and crashes. So each of ours notices when it is called again for the same frame,
+// and then calls Windows' own function directly, read from Windows' file on disk.
 #include "internal.h"
 
 #include <cstdio>
@@ -34,9 +39,102 @@ struct Table {
     void** table = nullptr;
     PresentFn present = nullptr; Present1Fn present1 = nullptr;
     ResizeFn resize = nullptr; Resize1Fn resize1 = nullptr;
+    // Windows' own functions, for when the call comes back round (above). Null when not known.
+    PresentFn windowsPresent = nullptr; Present1Fn windowsPresent1 = nullptr;
+    ResizeFn windowsResize = nullptr; Resize1Fn windowsResize1 = nullptr;
 };
 Table g_tables[4];
 void** g_queueTable = nullptr;
+ExecuteFn g_windowsExecute = nullptr;
+
+// ---- Windows' own entries ---------------------------------------------------------------------
+
+// The entry a table had when Windows loaded it: the value in the file on disk, moved to where the
+// file is loaded. Trusted only if the file is the one loaded, which is checked on the first
+// entries, the ones no overlay replaces (QueryInterface, AddRef, Release...): each must read the
+// same from the file as in memory. Null when anything does not fit.
+void* WindowsEntry(void** table, int slot) {
+    HMODULE module = nullptr;
+    if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                            reinterpret_cast<LPCWSTR>(table), &module) || !module) return nullptr;
+    BYTE* base = reinterpret_cast<BYTE*>(module);
+    auto* nt = reinterpret_cast<IMAGE_NT_HEADERS64*>(base + reinterpret_cast<IMAGE_DOS_HEADER*>(base)->e_lfanew);
+    if (nt->OptionalHeader.Magic != IMAGE_NT_OPTIONAL_HDR64_MAGIC) return nullptr;
+    const SIZE_T size = nt->OptionalHeader.SizeOfImage;
+
+    // Where an entry's eight bytes are in the file, from the loaded copy's section list.
+    auto fileOffset = [&](const void* at, LONGLONG& offset) {
+        SIZE_T rva = static_cast<const BYTE*>(at) - base;
+        IMAGE_SECTION_HEADER* s = IMAGE_FIRST_SECTION(nt);
+        for (WORD i = 0; i < nt->FileHeader.NumberOfSections; ++i, ++s)
+            if (rva >= s->VirtualAddress && rva + sizeof(void*) <= SIZE_T(s->VirtualAddress) + s->SizeOfRawData) {
+                offset = LONGLONG(rva - s->VirtualAddress) + s->PointerToRawData;
+                return true;
+            }
+        return false;
+    };
+    auto executable = [&](ULONGLONG address) {
+        if (address < ULONGLONG(base) || address >= ULONGLONG(base) + size) return false;
+        SIZE_T rva = SIZE_T(address - ULONGLONG(base));
+        IMAGE_SECTION_HEADER* s = IMAGE_FIRST_SECTION(nt);
+        for (WORD i = 0; i < nt->FileHeader.NumberOfSections; ++i, ++s)
+            if (rva >= s->VirtualAddress && rva < SIZE_T(s->VirtualAddress) + s->Misc.VirtualSize)
+                return (s->Characteristics & IMAGE_SCN_MEM_EXECUTE) != 0;
+        return false;
+    };
+
+    wchar_t path[MAX_PATH];
+    DWORD length = GetModuleFileNameW(module, path, MAX_PATH);
+    if (length == 0 || length >= MAX_PATH) return nullptr;
+    HANDLE file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (file == INVALID_HANDLE_VALUE) return nullptr;
+    auto read = [&](LONGLONG offset, void* into, DWORD bytes) {
+        LARGE_INTEGER at; at.QuadPart = offset; DWORD got = 0;
+        return SetFilePointerEx(file, at, nullptr, FILE_BEGIN) && ReadFile(file, into, bytes, &got, nullptr) && got == bytes;
+    };
+
+    void* found = nullptr;
+    LONG ntAt = 0; ULONGLONG fileBase = 0;
+    // The base the file was built for: the loaded copy's header has the base it was moved to.
+    if (read(0x3C, &ntAt, sizeof ntAt) && read(LONGLONG(ntAt) + 4 + sizeof(IMAGE_FILE_HEADER) + offsetof(IMAGE_OPTIONAL_HEADER64, ImageBase), &fileBase, sizeof fileBase)) {
+        auto fromFile = [&](int s, ULONGLONG& value) {
+            LONGLONG offset; ULONGLONG raw;
+            if (!fileOffset(&table[s], offset) || !read(offset, &raw, sizeof raw)) return false;
+            value = raw - fileBase + ULONGLONG(base);
+            return true;
+        };
+        bool same = true;
+        for (int s = 0; s < 3 && same; ++s) {   // IUnknown's three, the same in every table
+            ULONGLONG value;
+            same = fromFile(s, value) && value == ULONGLONG(table[s]);
+        }
+        ULONGLONG value;
+        if (same && fromFile(slot, value) && executable(value)) found = reinterpret_cast<void*>(value);
+    }
+    CloseHandle(file);
+    return found;
+}
+
+bool g_loopLogged = false;
+void LoopNoticed() {
+    if (g_loopLogged) return;
+    g_loopLogged = true;
+    Log("another overlay calls this one back for the same frame; going on to Windows directly from there");
+}
+
+// The object each of ours is working on, on this thread, to notice being called back for it.
+thread_local const void* t_inPresent = nullptr;
+thread_local const void* t_inPresent1 = nullptr;
+thread_local const void* t_inResize = nullptr;
+thread_local const void* t_inResize1 = nullptr;
+thread_local const void* t_inExecute = nullptr;
+
+// Holds the object for the length of one of ours, and puts the outer one back after.
+struct Inside {
+    const void*& slot; const void* outer;
+    Inside(const void*& s, const void* object) : slot(s), outer(s) { slot = object; }
+    ~Inside() { slot = outer; }
+};
 
 Table* TableOf(void* object) {
     void** table = *reinterpret_cast<void***>(object);
@@ -50,6 +148,12 @@ thread_local ID3D12CommandQueue* t_lastDirectQueue = nullptr;
 std::atomic<ID3D12CommandQueue*> g_lastDirectQueue{ nullptr };
 
 void STDMETHODCALLTYPE HookedExecuteCommandLists(ID3D12CommandQueue* queue, UINT count, ID3D12CommandList* const* lists) {
+    if (t_inExecute == queue) {
+        LoopNoticed();
+        if (g_windowsExecute) { g_originalExecute = g_windowsExecute; g_windowsExecute(queue, count, lists); }
+        return;
+    }
+    Inside inside(t_inExecute, queue);
     if (queue != t_lastDirectQueue && queue->GetDesc().Type == D3D12_COMMAND_LIST_TYPE_DIRECT) {
         t_lastDirectQueue = queue;
         g_lastDirectQueue = queue;
@@ -179,18 +283,29 @@ void OnFrame(IDXGISwapChain* chain, UINT flags, bool parts) {
     }
 }
 
+// Called back for the same frame: Windows' own function, or, if that could not be read, the frame
+// is not shown rather than the game crashing. From then on ours calls Windows directly, as the
+// other overlay already runs before ours; otherwise it would run twice in every frame.
+constexpr HRESULT kNotShown = S_OK;
+
 HRESULT STDMETHODCALLTYPE HookedPresent(IDXGISwapChain* chain, UINT sync, UINT flags) {
+    Table* t = TableOf(chain);
+    if (t_inPresent == chain) { LoopNoticed(); if (t->windowsPresent) t->present = t->windowsPresent; return t->windowsPresent ? t->windowsPresent(chain, sync, flags) : kNotShown; }
+    Inside inside(t_inPresent, chain);
     ++t_depth;
     OnFrame(chain, flags, false);
-    HRESULT hr = TableOf(chain)->present(chain, sync, flags);
+    HRESULT hr = t->present(chain, sync, flags);
     --t_depth;
     return hr;
 }
 
 HRESULT STDMETHODCALLTYPE HookedPresent1(IDXGISwapChain1* chain, UINT sync, UINT flags, const DXGI_PRESENT_PARAMETERS* params) {
+    Table* t = TableOf(chain);
+    if (t_inPresent1 == chain) { LoopNoticed(); if (t->windowsPresent1) t->present1 = t->windowsPresent1; return t->windowsPresent1 ? t->windowsPresent1(chain, sync, flags, params) : kNotShown; }
+    Inside inside(t_inPresent1, chain);
     ++t_depth;
     OnFrame(chain, flags, ShowsParts(chain, params));
-    HRESULT hr = TableOf(chain)->present1(chain, sync, flags, params);
+    HRESULT hr = t->present1(chain, sync, flags, params);
     --t_depth;
     return hr;
 }
@@ -207,16 +322,22 @@ void AfterResize(IDXGISwapChain* chain, HRESULT hr) {
 }
 
 HRESULT STDMETHODCALLTYPE HookedResizeBuffers(IDXGISwapChain* chain, UINT count, UINT w, UINT h, DXGI_FORMAT format, UINT flags) {
+    Table* t = TableOf(chain);
+    if (t_inResize == chain) { LoopNoticed(); if (t->windowsResize) t->resize = t->windowsResize; return t->windowsResize ? t->windowsResize(chain, count, w, h, format, flags) : E_FAIL; }
+    Inside inside(t_inResize, chain);
     BeforeResize(chain);
-    HRESULT hr = TableOf(chain)->resize(chain, count, w, h, format, flags);
+    HRESULT hr = t->resize(chain, count, w, h, format, flags);
     AfterResize(chain, hr);
     return hr;
 }
 
 HRESULT STDMETHODCALLTYPE HookedResizeBuffers1(IDXGISwapChain3* chain, UINT count, UINT w, UINT h, DXGI_FORMAT format, UINT flags,
                                               const UINT* nodes, IUnknown* const* queues) {
+    Table* t = TableOf(chain);
+    if (t_inResize1 == chain) { LoopNoticed(); if (t->windowsResize1) t->resize1 = t->windowsResize1; return t->windowsResize1 ? t->windowsResize1(chain, count, w, h, format, flags, nodes, queues) : E_FAIL; }
+    Inside inside(t_inResize1, chain);
     BeforeResize(chain);
-    HRESULT hr = TableOf(chain)->resize1(chain, count, w, h, format, flags, nodes, queues);
+    HRESULT hr = t->resize1(chain, count, w, h, format, flags, nodes, queues);
     AfterResize(chain, hr);
     return hr;
 }
@@ -239,6 +360,11 @@ bool HookTable(IDXGISwapChain* chain, bool has1, bool has3) {
     for (Table& t : g_tables) {
         if (t.table) continue;
         t.table = table;
+        t.windowsPresent = reinterpret_cast<PresentFn>(WindowsEntry(table, kPresent));
+        t.windowsResize = reinterpret_cast<ResizeFn>(WindowsEntry(table, kResizeBuffers));
+        if (has1) t.windowsPresent1 = reinterpret_cast<Present1Fn>(WindowsEntry(table, kPresent1));
+        if (has3) t.windowsResize1 = reinterpret_cast<Resize1Fn>(WindowsEntry(table, kResizeBuffers1));
+        if (!t.windowsPresent) Log("Windows' own present could not be read; if another overlay calls this one back, that frame is not shown");
         bool ok = PatchSlot(table, kPresent, reinterpret_cast<void*>(&HookedPresent), reinterpret_cast<void**>(&t.present)) &&
                   PatchSlot(table, kResizeBuffers, reinterpret_cast<void*>(&HookedResizeBuffers), reinterpret_cast<void**>(&t.resize));
         if (ok && has1) ok = PatchSlot(table, kPresent1, reinterpret_cast<void*>(&HookedPresent1), reinterpret_cast<void**>(&t.present1));
@@ -354,6 +480,7 @@ DWORD WINAPI Install(void*) {
             D3D12_COMMAND_QUEUE_DESC qd{}; qd.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
             if (SUCCEEDED(dev->CreateCommandQueue(&qd, IID_PPV_ARGS(&queue)))) {
                 g_queueTable = *reinterpret_cast<void***>(queue);
+                g_windowsExecute = reinterpret_cast<ExecuteFn>(WindowsEntry(g_queueTable, kExecuteCommandLists));
                 bool okQueue = PatchSlot(g_queueTable, kExecuteCommandLists, reinterpret_cast<void*>(&HookedExecuteCommandLists),
                                          reinterpret_cast<void**>(&g_originalExecute));
                 DXGI_SWAP_CHAIN_DESC1 sd{}; sd.Width = 64; sd.Height = 64; sd.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
@@ -375,7 +502,10 @@ DWORD WINAPI Install(void*) {
 
     int tables = 0;
     for (Table& t : g_tables) tables += t.table != nullptr;
-    Log("attached: DirectX 11 %s, DirectX 12 %s; %d swap chain table(s)", ok11 ? "yes" : "no", ok12 ? "yes" : "no", tables);
+    int known = 0;
+    for (Table& t : g_tables) known += t.table && t.windowsPresent;
+    Log("attached: DirectX 11 %s, DirectX 12 %s; %d swap chain table(s), Windows' own present known for %d, its own queue %s",
+        ok11 ? "yes" : "no", ok12 ? "yes" : "no", tables, known, g_windowsExecute ? "known" : "not known");
     if (!ok11 && !ok12) { Log("could not attach at all; overlay stays off"); return 0; }
 
     HANDLE watchdog = CreateThread(nullptr, 0, Watchdog, nullptr, 0, nullptr);

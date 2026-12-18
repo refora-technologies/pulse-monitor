@@ -444,6 +444,10 @@ msgstr "No se muestra en {0}: {1}"
 msgid "it closed just after Pulse went in. If you closed it yourself, you can turn it back on"
 msgstr "se cerró justo después de que Pulse entrara. Si lo cerraste tú, puedes volver a activarlo"
 
+#: Services/InGame/InGameOverlayService.cs
+msgid "it crashed while Pulse was in it. If something else made it crash, you can turn it back on"
+msgstr "se cerró con un error mientras Pulse estaba en él. Si el error vino de otra cosa, puedes volver a activarlo"
+
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "Turned off for {0}: {1}"

@@ -48,6 +48,7 @@ class Program
         ReadingOrder();
         SettingsAreRepaired();
         LogsNameNoGame();
+        OtherOverlaysCannotLoop();
 
         Console.WriteLine($"\n{_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
@@ -149,6 +150,31 @@ class Program
         Check("Pulse's log names no game, and no file", named.Count == 0, string.Join(", ", named));
         var log = File.ReadAllText(Path.Combine(root, "InGame", "src", "log.cpp"));
         Check("the in-game log names no game", !log.Contains("GetModuleFileNameA(nullptr") && log.Contains("[pid %lu]"));
+    }
+
+    // Steam's overlay goes into a game before Pulse's and again after it, keeping Pulse's entry as
+    // the one it calls on while Pulse's calls on Steam's: each called the other until the game
+    // crashed. Every one of Pulse's entries must notice being called back for the same object and go
+    // on to Windows' own function instead. The real proof is the steam-like case of the in-game
+    // hard tests; this keeps the guard from being taken out.
+    static void OtherOverlaysCannotLoop()
+    {
+        var root = RepoRoot();
+        if (root == null) { Check("the repository is found", false); return; }
+        var hooks = File.ReadAllText(Path.Combine(root, "InGame", "src", "hooks.cpp"));
+        var guards = new[] { "t_inPresent == chain", "t_inPresent1 == chain", "t_inResize == chain", "t_inResize1 == chain", "t_inExecute == queue" };
+        var missing = guards.Where(g => !hooks.Contains(g)).ToList();
+        Check("each of the overlay's entries notices being called back by another overlay", missing.Count == 0, string.Join(", ", missing));
+        Check("and goes on to Windows' own function, read from Windows' file",
+              hooks.Contains("WindowsEntry(table, kPresent)") && hooks.Contains("WindowsEntry(g_queueTable, kExecuteCommandLists)")
+              && hooks.Contains("t->present = t->windowsPresent"));
+
+        // A game that crashes after the first seconds is left alone from then on too: that one
+        // used to crash again every time it was played.
+        var svc = File.ReadAllText(Path.Combine(root, "Services", "InGame", "InGameOverlayService.cs"));
+        Check("a game that crashes later with the overlay in it is left alone from then on",
+              svc.Contains("_inside[pid] = (game, process);") && svc.Contains("bool crashed = EndedInACrash(process);")
+              && svc.Contains("Lang.T(\"it crashed while Pulse was in it. If something else made it crash, you can turn it back on\")"));
     }
 
     static object Tile(string id, string label, string value, string unit, byte state, bool bar, float fraction)
