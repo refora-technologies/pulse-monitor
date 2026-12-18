@@ -150,6 +150,11 @@ class Program
         Check("Pulse's log names no game, and no file", named.Count == 0, string.Join(", ", named));
         var log = File.ReadAllText(Path.Combine(root, "InGame", "src", "log.cpp"));
         Check("the in-game log names no game", !log.Contains("GetModuleFileNameA(nullptr") && log.Contains("[pid %lu]"));
+        // What replaced one of the overlay's entries is said by kind, never by file name: it may be
+        // the game itself, or another program the player has.
+        var hooks = File.ReadAllText(Path.Combine(root, "InGame", "src", "hooks.cpp"));
+        Check("the in-game log names nothing that replaced an entry",
+              hooks.Contains("KindOf(w.table[w.slot])") && !hooks.Contains("GetModuleFileNameA") && !hooks.Contains("ModuleOf("));
     }
 
     // Steam's overlay goes into a game before Pulse's and again after it, keeping Pulse's entry as

@@ -440,18 +440,18 @@ bool HookTable(IDXGISwapChain* chain, bool has1, bool has3) {
     return false;
 }
 
-const char* ModuleOf(void* address, char* name, DWORD size) {
+// What kind of code replaced an entry, never its name: the log promises no program, game or file
+// name, and the code may be the game itself or another program the player has.
+const char* KindOf(void* address) {
     HMODULE m = nullptr;
-    std::snprintf(name, size, "unknown code");
-    if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-                           static_cast<LPCSTR>(address), &m) && m) {
-        char path[MAX_PATH];
-        if (GetModuleFileNameA(m, path, MAX_PATH)) {
-            const char* slash = std::strrchr(path, '\\');
-            std::snprintf(name, size, "%s", slash ? slash + 1 : path);
-        }
-    }
-    return name;
+    if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                            static_cast<LPCWSTR>(address), &m) || !m)
+        return "code outside any file";
+    if (m == GetModuleHandleW(nullptr)) return "the program itself";
+    wchar_t path[MAX_PATH], windows[MAX_PATH];
+    UINT n = GetSystemWindowsDirectoryW(windows, MAX_PATH);
+    if (n > 0 && n < MAX_PATH && GetModuleFileNameW(m, path, MAX_PATH) && _wcsnicmp(path, windows, n) == 0) return "a part of Windows";
+    return "another library in the program";
 }
 
 DWORD WINAPI Watchdog(void*) {
@@ -476,10 +476,9 @@ DWORD WINAPI Watchdog(void*) {
             bool replaced = w.table[w.slot] != w.ours;
             if (replaced == w.replaced) continue;
             w.replaced = replaced;
-            char name[MAX_PATH];
             if (replaced)
                 Log("entry %d was replaced by %s; %s. Stepping aside, not putting ours back.", w.slot,
-                    ModuleOf(w.table[w.slot], name, sizeof name),
+                    KindOf(w.table[w.slot]),
                     presents > lastPresents ? "frames still reach the overlay through it" : "no frames reach the overlay now");
             else
                 Log("entry %d is ours again", w.slot);
