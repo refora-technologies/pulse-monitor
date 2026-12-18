@@ -1182,6 +1182,16 @@ msgstr ""
 msgid "Only in programs Pulse recognises as games."
 msgstr ""
 
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "Advanced readings, {0} more, open"
+msgstr ""
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "Advanced readings, {0} more, folded"
+msgstr ""
+
 #: ViewModels/SettingsViewModel.cs
 msgid "Show Pulse in this game"
 msgstr ""
@@ -1558,6 +1568,18 @@ msgstr ""
 
 #: Views/MainWindow.xaml
 msgid "Drag to reorder"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Advanced readings"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Space switches this reading on, and moves it up into the list"
+msgstr ""
+
+#: Views/MainWindow.xaml
+msgid "Enter explains what this tile needs."
 msgstr ""
 
 #: Views/MainWindow.xaml

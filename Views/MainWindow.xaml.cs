@@ -83,6 +83,10 @@ public partial class MainWindow : Window
                 PopulateMonitorButtons();
                 UpdateOverlayButton();
 
+                // An advanced reading switched off since the panel was last open goes back into
+                // its fold, and both folds start closed.
+                _vm?.ResortLists();
+
                 // The driver can be installed, removed or blocked while the panel is away, and
                 // the tiles should say what is true now rather than what was true at startup.
                 SensorDriver.Instance.Refresh();
@@ -1043,6 +1047,16 @@ public partial class MainWindow : Window
 
     private void BtnResetInGameTileOrder_Click(object sender, RoutedEventArgs e)
         => _vm?.ResetInGameTileOrder();
+
+    private void BtnAdvancedFold_Click(object sender, RoutedEventArgs e)
+    {
+        if (_vm != null) _vm.AdvancedFoldOpen = !_vm.AdvancedFoldOpen;
+    }
+
+    private void BtnInGameAdvancedFold_Click(object sender, RoutedEventArgs e)
+    {
+        if (_vm != null) _vm.InGameAdvancedFoldOpen = !_vm.InGameAdvancedFoldOpen;
+    }
 
     /// <summary>
     /// Opens the Sensors window, or brings it forward if it is already open.

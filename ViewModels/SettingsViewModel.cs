@@ -21,13 +21,28 @@ public class TileSelectionItem : BaseViewModel
         {
             if (!Set(ref _isSelected, value)) return;
             OnPropertyChanged(nameof(IsPaused)); OnPropertyChanged(nameof(PausedTag));
-            if (value && !_switchedOn) { _switchedOn = true; RefreshShown(); }
+            // Switched on in the fold, an advanced reading moves up at once; switched off, it stays
+            // where it is until the panel next opens (Resort).
+            if (value && !_keptUp) { _keptUp = true; RefreshShown(); }
+            Changed?.Invoke(this, EventArgs.Empty);
         }
     }
 
-    /// Switched on at some point while Pulse runs: an advanced reading then stays in the list, so
-    /// it can be put in order, and does not vanish from under the mouse when switched off there.
-    private bool _switchedOn;
+    /// An advanced reading in the main list: on, or on when the panel last opened, so one switched
+    /// off there does not vanish from under the mouse. Renewed each time the panel opens.
+    private bool _keptUp;
+
+    /// Raised when switched on or off, for the fold's count.
+    public event EventHandler? Changed;
+
+    /// Sorted again for a panel that opens: an advanced reading that is off goes back into the fold.
+    public void Resort()
+    {
+        bool up = IsSelected;
+        if (up == _keptUp) return;
+        _keptUp = up;
+        RefreshShown();
+    }
 
     private TileStatus _status;
 
@@ -47,6 +62,7 @@ public class TileSelectionItem : BaseViewModel
             if (!Set(ref _status, value)) return;
             OnPropertyChanged(nameof(IsAvailable));
             OnPropertyChanged(nameof(IsListedInGame));
+            OnPropertyChanged(nameof(IsFoldedInGame));
             OnPropertyChanged(nameof(IsPaused));
             OnPropertyChanged(nameof(PausedTag));
             OnPropertyChanged(nameof(CanBeFixed));
@@ -58,19 +74,25 @@ public class TileSelectionItem : BaseViewModel
 
     public bool IsAvailable => Status == TileStatus.Ready;
 
-    /// Whether the settings lists show this tile: every ordinary one. The advanced readings are
-    /// added from the Sensors page, where each is shown with its value, and are in the list once
-    /// switched on, where they can be put in order with the rest (before, they could not be moved
-    /// and stayed at the end).
-    public bool IsShown => !Definition.IsAdvanced || _switchedOn;
+    /// Whether a list's main grid shows this tile, where it can be put in order: every ordinary
+    /// one, and an advanced one that is on. The other advanced ones wait in the fold under it
+    /// ("Advanced readings"); before, they were in no list, and one switched on in the Sensors
+    /// window could not be moved and stayed at the end.
+    public bool IsShown => !Definition.IsAdvanced || _keptUp;
 
-    /// The in-game list shows only what this PC can read, and only what is shown.
+    /// In the "Advanced readings" fold: an advanced reading that is off.
+    public bool IsFolded => Definition.IsAdvanced && !_keptUp;
+
+    /// The in-game list shows only what this PC can read, in the grid and in the fold alike.
     public bool IsListedInGame => IsShown && IsAvailable;
+    public bool IsFoldedInGame => IsFolded && IsAvailable;
 
     public void RefreshShown()
     {
         OnPropertyChanged(nameof(IsShown));
+        OnPropertyChanged(nameof(IsFolded));
         OnPropertyChanged(nameof(IsListedInGame));
+        OnPropertyChanged(nameof(IsFoldedInGame));
     }
 
     /// Chosen by the user, but not readable right now. Kept chosen, so it comes back by itself
@@ -119,7 +141,7 @@ public class TileSelectionItem : BaseViewModel
     public TileSelectionItem(SensorTileDefinition def, bool selected)
     {
         Definition = def;
-        _isSelected = _switchedOn = selected;
+        _isSelected = _keptUp = selected;
         _status     = SensorDriver.Instance.StatusOf(def.Id);
     }
 }
@@ -170,6 +192,7 @@ public class SettingsViewModel : BaseViewModel
     {
         foreach (var item in Languages) item.RefreshLanguage();
         foreach (var tile in AllTiles.Concat(InGameTiles)) tile.RefreshLanguage();
+        RaiseFolds();
         foreach (var row in ShortcutRows) row.RefreshLanguage();
         RefreshGpuChoices();
 
@@ -635,6 +658,62 @@ public class SettingsViewModel : BaseViewModel
         }
     }
 
+    // ── the "Advanced readings" fold under each list ──────────────────────────────────────
+    // The advanced readings that are off wait there, closed whenever the panel opens. Switched on,
+    // one moves up into the list, where it can be put in order; switched off there, it stays until
+    // the panel next opens.
+
+    private bool _advancedFoldOpen, _inGameAdvancedFoldOpen;
+    public bool AdvancedFoldOpen
+    {
+        get => _advancedFoldOpen;
+        set { if (Set(ref _advancedFoldOpen, value)) RaiseFolds(); }
+    }
+    public bool InGameAdvancedFoldOpen
+    {
+        get => _inGameAdvancedFoldOpen;
+        set { if (Set(ref _inGameAdvancedFoldOpen, value)) RaiseFolds(); }
+    }
+
+    public int AdvancedFoldedCount => AllTiles.Count(t => t.IsFolded);
+    public int InGameAdvancedFoldedCount => InGameTiles.Count(t => t.IsFoldedInGame);
+    public bool HasAdvancedFold => AdvancedFoldedCount > 0;
+    public bool HasInGameAdvancedFold => InGameAdvancedFoldedCount > 0;
+    public bool ShowsAdvancedFold => HasAdvancedFold && AdvancedFoldOpen;
+    public bool ShowsInGameAdvancedFold => HasInGameAdvancedFold && InGameAdvancedFoldOpen;
+    public string AdvancedFoldName => FoldName(AdvancedFoldedCount, AdvancedFoldOpen);
+    public string InGameAdvancedFoldName => FoldName(InGameAdvancedFoldedCount, InGameAdvancedFoldOpen);
+
+    private static string FoldName(int count, bool open) => open
+        ? Lang.T("Advanced readings, {0} more, open", count)
+        : Lang.T("Advanced readings, {0} more, folded", count);
+
+    private void OnFoldChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(TileSelectionItem.IsFolded) or nameof(TileSelectionItem.IsFoldedInGame)) RaiseFolds();
+    }
+
+    private void RaiseFolds()
+    {
+        // An emptied fold closes, so it is closed when one comes back.
+        if (_advancedFoldOpen && !HasAdvancedFold) { _advancedFoldOpen = false; OnPropertyChanged(nameof(AdvancedFoldOpen)); }
+        if (_inGameAdvancedFoldOpen && !HasInGameAdvancedFold) { _inGameAdvancedFoldOpen = false; OnPropertyChanged(nameof(InGameAdvancedFoldOpen)); }
+        foreach (var name in new[] { nameof(AdvancedFoldedCount), nameof(InGameAdvancedFoldedCount), nameof(HasAdvancedFold), nameof(HasInGameAdvancedFold),
+                                     nameof(ShowsAdvancedFold), nameof(ShowsInGameAdvancedFold), nameof(AdvancedFoldName), nameof(InGameAdvancedFoldName) })
+            OnPropertyChanged(name);
+    }
+
+    /// Each time the panel opens: the advanced readings that are off go back into the folds,
+    /// and both folds are closed.
+    public void ResortLists()
+    {
+        foreach (var tile in AllTiles.Concat(InGameTiles)) tile.Resort();
+        _advancedFoldOpen = _inGameAdvancedFoldOpen = false;
+        OnPropertyChanged(nameof(AdvancedFoldOpen));
+        OnPropertyChanged(nameof(InGameAdvancedFoldOpen));
+        RaiseFolds();
+    }
+
     /// The readings to choose from for games, in the window overlay's order.
     public ObservableCollection<TileSelectionItem> InGameTiles { get; } = new();
     public int InGameSelectedCount => InGameTiles.Count(t => t.IsSelected && t.IsAvailable);
@@ -656,6 +735,7 @@ public class SettingsViewModel : BaseViewModel
         foreach (var tile in ordered)
         {
             var item = new TileSelectionItem(tile.Definition, chosen.Contains(tile.Definition.Id));
+            item.PropertyChanged += OnFoldChanged;
             item.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName != nameof(TileSelectionItem.IsSelected)) return;
@@ -663,6 +743,7 @@ public class SettingsViewModel : BaseViewModel
             };
             InGameTiles.Add(item);
         }
+        RaiseFolds();
     }
 
     private void SaveInGameTiles()
@@ -1703,6 +1784,7 @@ public class SettingsViewModel : BaseViewModel
         foreach (var def in OrderedDefinitions(settings.TileOrder))
         {
             var item = new TileSelectionItem(def, settings.ActiveTileIds.Contains(def.Id));
+            item.PropertyChanged += OnFoldChanged;
             item.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName != nameof(TileSelectionItem.IsSelected)) return;
@@ -2109,6 +2191,7 @@ public class SettingsViewModel : BaseViewModel
         foreach (var def in SensorTileDefinition.All)
         {
             var item = new TileSelectionItem(def, selectedIds.Contains(def.Id));
+            item.PropertyChanged += OnFoldChanged;
             item.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName != nameof(TileSelectionItem.IsSelected)) return;
@@ -2121,6 +2204,7 @@ public class SettingsViewModel : BaseViewModel
 
         ApplyTileSelection();
         FollowWindowOrder();
+        RaiseFolds();
     }
 
     private void ApplyTileSelection()

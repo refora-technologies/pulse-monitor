@@ -630,6 +630,35 @@
         </Style>
 
         <!-- ═══ EXTERNAL LINK BUTTON ═══ secondary, sits below the accent update button -->
+        <!-- The header of a fold ("Advanced readings"): the whole row is the button. -->
+        <Style x:Key="FoldBtn" TargetType="Button">
+            <Setter Property="Foreground" Value="#A9A4CE"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontFamily" Value="{StaticResource Jakarta}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="9" Background="Transparent" BorderBrush="Transparent"
+                                BorderThickness="1.5" Padding="10,7" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#191630"/>
+                                <Setter Property="Foreground" Value="#DBD7F2"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#A78BFA"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="LinkBtn" TargetType="Button">
             <Setter Property="Background" Value="#1F1C36"/>
             <Setter Property="Foreground" Value="#D3CFEC"/>
@@ -1142,6 +1171,7 @@
                     </Grid>
                     <Border Background="#111020" CornerRadius="13" Padding="5"
                             BorderBrush="#1C1A30" BorderThickness="1" Margin="0,0,0,6">
+                      <StackPanel>
                         <ItemsControl ItemsSource="{Binding AllTiles}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
@@ -1223,6 +1253,72 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                        <!-- The advanced readings that are off, folded under the list. Switched on, one moves
+                             up into the list, where it can be put in order. -->
+                        <Button Style="{StaticResource FoldBtn}" Margin="1.5,3,1.5,0" Click="BtnAdvancedFold_Click"
+                                Visibility="{Binding HasAdvancedFold, Converter={StaticResource BoolToVis}}"
+                                AutomationProperties.Name="{Binding AdvancedFoldName}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="9" VerticalAlignment="Center" Margin="0,1,9,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="&#xE76C;"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding AdvancedFoldOpen}" Value="True"><Setter Property="Text" Value="&#xE70D;"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock VerticalAlignment="Center">
+                                    <Run Text="{v:T 'Advanced readings'}"/>
+                                    <Run Text="  ·  " Foreground="#55517A"/>
+                                    <Run Text="{Binding AdvancedFoldedCount, Mode=OneWay}" Foreground="#8B86B4"/>
+                                </TextBlock>
+                            </StackPanel>
+                        </Button>
+                        <ItemsControl ItemsSource="{Binding AllTiles}" Margin="0,2,0,0"
+                                      Visibility="{Binding ShowsAdvancedFold, Converter={StaticResource BoolToVis}}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter">
+                                    <Setter Property="Visibility" Value="{Binding IsFolded, Converter={StaticResource BoolToVis}}"/>
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <!-- As in the list, without the handle: these are put in order up there. -->
+                                    <Grid Margin="1.5">
+                                        <CheckBox Style="{StaticResource TileToggle}"
+                                                  Visibility="{Binding IsAvailable, Converter={StaticResource BoolToVis}}"
+                                                  IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                  AutomationProperties.Name="{Binding Definition.Label, Mode=OneWay}"
+                                                  AutomationProperties.HelpText="{v:T 'Space switches this reading on, and moves it up into the list'}"
+                                                  ToolTip="{Binding Definition.Description, Mode=OneWay}">
+                                            <TextBlock FontSize="11.5" Margin="0,0,8,0" TextTrimming="CharacterEllipsis">
+                                                <Run Text="{Binding Definition.Label, Mode=OneWay}" Foreground="#DBD7F2" FontWeight="Medium"/>
+                                                <Run Text=" "/>
+                                                <Run Text="{Binding DisplayUnit, Mode=OneWay}" Foreground="#8B86B4" FontSize="10"/>
+                                            </TextBlock>
+                                        </CheckBox>
+                                        <Button Style="{StaticResource TileUnavailable}"
+                                                Visibility="{Binding IsAvailable, Converter={StaticResource InverseBoolToVis}}"
+                                                Click="UnavailableTile_Click"
+                                                AutomationProperties.Name="{Binding AccessibleName, Mode=OneWay}"
+                                                AutomationProperties.HelpText="{v:T 'Enter explains what this tile needs.'}"
+                                                ToolTip="{Binding StatusHint, Mode=OneWay}">
+                                            <TextBlock FontSize="11.5" Margin="0,0,8,0" TextTrimming="CharacterEllipsis">
+                                                <Run Text="{Binding Definition.Label, Mode=OneWay}" Foreground="#7D78A6" FontWeight="Medium"/>
+                                                <Run Text=" "/>
+                                                <Run Text="{Binding DisplayUnit, Mode=OneWay}" Foreground="#55517A" FontSize="10"/>
+                                            </TextBlock>
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
                     </Border>
                     <!-- Why a tile cannot read, and what would fix it. Opened by clicking a
                          dimmed tile; one at a time, under the grid, so the user's eye has
@@ -2008,6 +2104,7 @@
                                             Visibility="{Binding InGameOwnTiles, Converter={StaticResource BoolToVis}}">
                                     <Border Background="#0D0C1C" CornerRadius="11" Padding="4"
                                             BorderBrush="#181530" BorderThickness="1">
+                                      <StackPanel>
                                         <!-- Only readings this PC can give: the window overlay's
                                              list above is where a missing one is explained. -->
                                         <ItemsControl ItemsSource="{Binding InGameTiles}">
@@ -2062,6 +2159,56 @@
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
+                                            <!-- The advanced readings that are off, folded under the list. Switched on, one moves
+                                                 up into the list, where it can be put in order. -->
+                                            <Button Style="{StaticResource FoldBtn}" Margin="1.5,3,1.5,0" Click="BtnInGameAdvancedFold_Click"
+                                                    Visibility="{Binding HasInGameAdvancedFold, Converter={StaticResource BoolToVis}}"
+                                                    AutomationProperties.Name="{Binding InGameAdvancedFoldName}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="9" VerticalAlignment="Center" Margin="0,1,9,0">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Text" Value="&#xE76C;"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding InGameAdvancedFoldOpen}" Value="True"><Setter Property="Text" Value="&#xE70D;"/></DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                    <TextBlock VerticalAlignment="Center">
+                                                        <Run Text="{v:T 'Advanced readings'}"/>
+                                                        <Run Text="  ·  " Foreground="#55517A"/>
+                                                        <Run Text="{Binding InGameAdvancedFoldedCount, Mode=OneWay}" Foreground="#8B86B4"/>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </Button>
+                                        <ItemsControl ItemsSource="{Binding InGameTiles}" Margin="0,2,0,0"
+                                                      Visibility="{Binding ShowsInGameAdvancedFold, Converter={StaticResource BoolToVis}}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemContainerStyle>
+                                                <Style TargetType="ContentPresenter">
+                                                    <Setter Property="Visibility" Value="{Binding IsFoldedInGame, Converter={StaticResource BoolToVis}}"/>
+                                                </Style>
+                                            </ItemsControl.ItemContainerStyle>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox Style="{StaticResource TileToggle}" Margin="1.5"
+                                                              IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                              AutomationProperties.Name="{v:TF '{}{0}, in games', Path=Definition.Label}"
+                                                              AutomationProperties.HelpText="{v:T 'Space switches this reading on, and moves it up into the list'}"
+                                                              ToolTip="{Binding Definition.Description, Mode=OneWay}">
+                                                        <TextBlock FontSize="11.5" Margin="0,0,8,0" TextTrimming="CharacterEllipsis">
+                                                            <Run Text="{Binding Definition.Label, Mode=OneWay}" Foreground="#DBD7F2" FontWeight="Medium"/>
+                                                            <Run Text=" "/>
+                                                            <Run Text="{Binding DisplayUnit, Mode=OneWay}" Foreground="#8B86B4" FontSize="10"/>
+                                                        </TextBlock>
+                                                    </CheckBox>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                      </StackPanel>
                                     </Border>
                                     <Grid Margin="5,8,0,0">
                                         <Grid.ColumnDefinitions>

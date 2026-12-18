@@ -1182,6 +1182,16 @@ msgstr "Também reprodutores de vídeo e aplicativos criativos enquanto renderiz
 msgid "Only in programs Pulse recognises as games."
 msgstr "Apenas em programas que o Pulse reconhece como jogos."
 
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "Advanced readings, {0} more, open"
+msgstr "Leituras avançadas, mais {0}, abertas"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "Advanced readings, {0} more, folded"
+msgstr "Leituras avançadas, mais {0}, recolhidas"
+
 #: ViewModels/SettingsViewModel.cs
 msgid "Show Pulse in this game"
 msgstr "Mostrar o Pulse neste jogo"
@@ -1559,6 +1569,18 @@ msgstr "Enter explica o que este bloco precisa. Alt + seta o move."
 #: Views/MainWindow.xaml
 msgid "Drag to reorder"
 msgstr "Arraste para reordenar"
+
+#: Views/MainWindow.xaml
+msgid "Advanced readings"
+msgstr "Leituras avançadas"
+
+#: Views/MainWindow.xaml
+msgid "Space switches this reading on, and moves it up into the list"
+msgstr "Espaço ativa esta leitura e a move para a lista acima"
+
+#: Views/MainWindow.xaml
+msgid "Enter explains what this tile needs."
+msgstr "Enter explica o que este bloco precisa."
 
 #: Views/MainWindow.xaml
 msgid "Installing the driver…"

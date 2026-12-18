@@ -1000,21 +1000,34 @@ class Program
         var ingame = FindSource("Services/InGame/InGameOverlayService.cs") ?? "";
         Check("the in-game list's CPU Cores has its bars too", ingame.Contains("tile.CoreLoads = data.CoreBars(s.CpuCoreBars == \"Cores\")"));
 
-        // An advanced reading switched on from the Sensors window is in the control panel's list,
-        // where it can be put in order: before, it could not be moved and stayed at the end.
+        // The advanced readings in the control panel: those that are off wait in a fold under each
+        // list; switched on, one moves up into the list, where it can be put in order; switched off
+        // there, it stays until the panel next opens, then goes back into the fold.
         var defs = (IEnumerable)_asm.GetType("Pulse.Models.SensorTileDefinition")!.GetField("All")!.GetValue(null)!;
         object? coresDef = null;
         foreach (var def in defs) if ((string)def.GetType().GetProperty("Id")!.GetValue(def)! == "cpu_cores") coresDef = def;
         var item = _asm.GetType("Pulse.ViewModels.TileSelectionItem")!;
         bool Shown(object i) => (bool)item.GetProperty("IsShown")!.GetValue(i)!;
+        bool Folded(object i) => (bool)item.GetProperty("IsFolded")!.GetValue(i)!;
+        void Switch(object i, bool on) => item.GetProperty("IsSelected")!.SetValue(i, on);
+        void PanelOpens(object i) => item.GetMethod("Resort")!.Invoke(i, null);
         var off = Activator.CreateInstance(item, coresDef, false)!;
         var on = Activator.CreateInstance(item, coresDef, true)!;
-        Check("an advanced reading that is off stays out of the list", !Shown(off));
-        Check("one that is on is in the list", Shown(on));
-        item.GetProperty("IsSelected")!.SetValue(off, true);
-        bool cameIn = Shown(off);
-        item.GetProperty("IsSelected")!.SetValue(off, false);
-        Check("switched on, it comes into the list, and switched off there it does not vanish under the mouse", cameIn && Shown(off));
+        Check("an advanced reading that is off is in the fold, not the list", !Shown(off) && Folded(off));
+        Check("one that is on is in the list, not the fold", Shown(on) && !Folded(on));
+        Switch(off, true);
+        Check("switched on in the fold, it moves up into the list at once", Shown(off) && !Folded(off));
+        Switch(off, false);
+        bool stayed = Shown(off) && !Folded(off);
+        PanelOpens(off);
+        Check("switched off in the list, it stays until the panel next opens, then goes back into the fold", stayed && Folded(off) && !Shown(off));
+        PanelOpens(on);
+        Check("one that is still on stays in the list when the panel opens", Shown(on) && !Folded(on));
+        object? usageDef = null;
+        foreach (var def in defs) if ((string)def.GetType().GetProperty("Id")!.GetValue(def)! == "cpu_usage") usageDef = def;
+        var ordinary = Activator.CreateInstance(item, usageDef, false)!;
+        PanelOpens(ordinary);
+        Check("an ordinary reading is always in the list, never in the fold", Shown(ordinary) && !Folded(ordinary));
     }
 
     // -- a dragged overlay is pulled onto a near edge ------------------------------------

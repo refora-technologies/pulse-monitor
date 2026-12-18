@@ -1182,6 +1182,16 @@ msgstr "Auch Videoplayer und Kreativ-Apps, solange sie durchgehend zeichnen. Man
 msgid "Only in programs Pulse recognises as games."
 msgstr "Nur in Programmen, die Pulse als Spiele erkennt."
 
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "Advanced readings, {0} more, open"
+msgstr "Erweiterte Werte, {0} weitere, aufgeklappt"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "Advanced readings, {0} more, folded"
+msgstr "Erweiterte Werte, {0} weitere, zugeklappt"
+
 #: ViewModels/SettingsViewModel.cs
 msgid "Show Pulse in this game"
 msgstr "Pulse in diesem Spiel anzeigen"
@@ -1559,6 +1569,18 @@ msgstr "Eingabetaste erklärt, was diese Kachel benötigt. Alt + Pfeiltaste vers
 #: Views/MainWindow.xaml
 msgid "Drag to reorder"
 msgstr "Zum Sortieren ziehen"
+
+#: Views/MainWindow.xaml
+msgid "Advanced readings"
+msgstr "Erweiterte Werte"
+
+#: Views/MainWindow.xaml
+msgid "Space switches this reading on, and moves it up into the list"
+msgstr "Leertaste schaltet diesen Wert ein und verschiebt ihn nach oben in die Liste"
+
+#: Views/MainWindow.xaml
+msgid "Enter explains what this tile needs."
+msgstr "Eingabetaste erklärt, was diese Kachel benötigt."
 
 #: Views/MainWindow.xaml
 msgid "Installing the driver…"

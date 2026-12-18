@@ -1182,6 +1182,16 @@ msgstr "Также видеоплееры и программы для твор�
 msgid "Only in programs Pulse recognises as games."
 msgstr "Только в программах, которые Pulse распознает как игры."
 
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "Advanced readings, {0} more, open"
+msgstr "Дополнительные показатели: ещё {0}, раскрыто"
+
+#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
+#: ViewModels/SettingsViewModel.cs
+msgid "Advanced readings, {0} more, folded"
+msgstr "Дополнительные показатели: ещё {0}, свёрнуто"
+
 #: ViewModels/SettingsViewModel.cs
 msgid "Show Pulse in this game"
 msgstr "Показывать Pulse в этой игре"
@@ -1559,6 +1569,18 @@ msgstr "Enter покажет, что нужно для этой плитки. Al
 #: Views/MainWindow.xaml
 msgid "Drag to reorder"
 msgstr "Перетащите, чтобы изменить порядок"
+
+#: Views/MainWindow.xaml
+msgid "Advanced readings"
+msgstr "Дополнительные показатели"
+
+#: Views/MainWindow.xaml
+msgid "Space switches this reading on, and moves it up into the list"
+msgstr "Пробел включает этот показатель и поднимает его в список"
+
+#: Views/MainWindow.xaml
+msgid "Enter explains what this tile needs."
+msgstr "Enter покажет, что нужно для этой плитки."
 
 #: Views/MainWindow.xaml
 msgid "Installing the driver…"
