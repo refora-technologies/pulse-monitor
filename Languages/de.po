@@ -372,11 +372,6 @@ msgstr "{0} zeichnet nicht durchgehend, daher wird das Fenster-Overlay angezeigt
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
-msgid "{0} still has the overlay from before Pulse was updated. Close {0} and open it again to get the new one"
-msgstr "{0} nutzt noch das Overlay von vor dem Pulse-Update. Schließe {0} und starte es neu, um das neue zu erhalten"
-
-#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
-#: Services/InGame/InGameOverlayService.cs
 msgid "The overlay is hidden, so nothing is shown in {0}"
 msgstr "Das Overlay ist ausgeblendet, daher wird in {0} nichts angezeigt"
 
@@ -2565,3 +2560,8 @@ msgstr "Diese Hinweise wurden aus Platzgründen gekürzt."
 #: Views/WhatsNewWindow.xaml.cs
 msgid "No release notes were provided for this version."
 msgstr "Für diese Version wurden keine Versionshinweise bereitgestellt."
+
+# No longer in Pulse. Kept in case the text comes back, or is still useful.
+
+#~ msgid "{0} still has the overlay from before Pulse was updated. Close {0} and open it again to get the new one"
+#~ msgstr "{0} nutzt noch das Overlay von vor dem Pulse-Update. Schließe {0} und starte es neu, um das neue zu erhalten"

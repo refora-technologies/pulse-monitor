@@ -29,6 +29,53 @@ internal static class InGameLoader
     public static string DllPath => Path.Combine(AppContext.BaseDirectory, "ingame", DllName);
 
     /// <summary>
+    /// This build of the in-game part, from its file header (the build is repeatable, so the stamp
+    /// follows the code). The part works the same stamp out from inside a game, and both name the
+    /// readings and its status after it. Null when the file cannot be read.
+    /// </summary>
+    /// <remarks>
+    /// A part loaded by an older Pulse looks for the older names, finds no readings and draws
+    /// nothing; this build's part goes in beside it, from a file named for the build, as Windows
+    /// would otherwise hand back the part already loaded under the same name. So an update reaches
+    /// programs that were running through it, and no one has to restart them.
+    /// </remarks>
+    public static uint? Stamp => _stamp ??= ReadStamp();
+    private static uint? _stamp;
+
+    private static uint? ReadStamp()
+    {
+        try
+        {
+            var head = new byte[1024];
+            using (var file = File.OpenRead(DllPath)) file.ReadExactly(head);
+            return Build(head)?.Linked;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or EndOfStreamException) { return null; }
+    }
+
+    /// The name of this build's part in a program's list of libraries.
+    public static string LoadedName => Stamp is { } s ? $"pulse_ingame-{s:X8}.dll" : DllName;
+
+    /// This build's part, in a file named for the build, made beside the installed one when first
+    /// needed. Older ones are removed where no program has them loaded. The installed file when the
+    /// copy cannot be made, which still works for every program without an older part.
+    internal static string LoadPath()
+    {
+        if (Stamp is null) return DllPath;
+        var dir = Path.GetDirectoryName(DllPath)!;
+        var path = Path.Combine(dir, LoadedName);
+        try
+        {
+            if (!File.Exists(path)) File.Copy(DllPath, path);
+            foreach (var old in Directory.EnumerateFiles(dir, "pulse_ingame-*.dll"))
+                if (!string.Equals(old, path, StringComparison.OrdinalIgnoreCase))
+                    try { File.Delete(old); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }  // still loaded in a program: next time
+            return path;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return DllPath; }
+    }
+
+    /// <summary>
     /// Loads the overlay into the game. Returns null on success, or what went wrong.
     /// </summary>
     /// <param name="refused">The game, or what protects it, kept the overlay out: it is not to be
@@ -36,8 +83,8 @@ internal static class InGameLoader
     public static string? Load(int pid, out bool refused)
     {
         refused = false;
-        var dll = DllPath;
-        if (!File.Exists(dll)) return "the in-game part is missing from Pulse's folder";
+        if (!File.Exists(DllPath)) return "the in-game part is missing from Pulse's folder";
+        var dll = LoadPath();
 
         IntPtr process = OpenProcess(PROCESS_CREATE_THREAD | PROCESS_QUERY_INFORMATION | PROCESS_VM_OPERATION |
                                      PROCESS_VM_WRITE | PROCESS_VM_READ, false, pid);
@@ -87,34 +134,10 @@ internal static class InGameLoader
     }
 
     /// <summary>
-    /// Whether the overlay is already in this game, from the game's list of loaded libraries.
+    /// Whether this build's overlay is already in this game, from the game's list of loaded
+    /// libraries. One an older Pulse loaded does not count: it draws nothing for this Pulse.
     /// </summary>
-    public static bool IsLoaded(Process process) => GameCheck.LoadedModuleNames(process).Contains(DllName);
-
-    /// <summary>
-    /// Whether the overlay part in this game is another build than the one Pulse has now. An
-    /// update cannot change the one in a game that is running: it stays until the game closes.
-    /// </summary>
-    public static bool IsFromAnotherPulse(Process process)
-    {
-        try
-        {
-            IntPtr at = IntPtr.Zero; int size = 0;
-            foreach (ProcessModule m in process.Modules)
-                if (string.Equals(m.ModuleName, DllName, StringComparison.OrdinalIgnoreCase)) { at = m.BaseAddress; size = m.ModuleMemorySize; break; }
-            if (at == IntPtr.Zero) return false;
-
-            // When it was linked, as the file itself says, and how large it is in memory.
-            var head = new byte[1024]; var now = new byte[1024];
-            IntPtr handle = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, false, process.Id);
-            if (handle == IntPtr.Zero) return false;
-            try { if (!ReadProcessMemory(handle, at, head, (UIntPtr)head.Length, out _)) return false; }
-            finally { CloseHandle(handle); }
-            using (var file = File.OpenRead(DllPath)) file.ReadExactly(now);
-            return Build(head) is { } inside && Build(now) is { } ours && inside != ours;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or System.ComponentModel.Win32Exception) { return false; }
-    }
+    public static bool IsLoaded(Process process) => GameCheck.LoadedModuleNames(process).Contains(LoadedName);
 
     /// The build a library's first bytes describe: when it was linked and its size in memory.
     internal static (uint Linked, uint Size)? Build(byte[] head)
@@ -135,7 +158,7 @@ internal static class InGameLoader
     /// </summary>
     public static (State State, ulong AgeMs)? ReadStatus(int pid)
     {
-        IntPtr mapping = OpenFileMappingW(FILE_MAP_READ, false, $@"Local\PulseIngameStatus-{pid}");
+        IntPtr mapping = OpenFileMappingW(FILE_MAP_READ, false, $@"Local\PulseIngameStatus-{Stamp ?? 0:X8}-{pid}");
         if (mapping == IntPtr.Zero) return null;
         try
         {
@@ -165,7 +188,6 @@ internal static class InGameLoader
     [DllImport("kernel32.dll", SetLastError = true)] private static extern IntPtr VirtualAllocEx(IntPtr process, IntPtr address, UIntPtr size, uint type, uint protect);
     [DllImport("kernel32.dll", SetLastError = true)] private static extern bool VirtualFreeEx(IntPtr process, IntPtr address, UIntPtr size, uint type);
     [DllImport("kernel32.dll", SetLastError = true)] private static extern bool WriteProcessMemory(IntPtr process, IntPtr address, byte[] buffer, UIntPtr size, out UIntPtr written);
-    [DllImport("kernel32.dll", SetLastError = true)] private static extern bool ReadProcessMemory(IntPtr process, IntPtr address, [Out] byte[] buffer, UIntPtr size, out UIntPtr read);
     [DllImport("kernel32.dll", SetLastError = true)] private static extern IntPtr CreateRemoteThread(IntPtr process, IntPtr attributes, UIntPtr stack, IntPtr start, IntPtr parameter, uint flags, out uint id);
     [DllImport("kernel32.dll")] private static extern uint WaitForSingleObject(IntPtr handle, uint milliseconds);
     [DllImport("kernel32.dll")] private static extern bool GetExitCodeThread(IntPtr thread, out uint code);

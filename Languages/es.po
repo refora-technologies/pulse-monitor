@@ -372,11 +372,6 @@ msgstr "{0} no dibuja todo el tiempo, así que se muestra la superposición de v
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
-msgid "{0} still has the overlay from before Pulse was updated. Close {0} and open it again to get the new one"
-msgstr "{0} aún tiene la superposición de antes de actualizar Pulse. Cierra {0} y vuelve a abrirlo para tener la nueva"
-
-#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
-#: Services/InGame/InGameOverlayService.cs
 msgid "The overlay is hidden, so nothing is shown in {0}"
 msgstr "La superposición está oculta, así que no se muestra nada en {0}"
 
@@ -2565,3 +2560,8 @@ msgstr "Estas notas se han acortado para que quepan."
 #: Views/WhatsNewWindow.xaml.cs
 msgid "No release notes were provided for this version."
 msgstr "No se han incluido notas para esta versión."
+
+# No longer in Pulse. Kept in case the text comes back, or is still useful.
+
+#~ msgid "{0} still has the overlay from before Pulse was updated. Close {0} and open it again to get the new one"
+#~ msgstr "{0} aún tiene la superposición de antes de actualizar Pulse. Cierra {0} y vuelve a abrirlo para tener la nueva"

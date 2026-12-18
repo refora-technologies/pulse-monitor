@@ -18,6 +18,7 @@ void StartLog();
 void Log(const char* format, ...);
 
 // link.cpp: a copy of Pulse's block, if Pulse has written in the last three seconds.
+uint32_t OwnStamp();                               // this build of the in-game part (link.cpp)
 bool ReadBlock(Block& out);
 void ReportStatus(uint32_t state);               // StatusState, for Pulse's status line
 

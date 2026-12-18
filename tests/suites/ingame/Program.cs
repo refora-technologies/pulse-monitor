@@ -112,8 +112,20 @@ class Program
               Const(w, "TileUnit") == 128 && Const(w, "TileState") == 152 && Const(w, "TileHasBar") == 153 && Const(w, "TileBar") == 156 &&
               Regex.IsMatch(h, @"char id\[16\];[^\n]*\n\s*char label\[64\];[^\n]*\n\s*char value\[48\];[^\n]*\n\s*char unit\[24\];"));
         Check("the name and version agree",
-              h.Contains("Local\\\\PulseIngame-v5") && (string)w.GetField("Name", Any)!.GetValue(null)! == @"Local\PulseIngame-v5" &&
+              h.Contains("Local\\\\PulseIngame-v5") && (string)w.GetField("BaseName", Any)!.GetValue(null)! == @"Local\PulseIngame-v5" &&
               Regex.IsMatch(h, @"kVersion = 5;"));
+        // Both sides name the readings and the status for the in-game part's build, so a part an
+        // older Pulse loaded finds none and steps aside, and this build's goes in beside it.
+        var link = Source(@"InGame\src\link.cpp") ?? "";
+        var loader = Source(@"Services\InGame\InGameLoader.cs") ?? "";
+        Check("the readings and the status are named for the in-game part's build, on both sides",
+              link.Contains("L\"%ls-%08X\", kBlockName, OwnStamp()") && link.Contains("L\"%ls%08X-%lu\", kStatusPrefix, OwnStamp(), GetCurrentProcessId()")
+              && loader.Contains("$@\"Local\\PulseIngameStatus-{Stamp ?? 0:X8}-{pid}\"") && loader.Contains("$\"pulse_ingame-{s:X8}.dll\""));
+        var stampOf = T("Pulse.Services.InGame.InGameLoader").GetMethod("Build", Any)!;
+        var stamped = new byte[1024]; stamped[0] = (byte)'M'; stamped[1] = (byte)'Z'; BitConverter.GetBytes(0x80).CopyTo(stamped, 0x3C);
+        stamped[0x80] = (byte)'P'; stamped[0x81] = (byte)'E'; BitConverter.GetBytes(0x12345678u).CopyTo(stamped, 0x88);
+        var read = stampOf.Invoke(null, new object[] { stamped });
+        Check("the stamp is the file header's link stamp, as Windows reads it in the program", read != null && (uint)read.GetType().GetField("Item1")!.GetValue(read)! == 0x12345678u);
         Check("room for the same number of cores on both sides",
               Regex.IsMatch(h, @"kMaxCores = 64;") && Const(w, "MaxCores") == 64);
     }

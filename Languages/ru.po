@@ -372,11 +372,6 @@ msgstr "{0} не перерисовывает экран постоянно, п�
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
-msgid "{0} still has the overlay from before Pulse was updated. Close {0} and open it again to get the new one"
-msgstr "В {0} все еще работает старая версия оверлея. Перезапустите {0}, чтобы применить обновление"
-
-#. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
-#: Services/InGame/InGameOverlayService.cs
 msgid "The overlay is hidden, so nothing is shown in {0}"
 msgstr "Оверлей скрыт, поэтому в {0} ничего не отображается"
 
@@ -2565,3 +2560,8 @@ msgstr "Список изменений сокращен, чтобы помес�
 #: Views/WhatsNewWindow.xaml.cs
 msgid "No release notes were provided for this version."
 msgstr "Для этой версии нет описания изменений."
+
+# No longer in Pulse. Kept in case the text comes back, or is still useful.
+
+#~ msgid "{0} still has the overlay from before Pulse was updated. Close {0} and open it again to get the new one"
+#~ msgstr "В {0} все еще работает старая версия оверлея. Перезапустите {0}, чтобы применить обновление"

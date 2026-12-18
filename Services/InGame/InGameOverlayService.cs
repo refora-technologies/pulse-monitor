@@ -44,8 +44,6 @@ public sealed class InGameOverlayService : IDisposable
     private readonly Dictionary<int, (GameInfo Info, DateTime CheckedAt)> _checked = new();
     private readonly HashSet<int> _loaded = new();
 
-    /// Of those, the ones with the overlay part of another Pulse, from before an update.
-    private readonly HashSet<int> _outdated = new();
 
     /// A program that draws and is being watched before the overlay goes in, for the status.
     private string? _watched;
@@ -342,11 +340,6 @@ public sealed class InGameOverlayService : IDisposable
 
         bool drawing = fresh && status!.Value.State == InGameLoader.State.Drawing;
         Suppress(app, drawing);
-        if (_outdated.Contains(pid))
-        {
-            SetStatus(Lang.T("{0} still has the overlay from before Pulse was updated. Close {0} and open it again to get the new one", info.Name), ExeName(info), tone: StatusTone.PassedOver);
-            return;
-        }
         if (!visible)
         {
             SetStatus(Lang.T("The overlay is hidden, so nothing is shown in {0}", info.Name), ExeName(info));
@@ -502,12 +495,9 @@ public sealed class InGameOverlayService : IDisposable
         try
         {
             using var process = Process.GetProcessById(pid);
-            if (InGameLoader.IsLoaded(process))       // already there: from earlier, or another Pulse run
-            {
-                if (InGameLoader.IsFromAnotherPulse(process) && _outdated.Add(pid))
-                    LogService.Info(nameof(InGameOverlayService), $"Process {pid} has the in-game overlay of another Pulse build, from before an update. It stays until the program is closed.");
-                return null;
-            }
+            // Already there from earlier, or from this Pulse started again. One an older Pulse put
+            // there finds no readings and steps aside; this build's goes in beside it.
+            if (InGameLoader.IsLoaded(process)) return null;
         }
         catch (ArgumentException) { return "the game closed"; }
 
@@ -578,7 +568,7 @@ public sealed class InGameOverlayService : IDisposable
         // Forget games that have closed, so their process ids can be used again.
         foreach (var gone in _checked.Keys.Where(p => !IsRunning(p)).ToList())
         {
-            _checked.Remove(gone); _loaded.Remove(gone); _outdated.Remove(gone); _loadFailed.Remove(gone); _firstSeen.Remove(gone); _readySince.Remove(gone); _exclusive.Remove(gone); _rhythms.Remove(gone);
+            _checked.Remove(gone); _loaded.Remove(gone); _loadFailed.Remove(gone); _firstSeen.Remove(gone); _readySince.Remove(gone); _exclusive.Remove(gone); _rhythms.Remove(gone);
         }
         return info;
     }

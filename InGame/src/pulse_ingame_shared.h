@@ -18,7 +18,7 @@ namespace pulse_ingame {
 // Version 4 (1.3.7) added the per-core loads after the tiles. Version 5 (1.4.0) gave the texts more
 // room: a Russian letter takes two bytes and a Chinese character three. Each under a new name, so
 // an older overlay still loaded in a game never maps a block of a size it does not expect.
-constexpr wchar_t kBlockName[] = L"Local\\PulseIngame-v5";
+constexpr wchar_t kBlockName[] = L"Local\\PulseIngame-v5";  // + "-" and the part's build stamp (link.cpp)
 constexpr uint32_t kMagic = 0x504C5345;  // "PLSE"
 constexpr uint32_t kVersion = 5;
 constexpr int kMaxTiles = 24;
@@ -73,7 +73,7 @@ static_assert(sizeof(Block) == 3984, "Block layout changed: update Pulse's write
 // What the in-game part tells Pulse about itself, per game: whether it is drawing, and if not, why.
 // The game writes this one, so Pulse treats it as a hint: it decides only whether to hide the
 // window overlay and what the status line says, never anything about the game.
-constexpr wchar_t kStatusPrefix[] = L"Local\\PulseIngameStatus-";  // + the game's process id
+constexpr wchar_t kStatusPrefix[] = L"Local\\PulseIngameStatus-";  // + the build stamp, "-", the game's process id
 constexpr uint32_t kStatusMagic = 0x50535453;  // "PSTS"
 
 enum StatusState : uint32_t {

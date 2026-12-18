@@ -48,7 +48,11 @@ internal sealed class InGameBlockWriter : IDisposable
     // Version 4 (1.3.7) added the per-core loads after the tiles, version 5 (1.4.0) gave the texts
     // more room for other alphabets. A new name as well as a new number, so a game still holding
     // the overlay of the Pulse before never maps a block of a size it does not expect.
-    public const string Name = @"Local\PulseIngame-v5";
+    public const string BaseName = @"Local\PulseIngame-v5";
+
+    /// The block for this build of the in-game part: named for its build stamp, as the part names
+    /// it (InGame/src/link.cpp), so a part an older Pulse loaded finds none and steps aside.
+    public static string Name => InGameLoader.Stamp is { } stamp ? $"{BaseName}-{stamp:X8}" : BaseName;
     public const uint Magic = 0x504C5345;   // "PLSE"
     public const uint Version = 5;
     public const int MaxTiles = 24;

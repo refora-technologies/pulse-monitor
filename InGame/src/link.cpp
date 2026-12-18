@@ -12,16 +12,39 @@ HANDLE g_mapping = nullptr;
 const Block* g_view = nullptr;
 ULONGLONG g_nextLook = 0;
 
-// Pulse's block. The test build can be pointed at another one (PULSE_INGAME_BLOCK), so
-// tests run beside a real Pulse without touching its block; a release build only ever reads Pulse's.
+}  // namespace
+
+// This build of the in-game part, as its own file header says (the build is repeatable, so the
+// stamp follows the code). Pulse reads the same stamp from the file it ships.
+uint32_t OwnStamp() {
+    static uint32_t stamp = 0;
+    if (!stamp) {
+        HMODULE self = nullptr;
+        GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                           reinterpret_cast<LPCWSTR>(&OwnStamp), &self);
+        if (self) {
+            auto* base = reinterpret_cast<const BYTE*>(self);
+            stamp = reinterpret_cast<const IMAGE_NT_HEADERS*>(base + reinterpret_cast<const IMAGE_DOS_HEADER*>(base)->e_lfanew)->FileHeader.TimeDateStamp;
+        }
+    }
+    return stamp;
+}
+
+namespace {
+
+// Pulse's block for this build of the in-game part. Named for the build, so a part loaded by an
+// older Pulse finds nothing to draw once a newer one runs, and steps aside by itself: the newer
+// Pulse puts its own part in beside it, and no one has to restart their program. The test build
+// can be pointed at another block (PULSE_INGAME_BLOCK), so tests run beside a real Pulse without
+// touching its block; a release build only ever reads Pulse's.
 const wchar_t* BlockName() {
-#ifdef PULSE_INGAME_TESTING
     static wchar_t name[128] = L"";
-    if (!name[0] && !GetEnvironmentVariableW(L"PULSE_INGAME_BLOCK", name, 128)) wcscpy_s(name, kBlockName);
-    return name;
-#else
-    return kBlockName;
+    if (name[0]) return name;
+#ifdef PULSE_INGAME_TESTING
+    if (GetEnvironmentVariableW(L"PULSE_INGAME_BLOCK", name, 128)) return name;
 #endif
+    std::swprintf(name, 128, L"%ls-%08X", kBlockName, OwnStamp());
+    return name;
 }
 
 void CloseBlock() {
@@ -78,7 +101,7 @@ void ReportStatus(uint32_t state) {
         if (g_statusTried) return;
         g_statusTried = true;
         wchar_t name[64];
-        std::swprintf(name, 64, L"%ls%lu", kStatusPrefix, GetCurrentProcessId());
+        std::swprintf(name, 64, L"%ls%08X-%lu", kStatusPrefix, OwnStamp(), GetCurrentProcessId());
         HANDLE mapping = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0, sizeof(Status), name);
         if (!mapping) { Log("could not create the status block (%lu)", GetLastError()); return; }
         g_status = static_cast<Status*>(MapViewOfFile(mapping, FILE_MAP_WRITE, 0, 0, sizeof(Status)));
