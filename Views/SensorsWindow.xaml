@@ -167,6 +167,42 @@
             <Setter Property="Visibility" Value="{Binding IsVisible, Converter={StaticResource BoolToVis}}"/>
         </Style>
 
+        <!-- One of a few to choose from: periods, units, CPU Cores bars. -->
+        <Style x:Key="PeriodBtn" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{StaticResource Text2}"/>
+            <Setter Property="FontFamily" Value="{StaticResource Jakarta}"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="MinHeight" Value="28"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="6" Padding="12,0" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Text1}"/>
+                            </Trigger>
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource Raised2}"/>
+                                <Setter Property="Foreground" Value="{StaticResource Text1}"/>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- A choice of a few, one of them on. -->
+        <Style x:Key="SegmentBox" TargetType="Border">
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Background" Value="{StaticResource Inset}"/>
+            <Setter Property="Padding" Value="2"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
         <!-- ═══ ONE OF PULSE'S READINGS: value, last minute, switches ═══
              The switches are the tile lists' own items (TileSelectionItem), so this window and
              the lists cannot disagree. -->
@@ -178,6 +214,7 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="26"/>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <DockPanel>
@@ -196,13 +233,29 @@
                                      Visibility="{Binding IsCores, Converter={StaticResource InverseBoolToVis}}"/>
                     <local:CoreBars Grid.Row="2" Loads="{Binding CoreLoads}" BarWidth="5" HorizontalAlignment="Left"
                                     Visibility="{Binding IsCores, Converter={StaticResource BoolToVis}}"/>
-                    <Grid Grid.Row="3" Margin="0,10,0,0" Visibility="{Binding IsAvailable, Converter={StaticResource BoolToVis}}">
-                        <StackPanel Orientation="Horizontal">
+                        <!-- CPU Cores: a bar per thread, or per core. -->
+                        <Border Grid.Row="3" Style="{StaticResource SegmentBox}" Margin="0,8,0,0" HorizontalAlignment="Left"
+                                Visibility="{Binding ShowsBarChoice, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource PeriodBtn}" FontSize="10.5" MinHeight="22" Tag="{Binding BarsPerThread}"
+                                        CommandParameter="Threads" Click="CoreBars_Click" Content="{v:T 'Threads'}"
+                                        ToolTip="{v:T 'A bar for each thread, as Task Manager shows them'}"/>
+                                <Button Style="{StaticResource PeriodBtn}" FontSize="10.5" MinHeight="22" Tag="{Binding BarsPerCore}"
+                                        CommandParameter="Cores" Click="CoreBars_Click" Content="{v:T 'Cores'}"
+                                        ToolTip="{v:T 'A bar for each core: how busy its threads are together'}"/>
+                            </StackPanel>
+                        </Border>
+                    <!-- The left switch's word takes what room the right one leaves ("Superposición"
+                         ran under "En el juego"). -->
+                    <Grid Grid.Row="4" Margin="0,10,0,0" Visibility="{Binding IsAvailable, Converter={StaticResource BoolToVis}}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <DockPanel Margin="0,0,8,0">
                             <CheckBox Style="{StaticResource MiniToggle}" IsChecked="{Binding Overlay.IsSelected, Mode=TwoWay}"
                                       AutomationProperties.Name="{v:TF '{}{0} on the overlay', Path=Label}"/>
-                            <TextBlock Text="{v:T 'Overlay'}" FontSize="10.5" Foreground="{StaticResource Text3}" VerticalAlignment="Center" Margin="7,0,0,0"/>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <TextBlock Text="{v:T 'Overlay'}" FontSize="10.5" Foreground="{StaticResource Text3}" VerticalAlignment="Center" Margin="7,0,0,0"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
                             <StackPanel.Visibility>
                                 <MultiBinding Converter="{StaticResource AllTrueToVis}">
                                     <Binding Path="DataContext.ShowInGameSwitches" RelativeSource="{RelativeSource AncestorType=Window}"/>
@@ -214,7 +267,7 @@
                             <TextBlock Text="{v:T 'In game'}" FontSize="10.5" Foreground="{StaticResource Text3}" VerticalAlignment="Center" Margin="7,0,0,0"/>
                         </StackPanel>
                     </Grid>
-                    <TextBlock Grid.Row="3" Margin="0,10,0,1" Text="{v:T 'Not on this PC'}" FontSize="10.5" Foreground="{StaticResource Text3}"
+                    <TextBlock Grid.Row="4" Margin="0,10,0,1" Text="{v:T 'Not on this PC'}" FontSize="10.5" Foreground="{StaticResource Text3}"
                                ToolTip="{Binding Unavailable}"
                                Visibility="{Binding IsAvailable, Converter={StaticResource InverseBoolToVis}}"/>
                 </Grid>
@@ -284,33 +337,6 @@
         </DataTemplate>
 
         <!-- ═══ NETWORK USE ═══ which apps used the connection, and where the data went -->
-        <Style x:Key="PeriodBtn" TargetType="Button">
-            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Foreground" Value="{StaticResource Text2}"/>
-            <Setter Property="FontFamily" Value="{StaticResource Jakarta}"/>
-            <Setter Property="FontSize" Value="11.5"/>
-            <Setter Property="FontWeight" Value="Medium"/>
-            <Setter Property="MinHeight" Value="28"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="6" Padding="12,0" Background="Transparent">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource Text1}"/>
-                            </Trigger>
-                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource Raised2}"/>
-                                <Setter Property="Foreground" Value="{StaticResource Text1}"/>
-                            </DataTrigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
         <!-- Words that do something: "Show 12 more", "Clear history". -->
         <Style x:Key="QuietBtn" TargetType="Button">
             <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
@@ -414,13 +440,6 @@
             </Button>
         </DataTemplate>
 
-        <!-- A choice of a few, one of them on. -->
-        <Style x:Key="SegmentBox" TargetType="Border">
-            <Setter Property="CornerRadius" Value="8"/>
-            <Setter Property="Background" Value="{StaticResource Inset}"/>
-            <Setter Property="Padding" Value="2"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
         <Style x:Key="FormBtn" TargetType="Button">
             <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
             <Setter Property="Cursor" Value="Hand"/>

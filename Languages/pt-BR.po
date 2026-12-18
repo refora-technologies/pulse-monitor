@@ -2105,6 +2105,22 @@ msgstr "Pulse — Sensores"
 msgid "Advanced"
 msgstr "Avançado"
 
+#: Views/SensorsWindow.xaml
+msgid "Threads"
+msgstr "Threads"
+
+#: Views/SensorsWindow.xaml
+msgid "A bar for each thread, as Task Manager shows them"
+msgstr "Uma barra por thread, como no Gerenciador de Tarefas"
+
+#: Views/SensorsWindow.xaml
+msgid "Cores"
+msgstr "Núcleos"
+
+#: Views/SensorsWindow.xaml
+msgid "A bar for each core: how busy its threads are together"
+msgstr "Uma barra por núcleo: a carga conjunta das suas threads"
+
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Views/SensorsWindow.xaml
 msgid "{0} on the overlay"

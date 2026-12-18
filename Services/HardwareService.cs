@@ -49,6 +49,16 @@ public class SensorData
     /// </summary>
     /// For the CPU Cores tile, whose single value is the busiest of these (CpuCoreMax).
     public float[]? CpuCoreLoads { get; set; }
+
+    /// <summary>
+    /// The same, one per physical core: the average of the logical processors it runs. Null when
+    /// not read. For CPU Cores when the player chooses cores over threads.
+    /// </summary>
+    public float[]? CpuLoadsPerCore { get; set; }
+
+    /// The CPU Cores bars as chosen: one per core, or one per thread (the default, as Task Manager).
+    public float[]? CoreBars(bool perCore) => perCore && CpuLoadsPerCore is { Length: > 0 } ? CpuLoadsPerCore : CpuCoreLoads;
+
     public float TotalRamGb { get; set; }
     public float TotalVramGb { get; set; }
 
@@ -1128,6 +1138,7 @@ public class HardwareService : IDisposable
             data.CpuUsage     = previous.CpuUsage;
             data.CpuCoreMax   = previous.CpuCoreMax;
             data.CpuCoreLoads = previous.CpuCoreLoads;
+            data.CpuLoadsPerCore = previous.CpuLoadsPerCore;
             data.RamUsed      = previous.RamUsed;
             data.NetUpload    = previous.NetUpload;
             data.NetDownload  = previous.NetDownload;

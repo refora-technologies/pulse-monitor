@@ -966,6 +966,7 @@ public sealed class SensorReader : IDisposable
         // The library names them "CPU Core #1 Thread #2" where a core runs two threads and "CPU
         // Core #5" where it runs one, in Windows' order, which is the order of their index.
         var coreLoads = new List<(int Index, float Value)>();
+        var coreOf = new Dictionary<int, int>();   // sensor index to the core number in its name
         ISensor? coreMax = null;
 
         foreach (var s in hw.Sensors)
@@ -1031,6 +1032,7 @@ public sealed class SensorReader : IDisposable
 
                 case SensorType.Load when s.Name.StartsWith("CPU Core #", StringComparison.OrdinalIgnoreCase):
                     coreLoads.Add((s.Index, s.Value.Value));
+                    if (CoreNumber(s.Name) is { } core) coreOf[s.Index] = core;
                     usageSum += s.Value.Value; usageCount++;
                     break;
 
@@ -1068,6 +1070,9 @@ public sealed class SensorReader : IDisposable
         if (coreLoads.Count > 0)
         {
             data.CpuCoreLoads = coreLoads.OrderBy(c => c.Index).Take(MaxCoreBars).Select(c => c.Value).ToArray();
+            // One per core, in the order the cores first appear: only when every thread names its core.
+            if (coreOf.Count == coreLoads.Count)
+                data.CpuLoadsPerCore = LoadsPerCore(coreLoads.OrderBy(c => c.Index).Select(c => (coreOf[c.Index], c.Value)));
             Source("cpu_cores", $"{hw.Name} > {coreLoads.Count} per-thread load sensors (CPU Core #...)");
         }
 
@@ -1479,6 +1484,30 @@ public sealed class SensorReader : IDisposable
         return !name.Contains("Shared", StringComparison.OrdinalIgnoreCase)
             && !name.Contains("Virtual", StringComparison.OrdinalIgnoreCase)
             && !name.Contains("System", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// The core a load sensor belongs to, from its name: "CPU Core #3 Thread #2" and "CPU Core #3"
+    /// are core 3. Null for any other name.
+    internal static int? CoreNumber(string name)
+    {
+        const string start = "CPU Core #";
+        if (!name.StartsWith(start, StringComparison.OrdinalIgnoreCase)) return null;
+        int end = start.Length;
+        while (end < name.Length && char.IsAsciiDigit(name[end])) end++;
+        return end > start.Length && int.TryParse(name.AsSpan(start.Length, end - start.Length), out int core) ? core : null;
+    }
+
+    /// One load per core, the average of its threads, in the order the cores first appear.
+    internal static float[] LoadsPerCore(IEnumerable<(int Core, float Load)> threads)
+    {
+        var order = new List<int>();
+        var sums = new Dictionary<int, (float Sum, int Count)>();
+        foreach (var (core, load) in threads)
+        {
+            if (!sums.TryGetValue(core, out var s)) { order.Add(core); s = (0, 0); }
+            sums[core] = (s.Sum + load, s.Count + 1);
+        }
+        return order.Take(MaxCoreBars).Select(c => sums[c].Sum / sums[c].Count).ToArray();
     }
 
     /// <summary>

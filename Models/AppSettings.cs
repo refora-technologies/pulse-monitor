@@ -84,6 +84,10 @@ public partial class AppSettings
     /// How compact mode lays its readings out: "List", one per line, or "Bar", all on one
     /// straight line, as the in-game overlay can.
     public string CompactLayout { get; set; } = "List";
+
+    /// What the CPU Cores bars are: one per thread ("Threads", as Task Manager shows them) or one
+    /// per physical core ("Cores", the average of its threads).
+    public string CpuCoreBars { get; set; } = "Threads";
     public bool IsDragEnabled { get; set; } = false;
     public int SelectedMonitorIndex { get; set; } = 0;
 
@@ -293,6 +297,7 @@ public partial class AppSettings
         if (InGameReach is not ("Games" or "Heavy" or "Most")) InGameReach = "Games";
         if (InGameLayout is not ("List" or "Bar")) InGameLayout = "List";
         if (CompactLayout is not ("List" or "Bar")) CompactLayout = "List";
+        if (CpuCoreBars is not ("Threads" or "Cores")) CpuCoreBars = "Threads";
         InGameAnchorX           = Clamp(InGameAnchorX, 0.0, 1.0, 0.0);
         InGameAnchorY           = Clamp(InGameAnchorY, 0.0, 1.0, 0.0);
         InGameOpacity           = Clamp(InGameOpacity, 0.15, 1.0, 0.85);

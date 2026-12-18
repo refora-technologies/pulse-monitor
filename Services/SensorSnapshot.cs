@@ -184,9 +184,10 @@ public static class SensorProtocol
 
         // Each bar is a share of one core, so anything unreadable is that core showing idle
         // rather than a hole in the row, and nothing can draw outside its tile.
-        if (d.CpuCoreLoads is { } cores)
-            for (int i = 0; i < cores.Length; i++)
-                cores[i] = Clean(cores[i]) is { } c ? Math.Clamp(c, 0f, 100f) : 0f;
+        foreach (var bars in new[] { d.CpuCoreLoads, d.CpuLoadsPerCore })
+            if (bars is { } cores)
+                for (int i = 0; i < cores.Length; i++)
+                    cores[i] = Clean(cores[i]) is { } c ? Math.Clamp(c, 0f, 100f) : 0f;
 
         // A sleeping card has no readings, only its memory figure, which Windows holds.
         if (d.GpuAsleep)

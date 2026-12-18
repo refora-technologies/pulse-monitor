@@ -203,6 +203,7 @@ public partial class SensorsWindow : Window
     private void LimitRemove_Click(object sender, RoutedEventArgs e) => Limits.RemoveEdited();
     private void LimitFor_Click(object sender, RoutedEventArgs e) { Limits.ChooseFor(Asked(sender) == "All"); ShowLimitForm(); }
     private void LimitUnit_Click(object sender, RoutedEventArgs e) => Limits.ChooseUnit(Asked(sender) == "GB");
+    private void CoreBars_Click(object sender, RoutedEventArgs e) { if ((sender as FrameworkElement)?.DataContext is ViewModels.PulseReading r) r.ChooseBars(Asked(sender) == "Cores"); }
     private void LimitEvery_Click(object sender, RoutedEventArgs e) { if (Asked(sender) is { } every) Limits.ChooseEvery(Enum.Parse<Models.Network.LimitEvery>(every)); }
 
     private void NetworkZoomOut_Click(object sender, RoutedEventArgs e) => _vm.NetworkUse.ZoomOut();

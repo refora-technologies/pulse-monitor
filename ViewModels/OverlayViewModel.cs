@@ -483,6 +483,13 @@ public class OverlayViewModel : BaseViewModel
         }
     }
 
+    /// The CPU Cores bars drawn again at once, after the player chose threads or cores.
+    public void ShowCoreBars(float[]? loads)
+    {
+        foreach (var tile in ActiveTiles)
+            if (tile.Definition.Id == "cpu_cores") tile.CoreLoads = loads;
+    }
+
     private void OnSensorsUpdated(object? sender, SensorData data)
     {
         foreach (var tile in ActiveTiles)
@@ -494,7 +501,7 @@ public class OverlayViewModel : BaseViewModel
                 continue;
 
             tile.Value = data.GetById(tile.Definition.Id);
-            if (tile.Definition.Id == "cpu_cores") tile.CoreLoads = data.CpuCoreLoads;
+            if (tile.Definition.Id == "cpu_cores") tile.CoreLoads = data.CoreBars(SettingsService.Instance.Settings.CpuCoreBars == "Cores");
             if (tile.Definition.Id == "battery") tile.Power = data.BatteryPower;
 
             // Video memory is still read while the card sleeps, from Windows, so only the

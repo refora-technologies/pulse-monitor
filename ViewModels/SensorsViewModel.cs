@@ -217,7 +217,7 @@ public sealed class SensorsViewModel : BaseViewModel
             }
             bool asleep = data.GpuAsleep && r.Overlay.Definition.Category == SensorCategory.GPU && r.Id != "gpu_vram";
             // CPU Cores draws a bar per core, here as on the overlay.
-            if (r.Id == "cpu_cores") { r.ShowCores(data.CpuCoreLoads); continue; }
+            if (r.Id == "cpu_cores") { r.ShowCores(data.CoreBars(SettingsService.Instance.Settings.CpuCoreBars == "Cores")); continue; }
             r.Show(data.GetById(r.Id), asleep);
         }
     }
@@ -710,6 +710,27 @@ public sealed class PulseReading : BaseViewModel
 
     private bool _isVisible = true;
     public bool IsVisible { get => _isVisible; set => Set(ref _isVisible, value); }
+
+    /// CPU Cores: a bar per thread, as Task Manager shows them, or per core, the player's choice.
+    /// Offered only where a core runs more than one thread.
+    public bool ShowsBarChoice => IsCores && ProcessorCores.Count is var (cores, threads) && cores > 0 && threads > cores;
+    public bool BarsPerCore => SettingsService.Instance.Settings.CpuCoreBars == "Cores";
+    public bool BarsPerThread => !BarsPerCore;
+
+    public void ChooseBars(bool perCore)
+    {
+        if (perCore == BarsPerCore) return;
+        SettingsService.Instance.Settings.CpuCoreBars = perCore ? "Cores" : "Threads";
+        SettingsService.Instance.Save();
+        OnPropertyChanged(nameof(BarsPerCore));
+        OnPropertyChanged(nameof(BarsPerThread));
+        // Drawn the new way at once, here and on the overlays, rather than at the next reading.
+        if (HardwareService.Instance.Current is { } data)
+        {
+            ShowCores(data.CoreBars(perCore));
+            OverlayViewModel.Instance.ShowCoreBars(data.CoreBars(perCore));
+        }
+    }
 
     public void ShowCores(float[]? loads)
     {

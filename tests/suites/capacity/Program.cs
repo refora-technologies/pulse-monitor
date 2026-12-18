@@ -975,6 +975,46 @@ class Program
               $"{live.Cores} cores, {live.Threads} threads");
         Check("the Sensors window shows that count, not the number of bars",
               (FindSource("ViewModels/SensorsViewModel.cs") ?? "").Contains("ProcessorCores.Describe(cores, threads, loads.Length)"));
+
+        // A bar per core instead of per thread, for those who asked: each core's threads together.
+        var reader = _asm.GetType("Pulse.Services.SensorReader")!;
+        var number = reader.GetMethod("CoreNumber", BindingFlags.NonPublic | BindingFlags.Static)!;
+        int? CoreOf(string name) => (int?)number.Invoke(null, new object[] { name });
+        Check("the core is read from the thread's name", CoreOf("CPU Core #3 Thread #2") == 3 && CoreOf("CPU Core #12") == 12);
+        Check("other names have no core", CoreOf("CPU Total") == null && CoreOf("CPU Core Max") == null && CoreOf("CPU Core #") == null);
+        var perCore = reader.GetMethod("LoadsPerCore", BindingFlags.NonPublic | BindingFlags.Static)!;
+        float[] Per(params (int, float)[] threads) => (float[])perCore.Invoke(null, new object[] { threads.AsEnumerable() })!;
+        var sixCores = Per((1, 10), (1, 30), (2, 100), (2, 0), (3, 50), (3, 50));
+        Check("two threads a core: one bar each, their average", sixCores.SequenceEqual(new[] { 20f, 50f, 50f }), string.Join(",", sixCores));
+        var hybrid = Per((1, 80), (1, 60), (2, 40), (2, 20), (3, 90), (4, 10));
+        Check("cores of one thread beside cores of two (newer Intel)", hybrid.SequenceEqual(new[] { 70f, 30f, 90f, 10f }), string.Join(",", hybrid));
+        Check("at most 64 bars, as for threads", Per(Enumerable.Range(1, 80).Select(c => (c, 1f)).ToArray()).Length == 64);
+        var data = _asm.GetType("Pulse.Services.SensorData")!;
+        var d = Activator.CreateInstance(data)!;
+        data.GetProperty("CpuCoreLoads")!.SetValue(d, new[] { 1f, 2f, 3f, 4f });
+        var bars = data.GetMethod("CoreBars")!;
+        Check("threads unless cores are chosen", ((float[])bars.Invoke(d, new object[] { false })!).Length == 4);
+        Check("cores chosen but not read: the threads rather than nothing", ((float[])bars.Invoke(d, new object[] { true })!).Length == 4);
+        data.GetProperty("CpuLoadsPerCore")!.SetValue(d, new[] { 1.5f, 3.5f });
+        Check("cores chosen and read: the cores", ((float[])bars.Invoke(d, new object[] { true })!).Length == 2);
+        var ingame = FindSource("Services/InGame/InGameOverlayService.cs") ?? "";
+        Check("the in-game list's CPU Cores has its bars too", ingame.Contains("tile.CoreLoads = data.CoreBars(s.CpuCoreBars == \"Cores\")"));
+
+        // An advanced reading switched on from the Sensors window is in the control panel's list,
+        // where it can be put in order: before, it could not be moved and stayed at the end.
+        var defs = (IEnumerable)_asm.GetType("Pulse.Models.SensorTileDefinition")!.GetField("All")!.GetValue(null)!;
+        object? coresDef = null;
+        foreach (var def in defs) if ((string)def.GetType().GetProperty("Id")!.GetValue(def)! == "cpu_cores") coresDef = def;
+        var item = _asm.GetType("Pulse.ViewModels.TileSelectionItem")!;
+        bool Shown(object i) => (bool)item.GetProperty("IsShown")!.GetValue(i)!;
+        var off = Activator.CreateInstance(item, coresDef, false)!;
+        var on = Activator.CreateInstance(item, coresDef, true)!;
+        Check("an advanced reading that is off stays out of the list", !Shown(off));
+        Check("one that is on is in the list", Shown(on));
+        item.GetProperty("IsSelected")!.SetValue(off, true);
+        bool cameIn = Shown(off);
+        item.GetProperty("IsSelected")!.SetValue(off, false);
+        Check("switched on, it comes into the list, and switched off there it does not vanish under the mouse", cameIn && Shown(off));
     }
 
     // -- a dragged overlay is pulled onto a near edge ------------------------------------

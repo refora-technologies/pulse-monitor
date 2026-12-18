@@ -17,8 +17,17 @@ public class TileSelectionItem : BaseViewModel
     public bool IsSelected
     {
         get => _isSelected;
-        set { if (Set(ref _isSelected, value)) { OnPropertyChanged(nameof(IsPaused)); OnPropertyChanged(nameof(PausedTag)); } }
+        set
+        {
+            if (!Set(ref _isSelected, value)) return;
+            OnPropertyChanged(nameof(IsPaused)); OnPropertyChanged(nameof(PausedTag));
+            if (value && !_switchedOn) { _switchedOn = true; RefreshShown(); }
+        }
     }
+
+    /// Switched on at some point while Pulse runs: an advanced reading then stays in the list, so
+    /// it can be put in order, and does not vanish from under the mouse when switched off there.
+    private bool _switchedOn;
 
     private TileStatus _status;
 
@@ -50,8 +59,10 @@ public class TileSelectionItem : BaseViewModel
     public bool IsAvailable => Status == TileStatus.Ready;
 
     /// Whether the settings lists show this tile: every ordinary one. The advanced readings are
-    /// added from the Sensors page, where each is shown with its value.
-    public bool IsShown => !Definition.IsAdvanced;
+    /// added from the Sensors page, where each is shown with its value, and are in the list once
+    /// switched on, where they can be put in order with the rest (before, they could not be moved
+    /// and stayed at the end).
+    public bool IsShown => !Definition.IsAdvanced || _switchedOn;
 
     /// The in-game list shows only what this PC can read, and only what is shown.
     public bool IsListedInGame => IsShown && IsAvailable;
@@ -108,7 +119,7 @@ public class TileSelectionItem : BaseViewModel
     public TileSelectionItem(SensorTileDefinition def, bool selected)
     {
         Definition = def;
-        _isSelected = selected;
+        _isSelected = _switchedOn = selected;
         _status     = SensorDriver.Instance.StatusOf(def.Id);
     }
 }

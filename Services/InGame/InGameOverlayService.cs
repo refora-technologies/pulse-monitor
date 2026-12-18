@@ -670,6 +670,8 @@ public sealed class InGameOverlayService : IDisposable
             {
                 if (tile.Definition.Id is "fps" or "fps_1low") continue;
                 tile.Value = data.GetById(tile.Definition.Id);
+                // Its bars as well, or CPU Cores showed only the busiest core in games.
+                if (tile.Definition.Id == "cpu_cores") tile.CoreLoads = data.CoreBars(s.CpuCoreBars == "Cores");
                 tile.IsAsleep = data.GpuAsleep && tile.Definition.Category == SensorCategory.GPU && tile.Definition.Id != "gpu_vram";
             }
         return _ownTiles;
