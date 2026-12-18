@@ -432,22 +432,23 @@ def wiring_guards(src):
     check("the five advanced readings are marked advanced",
           sorted(advanced) == sorted(["cpu_core_max", "cpu_cores", "gpu_hotspot", "gpu_mem_clock", "gpu_voltage"]),
           "readings most people never need, shown to everyone")
-    # The advanced readings wait in a fold under each list while off, and move up among the
-    # ordinary tiles when switched on, so they can be put in order (before, they were in no list,
-    # could not be moved and stayed at the end). The lists are sorted again each time the panel
-    # opens. Every tile, advanced ones included, is one of the Sensors window's readings.
+    # The advanced readings wait in a fold under each list while off, move up among the ordinary
+    # tiles when switched on, so they can be put in order (before, they were in no list, could not
+    # be moved and stayed at the end), and go back into the fold when switched off. Every tile,
+    # advanced ones included, is one of the Sensors window's readings.
     settings_page_vm = src.text("ViewModels/SettingsViewModel.cs") or ""
     sensors_vm = src.text("ViewModels/SensorsViewModel.cs") or ""
     sensors_xaml = src.text("Views/SensorsWindow.xaml") or ""
+    # Each grid shows a live filtered view, so a reading moving between a list and its fold is
+    # a new tile there, which a screen reader can reach (hidden in place, one shown later was not).
     check("the advanced readings are added from the Sensors window, and the lists leave no gap",
-          main_xaml.count('Value="{Binding IsShown, Converter={StaticResource BoolToVis}}"') == 1
-          and main_xaml.count('Value="{Binding IsListedInGame, Converter={StaticResource BoolToVis}}"') == 1
-          and "public bool IsShown => !Definition.IsAdvanced || _keptUp;" in settings_page_vm
-          and "public bool IsFolded => Definition.IsAdvanced && !_keptUp;" in settings_page_vm
-          and "if (value && !_keptUp) { _keptUp = true; RefreshShown(); }" in settings_page_vm
-          and main_xaml.count('Value="{Binding IsFolded, Converter={StaticResource BoolToVis}}"') == 1
-          and main_xaml.count('Value="{Binding IsFoldedInGame, Converter={StaticResource BoolToVis}}"') == 1
-          and "_vm?.ResortLists();" in (src.text("Views/MainWindow.xaml.cs") or "")
+          all(f'ItemsSource="{{Binding {v}}}"' in main_xaml for v in ("MainTiles", "FoldTiles", "InGameMainTiles", "InGameFoldTiles"))
+          and "IsLiveFiltering = true" in settings_page_vm
+          and 'Value="{Binding IsShown, Converter={StaticResource BoolToVis}}"' not in main_xaml
+          and "public bool IsShown => !Definition.IsAdvanced || IsSelected;" in settings_page_vm
+          and "public bool IsFolded => Definition.IsAdvanced && !IsSelected;" in settings_page_vm
+          and "if (Definition.IsAdvanced) RefreshShown();" in settings_page_vm
+          and "_vm?.CloseFolds();" in (src.text("Views/MainWindow.xaml.cs") or "")
           and "foreach (var overlay in _settings.AllTiles" in sensors_vm
           and 'ItemsSource="{Binding Readings}"' in sensors_xaml,
           "the advanced readings among the ordinary tiles while off, out of the lists while on, or in no fold")

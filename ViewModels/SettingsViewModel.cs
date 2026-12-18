@@ -21,27 +21,10 @@ public class TileSelectionItem : BaseViewModel
         {
             if (!Set(ref _isSelected, value)) return;
             OnPropertyChanged(nameof(IsPaused)); OnPropertyChanged(nameof(PausedTag));
-            // Switched on in the fold, an advanced reading moves up at once; switched off, it stays
-            // where it is until the panel next opens (Resort).
-            if (value && !_keptUp) { _keptUp = true; RefreshShown(); }
-            Changed?.Invoke(this, EventArgs.Empty);
+            // An advanced reading moves up into the list when switched on, and back into the fold
+            // when switched off, wherever it is switched: here or in the Sensors window.
+            if (Definition.IsAdvanced) RefreshShown();
         }
-    }
-
-    /// An advanced reading in the main list: on, or on when the panel last opened, so one switched
-    /// off there does not vanish from under the mouse. Renewed each time the panel opens.
-    private bool _keptUp;
-
-    /// Raised when switched on or off, for the fold's count.
-    public event EventHandler? Changed;
-
-    /// Sorted again for a panel that opens: an advanced reading that is off goes back into the fold.
-    public void Resort()
-    {
-        bool up = IsSelected;
-        if (up == _keptUp) return;
-        _keptUp = up;
-        RefreshShown();
     }
 
     private TileStatus _status;
@@ -78,10 +61,10 @@ public class TileSelectionItem : BaseViewModel
     /// one, and an advanced one that is on. The other advanced ones wait in the fold under it
     /// ("Advanced readings"); before, they were in no list, and one switched on in the Sensors
     /// window could not be moved and stayed at the end.
-    public bool IsShown => !Definition.IsAdvanced || _keptUp;
+    public bool IsShown => !Definition.IsAdvanced || IsSelected;
 
     /// In the "Advanced readings" fold: an advanced reading that is off.
-    public bool IsFolded => Definition.IsAdvanced && !_keptUp;
+    public bool IsFolded => Definition.IsAdvanced && !IsSelected;
 
     /// The in-game list shows only what this PC can read, in the grid and in the fold alike.
     public bool IsListedInGame => IsShown && IsAvailable;
@@ -141,7 +124,7 @@ public class TileSelectionItem : BaseViewModel
     public TileSelectionItem(SensorTileDefinition def, bool selected)
     {
         Definition = def;
-        _isSelected = _keptUp = selected;
+        _isSelected = selected;
         _status     = SensorDriver.Instance.StatusOf(def.Id);
     }
 }
@@ -660,8 +643,24 @@ public class SettingsViewModel : BaseViewModel
 
     // ── the "Advanced readings" fold under each list ──────────────────────────────────────
     // The advanced readings that are off wait there, closed whenever the panel opens. Switched on,
-    // one moves up into the list, where it can be put in order; switched off there, it stays until
-    // the panel next opens.
+    // one moves up into the list, where it can be put in order; switched off, it goes back.
+
+    // What each grid shows, as live views over the same lists, so a reading that moves between a
+    // list and its fold really leaves one grid and joins the other. Hiding it in place instead
+    // left it out of what a screen reader can reach once shown (CPU Cores, switched on in the
+    // fold, could not be found by name). Made when the panel first asks, on its own thread.
+    private System.ComponentModel.ICollectionView? _mainTiles, _foldTiles, _inGameMainTiles, _inGameFoldTiles;
+    public System.ComponentModel.ICollectionView MainTiles => _mainTiles ??= LiveView(AllTiles, nameof(TileSelectionItem.IsShown), t => t.IsShown);
+    public System.ComponentModel.ICollectionView FoldTiles => _foldTiles ??= LiveView(AllTiles, nameof(TileSelectionItem.IsFolded), t => t.IsFolded);
+    public System.ComponentModel.ICollectionView InGameMainTiles => _inGameMainTiles ??= LiveView(InGameTiles, nameof(TileSelectionItem.IsListedInGame), t => t.IsListedInGame);
+    public System.ComponentModel.ICollectionView InGameFoldTiles => _inGameFoldTiles ??= LiveView(InGameTiles, nameof(TileSelectionItem.IsFoldedInGame), t => t.IsFoldedInGame);
+
+    private static System.ComponentModel.ICollectionView LiveView(ObservableCollection<TileSelectionItem> tiles, string property, Func<TileSelectionItem, bool> shows)
+    {
+        var view = new System.Windows.Data.ListCollectionView(tiles) { Filter = o => shows((TileSelectionItem)o), IsLiveFiltering = true };
+        view.LiveFilteringProperties.Add(property);
+        return view;
+    }
 
     private bool _advancedFoldOpen, _inGameAdvancedFoldOpen;
     public bool AdvancedFoldOpen
@@ -703,11 +702,9 @@ public class SettingsViewModel : BaseViewModel
             OnPropertyChanged(name);
     }
 
-    /// Each time the panel opens: the advanced readings that are off go back into the folds,
-    /// and both folds are closed.
-    public void ResortLists()
+    /// Each time the panel opens: both folds closed.
+    public void CloseFolds()
     {
-        foreach (var tile in AllTiles.Concat(InGameTiles)) tile.Resort();
         _advancedFoldOpen = _inGameAdvancedFoldOpen = false;
         OnPropertyChanged(nameof(AdvancedFoldOpen));
         OnPropertyChanged(nameof(InGameAdvancedFoldOpen));

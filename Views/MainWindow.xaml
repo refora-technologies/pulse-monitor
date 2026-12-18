@@ -1172,18 +1172,10 @@
                     <Border Background="#111020" CornerRadius="13" Padding="5"
                             BorderBrush="#1C1A30" BorderThickness="1" Margin="0,0,0,6">
                       <StackPanel>
-                        <ItemsControl ItemsSource="{Binding AllTiles}">
+                        <ItemsControl x:Name="TileGrid" ItemsSource="{Binding MainTiles}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
-                            <!-- The advanced readings stay out of the grid until asked for. On the
-                                 container, not the template, so a hidden one leaves no gap. -->
-                            <ItemsControl.ItemContainerStyle>
-                                <Style TargetType="ContentPresenter">
-                                    <Setter Property="Visibility"
-                                            Value="{Binding IsShown, Converter={StaticResource BoolToVis}}"/>
-                                </Style>
-                            </ItemsControl.ItemContainerStyle>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <!-- Drop target. The border only becomes visible while a
@@ -1276,16 +1268,11 @@
                                 </TextBlock>
                             </StackPanel>
                         </Button>
-                        <ItemsControl ItemsSource="{Binding AllTiles}" Margin="0,2,0,0"
+                        <ItemsControl x:Name="TileFold" ItemsSource="{Binding FoldTiles}" Margin="0,2,0,0"
                                       Visibility="{Binding ShowsAdvancedFold, Converter={StaticResource BoolToVis}}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemContainerStyle>
-                                <Style TargetType="ContentPresenter">
-                                    <Setter Property="Visibility" Value="{Binding IsFolded, Converter={StaticResource BoolToVis}}"/>
-                                </Style>
-                            </ItemsControl.ItemContainerStyle>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <!-- As in the list, without the handle: these are put in order up there. -->
@@ -2107,16 +2094,10 @@
                                       <StackPanel>
                                         <!-- Only readings this PC can give: the window overlay's
                                              list above is where a missing one is explained. -->
-                                        <ItemsControl ItemsSource="{Binding InGameTiles}">
+                                        <ItemsControl x:Name="InGameTileGrid" ItemsSource="{Binding InGameMainTiles}">
                                             <ItemsControl.ItemsPanel>
                                                 <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
                                             </ItemsControl.ItemsPanel>
-                                            <ItemsControl.ItemContainerStyle>
-                                                <Style TargetType="ContentPresenter">
-                                                    <Setter Property="Visibility"
-                                                            Value="{Binding IsListedInGame, Converter={StaticResource BoolToVis}}"/>
-                                                </Style>
-                                            </ItemsControl.ItemContainerStyle>
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
                                                     <!-- Rearranged the same way as the window
@@ -2182,16 +2163,11 @@
                                                     </TextBlock>
                                                 </StackPanel>
                                             </Button>
-                                        <ItemsControl ItemsSource="{Binding InGameTiles}" Margin="0,2,0,0"
+                                        <ItemsControl x:Name="InGameTileFold" ItemsSource="{Binding InGameFoldTiles}" Margin="0,2,0,0"
                                                       Visibility="{Binding ShowsInGameAdvancedFold, Converter={StaticResource BoolToVis}}">
                                             <ItemsControl.ItemsPanel>
                                                 <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
                                             </ItemsControl.ItemsPanel>
-                                            <ItemsControl.ItemContainerStyle>
-                                                <Style TargetType="ContentPresenter">
-                                                    <Setter Property="Visibility" Value="{Binding IsFoldedInGame, Converter={StaticResource BoolToVis}}"/>
-                                                </Style>
-                                            </ItemsControl.ItemContainerStyle>
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
                                                     <CheckBox Style="{StaticResource TileToggle}" Margin="1.5"

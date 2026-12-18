@@ -83,9 +83,8 @@ public partial class MainWindow : Window
                 PopulateMonitorButtons();
                 UpdateOverlayButton();
 
-                // An advanced reading switched off since the panel was last open goes back into
-                // its fold, and both folds start closed.
-                _vm?.ResortLists();
+                // The "Advanced readings" folds start closed.
+                _vm?.CloseFolds();
 
                 // The driver can be installed, removed or blocked while the panel is away, and
                 // the tiles should say what is true now rather than what was true at startup.
