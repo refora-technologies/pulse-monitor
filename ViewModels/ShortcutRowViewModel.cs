@@ -30,6 +30,8 @@ public class ShortcutRowViewModel : BaseViewModel
             OnPropertyChanged(nameof(Binding));
             OnPropertyChanged(nameof(DisplayText));
             OnPropertyChanged(nameof(IsSet));
+            OnPropertyChanged(nameof(KeyCaps));
+            OnPropertyChanged(nameof(ShowsKeyCaps));
         }
     }
 
@@ -44,6 +46,11 @@ public class ShortcutRowViewModel : BaseViewModel
 
     public bool IsSet => _shortcut.IsSet;
 
+    /// The combination as keycaps (Alt, Shift, X); none while listening for a new one or when
+    /// not set, when the chip says so in words.
+    public IReadOnlyList<string> KeyCaps => IsCapturing ? Array.Empty<string>() : _shortcut.Keys();
+    public bool ShowsKeyCaps => KeyCaps.Count > 0;
+
     private bool _isCapturing;
     public bool IsCapturing
     {
@@ -52,6 +59,8 @@ public class ShortcutRowViewModel : BaseViewModel
         {
             if (!Set(ref _isCapturing, value)) return;
             OnPropertyChanged(nameof(DisplayText));
+            OnPropertyChanged(nameof(KeyCaps));
+            OnPropertyChanged(nameof(ShowsKeyCaps));
         }
     }
 

@@ -286,7 +286,7 @@ public partial class MainWindow : Window
         if (WpfApplication.Current is App app)
         {
             bool visible = app.IsOverlayVisible;
-            OverlayBtnIcon.Text = visible ? "■" : "▶";
+            OverlayBtnIcon.Data = (Geometry)FindResource(visible ? "GlyphEyeOff" : "GlyphEye");
             OverlayBtnText.Text = visible ? Lang.T("Hide Overlay") : Lang.T("Show Overlay");
         }
     }

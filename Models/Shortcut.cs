@@ -87,9 +87,15 @@ public readonly record struct Shortcut(ModifierKeys Modifiers, Key Key)
     /// Deliberately readable rather than a packed number: someone opening settings.json should
     /// be able to see what their shortcuts are, and fix one by hand if it comes to that.
     /// </summary>
-    public override string ToString()
+    public override string ToString() => string.Join("+", Keys());
+
+    /// <summary>
+    /// The keys one by one, in the order they are pressed ("Alt", "Shift", "X"), for the control
+    /// panel's keycaps. Empty when not set.
+    /// </summary>
+    public IReadOnlyList<string> Keys()
     {
-        if (!IsSet) return "";
+        if (!IsSet) return Array.Empty<string>();
 
         var parts = new List<string>(4);
         if (Modifiers.HasFlag(ModifierKeys.Control)) parts.Add("Ctrl");
@@ -97,8 +103,7 @@ public readonly record struct Shortcut(ModifierKeys Modifiers, Key Key)
         if (Modifiers.HasFlag(ModifierKeys.Shift))   parts.Add("Shift");
         if (Modifiers.HasFlag(ModifierKeys.Windows)) parts.Add("Win");
         parts.Add(KeyName(Key));
-
-        return string.Join("+", parts);
+        return parts;
     }
 
     /// How a key is written. The enum names are close enough for letters and digits and quite

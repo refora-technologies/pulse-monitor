@@ -25,6 +25,48 @@
         <conv:AllTrueToVisibilityConverter x:Key="AllTrueToVis"/>
         <conv:PercentToWidthConverter x:Key="BarWidthConv"/>
 
+        <!-- ═══ ICONS ═══ one drawn set on a 16 px grid, the same line and rounded ends throughout,
+             in place of font icons of different sizes and weights. Coloured by the Path's Stroke. -->
+        <GeometryGroup x:Key="GlyphTiles"><RectangleGeometry Rect="2,2,5,5" RadiusX="1.3" RadiusY="1.3"/><RectangleGeometry Rect="9,2,5,5" RadiusX="1.3" RadiusY="1.3"/><RectangleGeometry Rect="2,9,5,5" RadiusX="1.3" RadiusY="1.3"/><RectangleGeometry Rect="9,9,5,5" RadiusX="1.3" RadiusY="1.3"/></GeometryGroup>
+        <GeometryGroup x:Key="GlyphGpu"><RectangleGeometry Rect="1.5,3.5,13,8.5" RadiusX="1.6" RadiusY="1.6"/><EllipseGeometry Center="10,7.75" RadiusX="2" RadiusY="2"/><PathGeometry Figures="M4.5,6 L4.5,9.5 M3.5,12 L3.5,13.5 M6.5,12 L6.5,13.5"/></GeometryGroup>
+        <GeometryGroup x:Key="GlyphLook"><EllipseGeometry Center="8,8" RadiusX="6.25" RadiusY="6.25"/></GeometryGroup>
+        <PathGeometry x:Key="GlyphLookHalf" Figures="M8,1.75 A6.25,6.25 0 0 0 8,14.25 Z"/>
+        <GeometryGroup x:Key="GlyphPosition"><EllipseGeometry Center="8,8" RadiusX="2.2" RadiusY="2.2"/><PathGeometry Figures="M8,1.5 L8,4.5 M8,11.5 L8,14.5 M1.5,8 L4.5,8 M11.5,8 L14.5,8"/></GeometryGroup>
+        <GeometryGroup x:Key="GlyphGame"><PathGeometry Figures="M5.2,4.5 L10.8,4.5 A3.4,3.4 0 0 1 14.1,8.6 L13.55,11.3 A1.7,1.7 0 0 1 10.6,12.05 L9.4,10.5 L6.6,10.5 L5.4,12.05 A1.7,1.7 0 0 1 2.45,11.3 L1.9,8.6 A3.4,3.4 0 0 1 5.2,4.5 Z M5.2,6.6 L5.2,9.2 M3.9,7.9 L6.5,7.9 M10.4,7.2 L10.41,7.2 M11.8,8.6 L11.81,8.6"/></GeometryGroup>
+        <GeometryGroup x:Key="GlyphSystem"><PathGeometry Figures="M2,4.5 L3.6,4.5 M7.4,4.5 L14,4.5 M2,11.5 L8.6,11.5 M12.4,11.5 L14,11.5"/><EllipseGeometry Center="5.5,4.5" RadiusX="1.9" RadiusY="1.9"/><EllipseGeometry Center="10.5,11.5" RadiusX="1.9" RadiusY="1.9"/></GeometryGroup>
+        <GeometryGroup x:Key="GlyphKeyboard"><RectangleGeometry Rect="1.5,3.75,13,8.5" RadiusX="1.6" RadiusY="1.6"/><PathGeometry Figures="M4.25,6.5 L4.26,6.5 M6.75,6.5 L6.76,6.5 M9.25,6.5 L9.26,6.5 M11.75,6.5 L11.76,6.5 M5.5,9.5 L10.5,9.5"/></GeometryGroup>
+        <GeometryGroup x:Key="GlyphInfo"><EllipseGeometry Center="8,8" RadiusX="6.25" RadiusY="6.25"/><PathGeometry Figures="M8,7.25 L8,11.25 M8,5 L8.01,5"/></GeometryGroup>
+        <GeometryGroup x:Key="GlyphGlobe"><EllipseGeometry Center="8,8" RadiusX="6.25" RadiusY="6.25"/><EllipseGeometry Center="8,8" RadiusX="2.7" RadiusY="6.25"/><PathGeometry Figures="M1.75,8 L14.25,8"/></GeometryGroup>
+        <GeometryGroup x:Key="GlyphChat"><PathGeometry Figures="M3.5,2.75 L12.5,2.75 A1.5,1.5 0 0 1 14,4.25 L14,9.75 A1.5,1.5 0 0 1 12.5,11.25 L7.5,11.25 L4.5,13.5 L4.5,11.25 L3.5,11.25 A1.5,1.5 0 0 1 2,9.75 L2,4.25 A1.5,1.5 0 0 1 3.5,2.75 Z"/></GeometryGroup>
+        <GeometryGroup x:Key="GlyphBug"><RectangleGeometry Rect="5,5.5,6,8" RadiusX="3" RadiusY="3"/><PathGeometry Figures="M6,5.5 A2,2 0 0 1 10,5.5 M8,8.5 L8,13.5 M5,9 L2.5,9 M13.5,9 L11,9 M5.3,6.8 L3,5.5 M10.7,6.8 L13,5.5 M5.3,11.8 L3,13 M10.7,11.8 L13,13"/></GeometryGroup>
+        <GeometryGroup x:Key="GlyphCode"><PathGeometry Figures="M5.5,4.5 L2,8 L5.5,11.5 M10.5,4.5 L14,8 L10.5,11.5"/></GeometryGroup>
+        <GeometryGroup x:Key="GlyphDownload"><PathGeometry Figures="M8,2 L8,10 M4.75,7 L8,10.25 L11.25,7 M2.5,13.5 L13.5,13.5"/></GeometryGroup>
+        <GeometryGroup x:Key="GlyphEye"><PathGeometry Figures="M1.75,8 C1.75,8 4,3.75 8,3.75 C12,3.75 14.25,8 14.25,8 C14.25,8 12,12.25 8,12.25 C4,12.25 1.75,8 1.75,8 Z"/><EllipseGeometry Center="8,8" RadiusX="2" RadiusY="2"/></GeometryGroup>
+        <GeometryGroup x:Key="GlyphEyeOff"><PathGeometry Figures="M1.75,8 C1.75,8 4,3.75 8,3.75 C12,3.75 14.25,8 14.25,8 C14.25,8 12,12.25 8,12.25 C4,12.25 1.75,8 1.75,8 Z"/><EllipseGeometry Center="8,8" RadiusX="2" RadiusY="2"/><PathGeometry Figures="M2.5,2.5 L13.5,13.5"/></GeometryGroup>
+        <GeometryGroup x:Key="GlyphChevronRight"><PathGeometry Figures="M6.25,4.5 L9.75,8 L6.25,11.5"/></GeometryGroup>
+        <GeometryGroup x:Key="GlyphChevronDown"><PathGeometry Figures="M4.5,6.25 L8,9.75 L11.5,6.25"/></GeometryGroup>
+        <GeometryGroup x:Key="GlyphX"><PathGeometry Figures="M4.75,4.75 L11.25,11.25 M11.25,4.75 L4.75,11.25"/></GeometryGroup>
+        <!-- A screen and its stand, for the snap-to-corner buttons: the chosen corner is filled in. -->
+        <GeometryGroup x:Key="GlyphScreen"><RectangleGeometry Rect="1,1,32,19" RadiusX="3.5" RadiusY="3.5"/><PathGeometry Figures="M17,20.5 L17,23.5 M12.5,24.5 L21.5,24.5"/></GeometryGroup>
+        <Style x:Key="Glyph" TargetType="Path">
+            <Setter Property="Width" Value="16"/>
+            <Setter Property="Height" Value="16"/>
+            <Setter Property="Stretch" Value="None"/>
+            <Setter Property="StrokeThickness" Value="1.5"/>
+            <Setter Property="StrokeStartLineCap" Value="Round"/>
+            <Setter Property="StrokeEndLineCap" Value="Round"/>
+            <Setter Property="StrokeLineJoin" Value="Round"/>
+            <Setter Property="Stroke" Value="#A1A1AD"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="SectionGlyph" TargetType="Path" BasedOn="{StaticResource Glyph}">
+            <Setter Property="Stroke" Value="#6C6C78"/>
+            <Setter Property="Margin" Value="0,0,9,0"/>
+        </Style>
+        <Style x:Key="ListGlyph" TargetType="Path" BasedOn="{StaticResource Glyph}">
+            <Setter Property="Margin" Value="0,0,12,0"/>
+        </Style>
+
         <!-- ═══ TILE TOGGLE ═══ -->
         <Style x:Key="TileToggle" TargetType="CheckBox">
             <Setter Property="Cursor" Value="Hand"/>
@@ -32,24 +74,24 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
-                        <Border x:Name="Pill" CornerRadius="9" BorderThickness="1" Padding="10,8">
+                        <Border x:Name="Pill" CornerRadius="8" BorderThickness="1" Padding="10,8">
                             <Border.Background>
-                                <SolidColorBrush x:Name="PillBg" Color="#0E0C1C"/>
+                                <SolidColorBrush x:Name="PillBg" Color="#15151B"/>
                             </Border.Background>
                             <Border.BorderBrush>
-                                <SolidColorBrush x:Name="PillBdr" Color="#1C1A30"/>
+                                <SolidColorBrush x:Name="PillBdr" Color="#1E1E26"/>
                             </Border.BorderBrush>
                             <StackPanel Orientation="Horizontal">
-                                <Grid Width="28" Height="15" VerticalAlignment="Center" Margin="0,0,9,0">
-                                    <Border x:Name="MiniTrack" CornerRadius="7.5">
+                                <Grid Width="30" Height="17" VerticalAlignment="Center" Margin="0,0,10,0">
+                                    <Border x:Name="MiniTrack" CornerRadius="8.5">
                                         <Border.Background>
-                                            <SolidColorBrush x:Name="MiniTrackBg" Color="#18152C"/>
+                                            <SolidColorBrush x:Name="MiniTrackBg" Color="#2A2A33"/>
                                         </Border.Background>
                                     </Border>
-                                    <Border x:Name="MiniThumb" Width="11" Height="11" CornerRadius="5.5"
+                                    <Border x:Name="MiniThumb" Width="13" Height="13" CornerRadius="6.5"
                                             HorizontalAlignment="Left" Margin="2,0,0,0" VerticalAlignment="Center">
                                         <Border.Background>
-                                            <SolidColorBrush x:Name="MiniThumbBg" Color="#38355C"/>
+                                            <SolidColorBrush x:Name="MiniThumbBg" Color="#8E8E9A"/>
                                         </Border.Background>
                                     </Border>
                                 </Grid>
@@ -70,16 +112,16 @@
                                             </ThicknessAnimation>
                                             <ColorAnimation Storyboard.TargetName="MiniTrackBg"
                                                             Storyboard.TargetProperty="Color"
-                                                            To="#7C3AED" Duration="0:0:0.2"/>
+                                                            To="#8B5CF6" Duration="0:0:0.2"/>
                                             <ColorAnimation Storyboard.TargetName="MiniThumbBg"
                                                             Storyboard.TargetProperty="Color"
                                                             To="#FFFFFF" Duration="0:0:0.15"/>
                                             <ColorAnimation Storyboard.TargetName="PillBg"
                                                             Storyboard.TargetProperty="Color"
-                                                            To="#160E34" Duration="0:0:0.2"/>
+                                                            To="#18171F" Duration="0:0:0.2"/>
                                             <ColorAnimation Storyboard.TargetName="PillBdr"
                                                             Storyboard.TargetProperty="Color"
-                                                            To="#4A2898" Duration="0:0:0.2"/>
+                                                            To="#2B2740" Duration="0:0:0.2"/>
                                         </Storyboard>
                                     </BeginStoryboard>
                                 </Trigger.EnterActions>
@@ -95,16 +137,16 @@
                                             </ThicknessAnimation>
                                             <ColorAnimation Storyboard.TargetName="MiniTrackBg"
                                                             Storyboard.TargetProperty="Color"
-                                                            To="#18152C" Duration="0:0:0.2"/>
+                                                            To="#2A2A33" Duration="0:0:0.2"/>
                                             <ColorAnimation Storyboard.TargetName="MiniThumbBg"
                                                             Storyboard.TargetProperty="Color"
-                                                            To="#38355C" Duration="0:0:0.15"/>
+                                                            To="#8E8E9A" Duration="0:0:0.15"/>
                                             <ColorAnimation Storyboard.TargetName="PillBg"
                                                             Storyboard.TargetProperty="Color"
-                                                            To="#0E0C1C" Duration="0:0:0.2"/>
+                                                            To="#15151B" Duration="0:0:0.2"/>
                                             <ColorAnimation Storyboard.TargetName="PillBdr"
                                                             Storyboard.TargetProperty="Color"
-                                                            To="#1C1A30" Duration="0:0:0.2"/>
+                                                            To="#1E1E26" Duration="0:0:0.2"/>
                                         </Storyboard>
                                     </BeginStoryboard>
                                 </Trigger.ExitActions>
@@ -134,13 +176,13 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Pill" CornerRadius="9" BorderThickness="1" Padding="10,8"
-                                Background="#0B0A16" BorderBrush="#18162A">
+                        <Border x:Name="Pill" CornerRadius="8" BorderThickness="1" Padding="10,8"
+                                Background="#121217" BorderBrush="#202029">
                             <DockPanel>
-                                <Grid DockPanel.Dock="Left" Width="28" Height="15" VerticalAlignment="Center" Margin="0,0,9,0">
+                                <Grid DockPanel.Dock="Left" Width="30" Height="17" VerticalAlignment="Center" Margin="0,0,10,0">
                                     <TextBlock x:Name="Glyph" Text="{Binding StatusGlyph}"
                                                FontFamily="Segoe MDL2 Assets" FontSize="11"
-                                               Foreground="#6E6A96"
+                                               Foreground="#6C6C78"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Grid>
                                 <ContentPresenter VerticalAlignment="Center"/>
@@ -148,8 +190,8 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Pill" Property="BorderBrush" Value="#2E2A4C"/>
-                                <Setter TargetName="Glyph" Property="Foreground" Value="#A78BFA"/>
+                                <Setter TargetName="Pill" Property="BorderBrush" Value="#33333E"/>
+                                <Setter TargetName="Glyph" Property="Foreground" Value="#A1A1AD"/>
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="Pill" Property="BorderBrush" Value="#A78BFA"/>
@@ -171,20 +213,13 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Slider">
                         <Grid VerticalAlignment="Center">
-                            <Border Height="3" CornerRadius="1.5" Background="#181430"/>
+                            <Border Height="4" CornerRadius="2" Background="#26262F"/>
                             <Track x:Name="PART_Track">
                                 <Track.DecreaseRepeatButton>
                                     <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
                                         <RepeatButton.Template>
                                             <ControlTemplate TargetType="RepeatButton">
-                                                <Border Height="3" CornerRadius="1.5">
-                                                    <Border.Background>
-                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                            <GradientStop Color="#5B21B6" Offset="0"/>
-                                                            <GradientStop Color="#8B5CF6" Offset="1"/>
-                                                        </LinearGradientBrush>
-                                                    </Border.Background>
-                                                </Border>
+                                                <Border Height="4" CornerRadius="2" Background="#8B5CF6"/>
                                             </ControlTemplate>
                                         </RepeatButton.Template>
                                     </RepeatButton>
@@ -203,13 +238,12 @@
                                         <Thumb.Template>
                                             <ControlTemplate TargetType="Thumb">
                                                 <Grid>
-                                                    <Ellipse Width="16" Height="16" Fill="White">
+                                                    <!-- A white handle, ringed in the card's colour so it stands off the line. -->
+                                                    <Ellipse Width="20" Height="20" Fill="#F4F4F7" Stroke="#15151B" StrokeThickness="3">
                                                         <Ellipse.Effect>
-                                                            <DropShadowEffect Color="#7C3AED" BlurRadius="8"
-                                                                              ShadowDepth="0" Opacity="0.45"/>
+                                                            <DropShadowEffect Color="#000000" BlurRadius="5" ShadowDepth="1" Direction="270" Opacity="0.55"/>
                                                         </Ellipse.Effect>
                                                     </Ellipse>
-                                                    <Ellipse Width="6" Height="6" Fill="#7C3AED"/>
                                                 </Grid>
                                             </ControlTemplate>
                                         </Thumb.Template>
@@ -225,7 +259,7 @@
         <!-- ═══ SEGMENT BUTTON (polling rate) ═══ -->
         <Style x:Key="SegBtn" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#A9A4CE"/>
+            <Setter Property="Foreground" Value="#8A8A96"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="0,9"/>
             <Setter Property="FontSize" Value="12"/>
@@ -243,8 +277,8 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#131028"/>
-                                <Setter Property="Foreground" Value="#B4AEDE"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#1C1C24"/>
+                                <Setter Property="Foreground" Value="#D4D4DC"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter Property="RenderTransform">
@@ -262,7 +296,7 @@
         </Style>
         <Style x:Key="SegBtnActive" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#C4B5FD"/>
+            <Setter Property="Foreground" Value="#F4F4F7"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="0,9"/>
             <Setter Property="FontSize" Value="12"/>
@@ -298,9 +332,9 @@
         <Style x:Key="CornerBtn" TargetType="Button">
             <Setter Property="Width" Value="52"/>
             <Setter Property="Height" Value="42"/>
-            <Setter Property="Background" Value="#0E0C1C"/>
-            <Setter Property="Foreground" Value="#484568"/>
-            <Setter Property="BorderBrush" Value="#1C1A30"/>
+            <Setter Property="Background" Value="#0A0A0E"/>
+            <Setter Property="Foreground" Value="#4A4A58"/>
+            <Setter Property="BorderBrush" Value="#23232C"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="FontSize" Value="18"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -317,9 +351,9 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#131028"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#5B21B6"/>
-                                <Setter Property="Foreground" Value="#C4B5FD"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#1C1C24"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3A3A46"/>
+                                <Setter Property="Foreground" Value="#8A8A96"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter Property="RenderTransform">
@@ -336,9 +370,9 @@
             </Setter>
         </Style>
         <Style x:Key="CornerBtnActive" TargetType="Button" BasedOn="{StaticResource CornerBtn}">
-            <Setter Property="Background" Value="#1C1540"/>
-            <Setter Property="Foreground" Value="#C4B5FD"/>
-            <Setter Property="BorderBrush" Value="#6D28D9"/>
+            <Setter Property="Background" Value="#24242D"/>
+            <Setter Property="Foreground" Value="#A78BFA"/>
+            <Setter Property="BorderBrush" Value="#3A3A46"/>
         </Style>
 
         <!-- ═══ MONITOR BUTTON ═══ -->
@@ -347,11 +381,11 @@
         <!-- The chip that shows a combination and records a new one. Fixed width so the row
              does not jump about when the text changes to the capture prompt. -->
         <Style x:Key="ShortcutChip" TargetType="Button">
-            <Setter Property="Background" Value="#0E0C1C"/>
-            <Setter Property="Foreground" Value="#DBD7F2"/>
-            <Setter Property="BorderBrush" Value="#1C1A30"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#A1A1AD"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Padding" Value="6,4"/>
             <Setter Property="MinWidth" Value="188"/>
             <Setter Property="FontSize" Value="11.5"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -366,11 +400,11 @@
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3A2870"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3A3A46"/>
                             </Trigger>
                             <!-- Focus is what capture looks like, so it is deliberately loud:
                                  the user needs to know the next keystroke is being recorded
@@ -378,7 +412,7 @@
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="#A78BFA"/>
                                 <Setter TargetName="Bd" Property="BorderThickness" Value="2"/>
-                                <Setter TargetName="Bd" Property="Background" Value="#161230"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#1C1C24"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.45"/>
@@ -392,7 +426,7 @@
 
         <Style x:Key="ShortcutClear" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#6E6992"/>
+            <Setter Property="Foreground" Value="#6C6C78"/>
             <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
             <Setter Property="FontSize" Value="11"/>
             <Setter Property="Width" Value="26"/>
@@ -403,12 +437,13 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Bd" CornerRadius="7" Background="{TemplateBinding Background}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Path Data="{StaticResource GlyphX}" Style="{StaticResource Glyph}"
+                                  Stroke="{TemplateBinding Foreground}" HorizontalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#1C1A30"/>
-                                <Setter Property="Foreground" Value="#DBD7F2"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#23232C"/>
+                                <Setter Property="Foreground" Value="#ECECF1"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -417,9 +452,9 @@
         </Style>
 
         <Style x:Key="MonitorBtn" TargetType="Button">
-            <Setter Property="Background" Value="#0E0C1C"/>
-            <Setter Property="Foreground" Value="#A9A4CE"/>
-            <Setter Property="BorderBrush" Value="#1C1A30"/>
+            <Setter Property="Background" Value="#0A0A0E"/>
+            <Setter Property="Foreground" Value="#A1A1AD"/>
+            <Setter Property="BorderBrush" Value="#23232C"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="13,6"/>
             <Setter Property="FontSize" Value="11.5"/>
@@ -440,8 +475,8 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3A2870"/>
-                                <Setter Property="Foreground" Value="#9C98C8"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3A3A46"/>
+                                <Setter Property="Foreground" Value="#A1A1AD"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter Property="RenderTransform">
@@ -460,9 +495,9 @@
         <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource MonitorBtn}"/>
 
         <Style x:Key="MonitorBtnActive" TargetType="Button" BasedOn="{StaticResource MonitorBtn}">
-            <Setter Property="Background" Value="#1C1540"/>
-            <Setter Property="Foreground" Value="#C4B5FD"/>
-            <Setter Property="BorderBrush" Value="#6D28D9"/>
+            <Setter Property="Background" Value="#24242D"/>
+            <Setter Property="Foreground" Value="#F4F4F7"/>
+            <Setter Property="BorderBrush" Value="#3A3A46"/>
         </Style>
 
         <!-- ═══ DARK COMBO BOX ═══ used by the GPU picker and the language list -->
@@ -471,7 +506,7 @@
         <Style x:Key="ComboDetail" TargetType="TextBlock">
             <Setter Property="FontSize" Value="10"/>
             <Setter Property="FontWeight" Value="Medium"/>
-            <Setter Property="Foreground" Value="#A9A4CE"/>
+            <Setter Property="Foreground" Value="#A1A1AD"/>
             <Setter Property="Margin" Value="0,2,0,0"/>
             <Style.Triggers>
                 <Trigger Property="Text" Value="">
@@ -480,7 +515,7 @@
             </Style.Triggers>
         </Style>
         <Style x:Key="ComboItem" TargetType="ComboBoxItem">
-            <Setter Property="Foreground" Value="#DBD7F2"/>
+            <Setter Property="Foreground" Value="#ECECF1"/>
             <Setter Property="FontFamily" Value="{StaticResource Jakarta}"/>
             <Setter Property="Padding" Value="12,9"/>
             <Setter Property="Template">
@@ -496,11 +531,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsHighlighted" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#1E1A38"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#22222B"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#1C1540"/>
-                                <Setter Property="Foreground" Value="#C4B5FD"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#24242D"/>
+                                <Setter Property="Foreground" Value="#F4F4F7"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -512,7 +547,7 @@
         <Style x:Key="DarkCombo" TargetType="ComboBox">
             <Setter Property="ItemContainerStyle" Value="{StaticResource ComboItem}"/>
             <Setter Property="FontFamily" Value="{StaticResource Jakarta}"/>
-            <Setter Property="Foreground" Value="#DBD7F2"/>
+            <Setter Property="Foreground" Value="#ECECF1"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="Template">
@@ -523,7 +558,7 @@
                                           IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
                                 <ToggleButton.Template>
                                     <ControlTemplate TargetType="ToggleButton">
-                                        <Border x:Name="Bd" Background="#0E0C1C" BorderBrush="#241F42"
+                                        <Border x:Name="Bd" Background="#0A0A0E" BorderBrush="#23232C"
                                                 BorderThickness="1" CornerRadius="9" Padding="12,9">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
@@ -533,12 +568,12 @@
                                                 <StackPanel VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding SelectedItem.Label, RelativeSource={RelativeSource AncestorType=ComboBox}}"
                                                                FontSize="12" FontWeight="SemiBold"
-                                                               Foreground="#DBD7F2" TextTrimming="CharacterEllipsis"/>
+                                                               Foreground="#ECECF1" TextTrimming="CharacterEllipsis"/>
                                                     <TextBlock Text="{Binding SelectedItem.Detail, RelativeSource={RelativeSource AncestorType=ComboBox}}"
                                                                Style="{StaticResource ComboDetail}"/>
                                                 </StackPanel>
                                                 <Path Grid.Column="1" Data="M 0,0 L 5,5 L 10,0"
-                                                      Stroke="#7C77A0" StrokeThickness="1.6"
+                                                      Stroke="#7C7C88" StrokeThickness="1.6"
                                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                                       StrokeLineJoin="Round"
                                                       VerticalAlignment="Center" Margin="10,2,0,0"/>
@@ -546,10 +581,10 @@
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3A2870"/>
+                                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3A3A46"/>
                                             </Trigger>
                                             <Trigger Property="IsChecked" Value="True">
-                                                <Setter TargetName="Bd" Property="BorderBrush" Value="#6D28D9"/>
+                                                <Setter TargetName="Bd" Property="BorderBrush" Value="#4A4A58"/>
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -560,7 +595,7 @@
                                    IsOpen="{TemplateBinding IsDropDownOpen}"
                                    PopupAnimation="Fade" VerticalOffset="4"
                                    Width="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
-                                <Border Background="#16132A" BorderBrush="#2C2750" BorderThickness="1"
+                                <Border Background="#17171D" BorderBrush="#2A2A33" BorderThickness="1"
                                         CornerRadius="11" Padding="2">
                                     <Border.Effect>
                                         <DropShadowEffect Color="#000000" BlurRadius="22" ShadowDepth="5"
@@ -575,29 +610,22 @@
             </Setter>
         </Style>
 
-        <!-- ═══ SECTION TITLES ═══ larger than the text around them and in the accent colour, so
-             the parts of this long page can be told apart while scrolling past. -->
+        <!-- ═══ SECTION TITLES ═══ a quiet caption over each card: the cards and the space between
+             them tell the parts of this long page apart, so the title need not shout. -->
         <Style x:Key="SectionTitle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="12.5"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Foreground" Value="#B9A3FF"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#A1A1AD"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-        <Style x:Key="SectionIcon" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Foreground" Value="#8B5CF6"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Margin" Value="0,0,8,0"/>
         </Style>
 
         <!-- ═══ LOCAL ACTION BUTTON ═══ for things that happen on this machine rather than
              opening a browser. Violet-tinted so it is visibly a different kind of control
              from the link buttons it sits near, without shouting for attention. -->
         <Style x:Key="ActionBtn" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Background" Value="#16122E"/>
-            <Setter Property="Foreground" Value="#B9AEEA"/>
-            <Setter Property="BorderBrush" Value="#2E2556"/>
+            <Setter Property="Background" Value="#22222B"/>
+            <Setter Property="Foreground" Value="#ECECF1"/>
+            <Setter Property="BorderBrush" Value="#22222B"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="12,7"/>
             <Setter Property="FontSize" Value="10.5"/>
@@ -616,9 +644,9 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#1E1840"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#4C3D91"/>
-                                <Setter Property="Foreground" Value="#D6CCFF"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#2A2A33"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3A3A46"/>
+                                <Setter Property="Foreground" Value="#F4F4F7"/>
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="#8B5CF6"/>
@@ -632,7 +660,7 @@
         <!-- ═══ EXTERNAL LINK BUTTON ═══ secondary, sits below the accent update button -->
         <!-- The header of a fold ("Advanced readings"): the whole row is the button. -->
         <Style x:Key="FoldBtn" TargetType="Button">
-            <Setter Property="Foreground" Value="#A9A4CE"/>
+            <Setter Property="Foreground" Value="#A1A1AD"/>
             <Setter Property="FontSize" Value="11"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontFamily" Value="{StaticResource Jakarta}"/>
@@ -648,8 +676,8 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#191630"/>
-                                <Setter Property="Foreground" Value="#DBD7F2"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#1C1C24"/>
+                                <Setter Property="Foreground" Value="#ECECF1"/>
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="#A78BFA"/>
@@ -659,9 +687,10 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!-- A button on its own: a filled box, no outline, so it reads as a button without competing with the main one. -->
         <Style x:Key="LinkBtn" TargetType="Button">
-            <Setter Property="Background" Value="#1F1C36"/>
-            <Setter Property="Foreground" Value="#D3CFEC"/>
+            <Setter Property="Background" Value="#22222B"/>
+            <Setter Property="Foreground" Value="#ECECF1"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="1.5"/>
             <Setter Property="Padding" Value="15,0"/>
@@ -674,7 +703,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="5" SnapsToDevicePixels="True"
+                        <Border x:Name="Bd" CornerRadius="6" SnapsToDevicePixels="True"
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
@@ -683,11 +712,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#2C2750"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#2C2C36"/>
                                 <Setter Property="Foreground" Value="#FFFFFF"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#191630"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#1C1C24"/>
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="#A78BFA"/>
@@ -707,7 +736,7 @@
              RowRadius so the hover fill follows the rounded card on the first and last rows. -->
         <CornerRadius x:Key="RowRadius">0</CornerRadius>
         <Style x:Key="ListRow" TargetType="Button">
-            <Setter Property="Foreground" Value="#C9C5E6"/>
+            <Setter Property="Foreground" Value="#D4D4DC"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="Medium"/>
             <Setter Property="FontFamily" Value="{StaticResource Jakarta}"/>
@@ -725,16 +754,15 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <ContentPresenter VerticalAlignment="Center"/>
-                                <TextBlock x:Name="Chevron" Grid.Column="1" Text="&#xE76C;"
-                                           FontFamily="Segoe MDL2 Assets" FontSize="9"
-                                           Foreground="#5E5A80" VerticalAlignment="Center"/>
+                                <Path x:Name="Chevron" Grid.Column="1" Data="{StaticResource GlyphChevronRight}"
+                                      Style="{StaticResource Glyph}" Stroke="#5A5A66" Width="12" Height="16" Margin="0,0,-3,0"/>
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#151230"/>
-                                <Setter TargetName="Chevron" Property="Foreground" Value="#A78BFA"/>
-                                <Setter Property="Foreground" Value="#EDEAFF"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#1C1C24"/>
+                                <Setter TargetName="Chevron" Property="Stroke" Value="#A1A1AD"/>
+                                <Setter Property="Foreground" Value="#F4F4F7"/>
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="#A78BFA"/>
@@ -753,14 +781,6 @@
         <Style x:Key="ListRowOnly" TargetType="Button" BasedOn="{StaticResource ListRow}">
             <Style.Resources><CornerRadius x:Key="RowRadius">10</CornerRadius></Style.Resources>
         </Style>
-        <Style x:Key="ListIcon" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Width" Value="16"/>
-            <Setter Property="Margin" Value="0,0,12,0"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="TextAlignment" Value="Center"/>
-        </Style>
 
         <!-- ═══ ACCENT BUTTON ═══ -->
         <Style x:Key="AccentBtn" TargetType="Button">
@@ -775,25 +795,13 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="9" Padding="{TemplateBinding Padding}">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#5B21B6" Offset="0"/>
-                                    <GradientStop Color="#7C3AED" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.Background>
-                            <Border.Effect>
-                                <DropShadowEffect Color="#6D28D9" BlurRadius="10" ShadowDepth="0" Opacity="0.3"/>
-                            </Border.Effect>
+                        <Border x:Name="Bd" CornerRadius="8" Padding="{TemplateBinding Padding}" Background="#8B5CF6"
+                                BorderBrush="Transparent" BorderThickness="0">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Effect">
-                                    <Setter.Value>
-                                        <DropShadowEffect Color="#8B5CF6" BlurRadius="16" ShadowDepth="0" Opacity="0.45"/>
-                                    </Setter.Value>
-                                </Setter>
+                                <Setter TargetName="Bd" Property="Background" Value="#9B72F8"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter Property="RenderTransform">
@@ -824,12 +832,12 @@
             </Setter>
         </Style>
         <Style x:Key="OpenSensorsBtn" TargetType="Button">
-            <Setter Property="Background" Value="#1A1436"/>
-            <Setter Property="Foreground" Value="#DDD6FE"/>
-            <Setter Property="BorderBrush" Value="#2E2560"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Height" Value="28"/>
-            <Setter Property="Padding" Value="10,0,9,0"/>
+            <Setter Property="Background" Value="#22222B"/>
+            <Setter Property="Foreground" Value="#ECECF1"/>
+            <Setter Property="BorderBrush" Value="#22222B"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="12,0,11,0"/>
             <Setter Property="FontSize" Value="11.5"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontFamily" Value="{StaticResource Jakarta}"/>
@@ -840,33 +848,32 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="8" Background="{TemplateBinding Background}"
+                        <Border x:Name="Bd" CornerRadius="6" Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
                                 Padding="{TemplateBinding Padding}">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <!-- A reading's line: what the window is full of. -->
                                 <Path x:Name="Wave" Data="M 0,5.5 L 2.6,5.5 L 4,1.5 L 6.4,9.5 L 8,5.5 L 11,5.5"
-                                      Stroke="#A78BFA" StrokeThickness="1.4" StrokeLineJoin="Round"
+                                      Stroke="#A1A1AD" StrokeThickness="1.4" StrokeLineJoin="Round"
                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                       Width="11" Height="11" VerticalAlignment="Center" Margin="0,0,7,0"/>
                                 <ContentPresenter VerticalAlignment="Center"/>
                                 <!-- Opens in a window of its own. -->
                                 <Path x:Name="Out" Data="M 2.5,7.5 L 7.5,2.5 M 3.6,2.5 L 7.5,2.5 L 7.5,6.4"
-                                      Stroke="#8B7FC7" StrokeThickness="1.3" StrokeLineJoin="Round"
+                                      Stroke="#7C7C88" StrokeThickness="1.3" StrokeLineJoin="Round"
                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                       Width="10" Height="10" VerticalAlignment="Center" Margin="6,0,0,0"/>
                             </StackPanel>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#251B4D"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#5B3FC4"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#2A2A33"/>
                                 <Setter Property="Foreground" Value="#FFFFFF"/>
-                                <Setter TargetName="Wave" Property="Stroke" Value="#C4B5FD"/>
-                                <Setter TargetName="Out" Property="Stroke" Value="#C4B5FD"/>
+                                <Setter TargetName="Wave" Property="Stroke" Value="#F4F4F7"/>
+                                <Setter TargetName="Out" Property="Stroke" Value="#F4F4F7"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#1E1640"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#1C1C24"/>
                                 <Setter Property="RenderTransform">
                                     <Setter.Value><ScaleTransform ScaleX="0.97" ScaleY="0.97"/></Setter.Value>
                                 </Setter>
@@ -878,9 +885,9 @@
         </Style>
 
         <Style x:Key="PillBtn" TargetType="Button">
-            <Setter Property="Background" Value="#0E0C1C"/>
-            <Setter Property="Foreground" Value="#A9A4CE"/>
-            <Setter Property="BorderBrush" Value="#1C1A30"/>
+            <Setter Property="Background" Value="#15151B"/>
+            <Setter Property="Foreground" Value="#A1A1AD"/>
+            <Setter Property="BorderBrush" Value="#23232C"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="14,7"/>
             <Setter Property="FontSize" Value="12"/>
@@ -901,9 +908,9 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#131028"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#5B21B6"/>
-                                <Setter Property="Foreground" Value="#C4B5FD"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#1C1C24"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3A3A46"/>
+                                <Setter Property="Foreground" Value="#F4F4F7"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter Property="RenderTransform">
@@ -928,9 +935,9 @@
 
     <!-- ═══ WINDOW SHELL ═══ -->
     <Border x:Name="WindowBorder" CornerRadius="18" BorderThickness="1"
-            BorderBrush="#1C1A30" TextElement.FontFamily="{StaticResource Jakarta}"
-            TextElement.Foreground="#EDE9FC">
-        <Border.Background><SolidColorBrush Color="#0D0C16"/></Border.Background>
+            BorderBrush="#23232C" TextElement.FontFamily="{StaticResource Jakarta}"
+            TextElement.Foreground="#ECECF1">
+        <Border.Background><SolidColorBrush Color="#0E0E13"/></Border.Background>
         <Grid x:Name="ShellGrid">
             <Grid.RowDefinitions>
                 <RowDefinition Height="44"/>
@@ -940,22 +947,15 @@
 
             <!-- ═══ TITLE BAR ═══ -->
             <Border Grid.Row="0" CornerRadius="17,17,0,0" MouseLeftButtonDown="TitleBar_MouseDown">
-                <Border.Background><SolidColorBrush Color="#0B0A14" Opacity="0.85"/></Border.Background>
+                <Border.Background><SolidColorBrush Color="#0E0E13" Opacity="0.85"/></Border.Background>
                 <Grid Margin="18,0,10,0">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <!-- One down: centred on the capitals, not the line. -->
-                        <Ellipse Width="7" Height="7" VerticalAlignment="Center" Margin="0,1,8,0">
-                            <Ellipse.Fill>
-                                <RadialGradientBrush>
-                                    <GradientStop Color="#C4B5FD" Offset="0"/>
-                                    <GradientStop Color="#7C3AED" Offset="1"/>
-                                </RadialGradientBrush>
-                            </Ellipse.Fill>
-                        </Ellipse>
+                        <Ellipse Width="7" Height="7" VerticalAlignment="Center" Margin="0,1,8,0" Fill="#A78BFA"/>
                         <TextBlock Text="PULSE" FontSize="11.5" FontWeight="ExtraBold"
-                                   Foreground="#BDB5F5" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                   Foreground="#ECECF1" VerticalAlignment="Center" Margin="0,0,7,0"/>
                         <TextBlock Text="Monitor" FontSize="11" FontWeight="Medium"
-                                   Foreground="#A9A4CE" VerticalAlignment="Center"/>
+                                   Foreground="#A1A1AD" VerticalAlignment="Center"/>
                     </StackPanel>
                     <!-- macOS-style dot buttons, and the button that opens the Sensors window before them -->
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -977,28 +977,22 @@
                     </StackPanel>
                 </Grid>
             </Border>
-            <Border Grid.Row="0" Height="1" VerticalAlignment="Bottom" Background="#161330"/>
+            <Border Grid.Row="0" Height="1" VerticalAlignment="Bottom" Background="#23232C"/>
 
             <!-- ═══ CONTENT ═══ -->
             <ScrollViewer x:Name="SettingsPage" Grid.Row="1" VerticalScrollBarVisibility="Auto" Background="Transparent">
                 <StackPanel Margin="22,20,22,16">
 
-                    <TextBlock Text="{v:T 'Control Panel'}" FontSize="22" FontWeight="ExtraBold"
-                               Foreground="#F0EEF8" Margin="0,0,0,3"/>
+                    <TextBlock Text="{v:T 'Control Panel'}" FontSize="23" FontWeight="Bold"
+                               Foreground="#F4F4F7" Margin="0,0,0,3"/>
                     <TextBlock Text="{v:T 'Configure sensors, overlay style, and preferences.'}"
-                               FontSize="11.5" FontWeight="Medium" Foreground="#8B86B4"
+                               FontSize="11.5" FontWeight="Medium" Foreground="#7C7C88"
                                Margin="0,0,0,22" TextWrapping="Wrap"/>
 
                     <!-- UPDATE BANNER -->
                     <Border CornerRadius="12" Margin="0,0,0,18" Padding="15,13"
-                            BorderThickness="1" BorderBrush="#3D2090"
+                            BorderThickness="1" BorderBrush="#3B3260" Background="#15151B"
                             Visibility="{Binding ShowUpdateBanner, Converter={StaticResource BoolToVis}}">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#1C0E48" Offset="0"/>
-                                <GradientStop Color="#110A2C" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.Background>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -1009,30 +1003,24 @@
                             <!-- Icon badge -->
                             <Border Grid.Column="0" Width="34" Height="34" CornerRadius="9"
                                     Margin="0,0,13,0" VerticalAlignment="Center">
-                                <Border.Background>
-                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                        <GradientStop Color="#3A1E7A" Offset="0"/>
-                                        <GradientStop Color="#28145A" Offset="1"/>
-                                    </LinearGradientBrush>
-                                </Border.Background>
-                                <TextBlock Text="&#xE777;" FontFamily="Segoe MDL2 Assets" FontSize="14"
-                                           Foreground="#A78BFA"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Border.Background><SolidColorBrush Color="#24242D"/></Border.Background>
+                                <Path Data="{StaticResource GlyphDownload}" Style="{StaticResource Glyph}"
+                                      Stroke="#A78BFA" HorizontalAlignment="Center"/>
                             </Border>
                             <!-- Text -->
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock FontSize="13" FontWeight="Bold" Foreground="#EDE9FC" Margin="0,0,0,3"
+                                <TextBlock FontSize="13" FontWeight="Bold" Foreground="#ECECF1" Margin="0,0,0,3"
                                            Text="{v:TF '{}{0} is available', Path=BannerVersion}"/>
                                 <TextBlock Text="{v:T 'Update Now installs it and opens Pulse again'}"
-                                           TextWrapping="Wrap" FontSize="10.5" FontWeight="Medium" Foreground="#A78BFA"/>
+                                           TextWrapping="Wrap" FontSize="10.5" FontWeight="Medium" Foreground="#A1A1AD"/>
                             </StackPanel>
                             <!-- Update button -->
                             <Button Grid.Column="2" Content="{v:T 'Update Now'}" Style="{StaticResource AccentBtn}"
                                     VerticalAlignment="Center" Margin="0,0,8,0" Click="BtnUpdateNow_Click"/>
                             <!-- Dismiss -->
-                            <Button Grid.Column="3" Style="{StaticResource DotBtn}" Background="#2E2A52"
+                            <Button Grid.Column="3" Style="{StaticResource DotBtn}" Background="#2A2A33"
                                     VerticalAlignment="Center" Click="BtnDismissBanner_Click" ToolTip="{v:T 'Dismiss'}">
-                                <TextBlock Text="✕" FontSize="6" FontWeight="Black" Foreground="#A9A4CE"/>
+                                <TextBlock Text="✕" FontSize="6" FontWeight="Black" Foreground="#A1A1AD"/>
                             </Button>
                         </Grid>
                     </Border>
@@ -1056,9 +1044,9 @@
 
                     <!-- DOWNLOAD PROGRESS -->
                     <Border CornerRadius="12" Margin="0,0,0,18" Padding="16,14"
-                            BorderThickness="1" BorderBrush="#1E1B36"
+                            BorderThickness="1" BorderBrush="#23232C"
                             Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVis}}">
-                        <Border.Background><SolidColorBrush Color="#0F0D1E"/></Border.Background>
+                        <Border.Background><SolidColorBrush Color="#15151B"/></Border.Background>
                         <StackPanel>
                             <Grid Margin="0,0,0,10">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -1094,17 +1082,17 @@
                                         </Ellipse.Style>
                                     </Ellipse>
                                     <TextBlock Text="{Binding UpdateStatus}" FontSize="12.5"
-                                               FontWeight="SemiBold" Foreground="#CEC8F8" VerticalAlignment="Center"/>
+                                               FontWeight="SemiBold" Foreground="#ECECF1" VerticalAlignment="Center"/>
                                 </StackPanel>
                                 <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"
-                                           FontSize="13" FontWeight="Bold" Foreground="#A78BFA"
+                                           FontSize="13" FontWeight="Bold" Foreground="#ECECF1"
                                            FontFamily="Consolas">
                                     <Run Text="{Binding DownloadProgress, Mode=OneWay}"/>
                                     <Run Text="%"/>
                                 </TextBlock>
                             </Grid>
                             <Grid x:Name="DownloadProgressTrack" Height="4" Margin="0,0,0,10">
-                                <Border CornerRadius="2" Background="#181430"/>
+                                <Border CornerRadius="2" Background="#26262F"/>
                                 <Border CornerRadius="2" HorizontalAlignment="Left">
                                     <Border.Width>
                                         <MultiBinding Converter="{StaticResource BarWidthConv}">
@@ -1113,17 +1101,13 @@
                                         </MultiBinding>
                                     </Border.Width>
                                     <Border.Background>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                            <GradientStop Color="#5B21B6" Offset="0"/>
-                                            <GradientStop Color="#8B5CF6" Offset="0.7"/>
-                                            <GradientStop Color="#C4B5FD" Offset="1"/>
-                                        </LinearGradientBrush>
+                                        <SolidColorBrush Color="#8B5CF6"/>
                                     </Border.Background>
                                 </Border>
                             </Grid>
                             <Grid>
                                 <TextBlock Text="{v:T 'Pulse closes, updates and opens again by itself.'}"
-                                           FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
+                                           FontSize="10.5" FontWeight="Medium" Foreground="#7C7C88"
                                            TextWrapping="Wrap" VerticalAlignment="Center"
                                            Margin="0,0,70,0"/>
                                 <!-- Without this there was no way out of a download at all. -->
@@ -1142,7 +1126,7 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="&#xE8A9;" Style="{StaticResource SectionIcon}"/>
+                            <Path Data="{StaticResource GlyphTiles}" Style="{StaticResource SectionGlyph}"/>
                             <TextBlock Text="{v:T 'ACTIVE TILES'}" Style="{StaticResource SectionTitle}"/>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -1150,8 +1134,8 @@
                                     Margin="0,0,10,0" Click="BtnResetTileOrder_Click"
                                     ToolTip="{v:T 'Put the tiles back to the default arrangement'}"/>
                             <TextBlock FontSize="10.5" FontWeight="SemiBold" VerticalAlignment="Center">
-                                <Run Text="{Binding SelectedCount, Mode=OneWay}" Foreground="#A78BFA"/>
-                                <Run Text="{v:T 'selected', Context='after a number of tiles'}" Foreground="#8B86B4"/>
+                                <Run Text="{Binding SelectedCount, Mode=OneWay}" Foreground="#ECECF1"/>
+                                <Run Text="{v:T 'selected', Context='after a number of tiles'}" Foreground="#7C7C88"/>
                             </TextBlock>
                             <TextBlock FontSize="10.5" FontWeight="SemiBold" VerticalAlignment="Center"
                                        Margin="8,0,0,0" Foreground="#B89A5A">
@@ -1169,8 +1153,8 @@
                             </TextBlock>
                         </StackPanel>
                     </Grid>
-                    <Border Background="#111020" CornerRadius="13" Padding="5"
-                            BorderBrush="#1C1A30" BorderThickness="1" Margin="0,0,0,6">
+                    <Border Background="#0A0A0E" CornerRadius="13" Padding="5"
+                            BorderBrush="#23232C" BorderThickness="1" Margin="0,0,0,6">
                       <StackPanel>
                         <ItemsControl x:Name="TileGrid" ItemsSource="{Binding MainTiles}">
                             <ItemsControl.ItemsPanel>
@@ -1197,10 +1181,10 @@
                                                       ToolTip="{Binding Definition.Description, Mode=OneWay}">
                                                 <TextBlock FontSize="11.5" Margin="0,0,14,0">
                                                     <Run Text="{Binding Definition.Label, Mode=OneWay}"
-                                                         Foreground="#DBD7F2" FontWeight="Medium"/>
+                                                         Foreground="#ECECF1" FontWeight="Medium"/>
                                                     <Run Text=" "/>
                                                     <Run Text="{Binding DisplayUnit, Mode=OneWay}"
-                                                         Foreground="#8B86B4" FontSize="10"/>
+                                                         Foreground="#7C7C88" FontSize="10"/>
                                                 </TextBlock>
                                             </CheckBox>
 
@@ -1219,10 +1203,10 @@
                                                                Foreground="#B89A5A" FontSize="9.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                                     <TextBlock FontSize="11.5" TextTrimming="CharacterEllipsis">
                                                         <Run Text="{Binding Definition.Label, Mode=OneWay}"
-                                                             Foreground="#7D78A6" FontWeight="Medium"/>
+                                                             Foreground="#6C6C78" FontWeight="Medium"/>
                                                         <Run Text=" "/>
                                                         <Run Text="{Binding DisplayUnit, Mode=OneWay}"
-                                                             Foreground="#55517A" FontSize="10"/>
+                                                             Foreground="#5A5A66" FontSize="10"/>
                                                     </TextBlock>
                                                 </DockPanel>
                                             </Button>
@@ -1237,7 +1221,7 @@
                                                     PreviewMouseLeftButtonDown="Grip_MouseDown"
                                                     PreviewMouseMove="Grip_MouseMove">
                                                 <TextBlock Text="&#x28FF;" FontSize="12"
-                                                           Foreground="#332F52"
+                                                           Foreground="#4A4A58"
                                                            VerticalAlignment="Center"/>
                                             </Border>
                                         </Grid>
@@ -1251,20 +1235,21 @@
                                 Visibility="{Binding HasAdvancedFold, Converter={StaticResource BoolToVis}}"
                                 AutomationProperties.Name="{Binding AdvancedFoldName}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="9" VerticalAlignment="Center" Margin="0,1,9,0">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="Text" Value="&#xE76C;"/>
+                                <Path Width="12" Height="16" Margin="0,0,7,0" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      Stroke="#6C6C78" VerticalAlignment="Center" Stretch="None">
+                                    <Path.Style>
+                                        <Style TargetType="Path">
+                                            <Setter Property="Data" Value="{StaticResource GlyphChevronRight}"/>
                                             <Style.Triggers>
-                                                <DataTrigger Binding="{Binding AdvancedFoldOpen}" Value="True"><Setter Property="Text" Value="&#xE70D;"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding AdvancedFoldOpen}" Value="True"><Setter Property="Data" Value="{StaticResource GlyphChevronDown}"/></DataTrigger>
                                             </Style.Triggers>
                                         </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
+                                    </Path.Style>
+                                </Path>
                                 <TextBlock VerticalAlignment="Center">
                                     <Run Text="{v:T 'Advanced readings'}"/>
-                                    <Run Text="  ·  " Foreground="#55517A"/>
-                                    <Run Text="{Binding AdvancedFoldedCount, Mode=OneWay}" Foreground="#8B86B4"/>
+                                    <Run Text="  ·  " Foreground="#5A5A66"/>
+                                    <Run Text="{Binding AdvancedFoldedCount, Mode=OneWay}" Foreground="#7C7C88"/>
                                 </TextBlock>
                             </StackPanel>
                         </Button>
@@ -1284,9 +1269,9 @@
                                                   AutomationProperties.HelpText="{v:T 'Space switches this reading on, and moves it up into the list'}"
                                                   ToolTip="{Binding Definition.Description, Mode=OneWay}">
                                             <TextBlock FontSize="11.5" Margin="0,0,8,0" TextTrimming="CharacterEllipsis">
-                                                <Run Text="{Binding Definition.Label, Mode=OneWay}" Foreground="#DBD7F2" FontWeight="Medium"/>
+                                                <Run Text="{Binding Definition.Label, Mode=OneWay}" Foreground="#ECECF1" FontWeight="Medium"/>
                                                 <Run Text=" "/>
-                                                <Run Text="{Binding DisplayUnit, Mode=OneWay}" Foreground="#8B86B4" FontSize="10"/>
+                                                <Run Text="{Binding DisplayUnit, Mode=OneWay}" Foreground="#7C7C88" FontSize="10"/>
                                             </TextBlock>
                                         </CheckBox>
                                         <Button Style="{StaticResource TileUnavailable}"
@@ -1296,9 +1281,9 @@
                                                 AutomationProperties.HelpText="{v:T 'Enter explains what this tile needs.'}"
                                                 ToolTip="{Binding StatusHint, Mode=OneWay}">
                                             <TextBlock FontSize="11.5" Margin="0,0,8,0" TextTrimming="CharacterEllipsis">
-                                                <Run Text="{Binding Definition.Label, Mode=OneWay}" Foreground="#7D78A6" FontWeight="Medium"/>
+                                                <Run Text="{Binding Definition.Label, Mode=OneWay}" Foreground="#6C6C78" FontWeight="Medium"/>
                                                 <Run Text=" "/>
-                                                <Run Text="{Binding DisplayUnit, Mode=OneWay}" Foreground="#55517A" FontSize="10"/>
+                                                <Run Text="{Binding DisplayUnit, Mode=OneWay}" Foreground="#5A5A66" FontSize="10"/>
                                             </TextBlock>
                                         </Button>
                                     </Grid>
@@ -1310,8 +1295,8 @@
                     <!-- Why a tile cannot read, and what would fix it. Opened by clicking a
                          dimmed tile; one at a time, under the grid, so the user's eye has
                          not far to travel and focus never leaves this window. -->
-                    <Border x:Name="TileExplanation" Background="#14122A" CornerRadius="11"
-                            BorderBrush="#2E2A4C" BorderThickness="1" Padding="15,13" Margin="0,0,0,8"
+                    <Border x:Name="TileExplanation" Background="#15151B" CornerRadius="11"
+                            BorderBrush="#33333E" BorderThickness="1" Padding="15,13" Margin="0,0,0,8"
                             Visibility="{Binding IsExplaining, Converter={StaticResource BoolToVis}}"
                             KeyDown="TileExplanation_KeyDown"
                             AutomationProperties.LiveSetting="Polite">
@@ -1321,9 +1306,9 @@
                                            Foreground="#34D399" VerticalAlignment="Center" Margin="0,0,7,0"
                                            Visibility="{Binding InstallSucceeded, Converter={StaticResource BoolToVis}}"/>
                                 <TextBlock Text="{Binding ExplainTitle}" FontSize="12.5" FontWeight="SemiBold"
-                                           Foreground="#DBD7F2" TextWrapping="Wrap"/>
+                                           Foreground="#ECECF1" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <TextBlock Text="{Binding ExplainBody}" FontSize="11" Foreground="#A9A4CE"
+                            <TextBlock Text="{Binding ExplainBody}" FontSize="11" Foreground="#A1A1AD"
                                        TextWrapping="Wrap" LineHeight="17"/>
 
                             <!-- Always said before installing, louder when FACEIT is here. -->
@@ -1344,7 +1329,7 @@
                                 <TextBlock Text="{Binding FaceitNote}" FontSize="10.5" TextWrapping="Wrap">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
-                                            <Setter Property="Foreground" Value="#8B86B4"/>
+                                            <Setter Property="Foreground" Value="#7C7C88"/>
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding FaceitInstalled}" Value="True">
                                                     <Setter Property="Foreground" Value="#F5C46B"/>
@@ -1361,7 +1346,7 @@
                                         Content="{Binding PrimaryActionText}" Padding="14,7" FontSize="11.5"
                                         Margin="0,0,8,0" Click="BtnExplainPrimary_Click"
                                         Visibility="{Binding ShowPrimaryAction, Converter={StaticResource BoolToVis}}"/>
-                                <TextBlock Text="{v:T 'Installing the driver…'}" FontSize="11" Foreground="#A9A4CE"
+                                <TextBlock Text="{v:T 'Installing the driver…'}" FontSize="11" Foreground="#A1A1AD"
                                            VerticalAlignment="Center" Margin="0,0,12,0"
                                            Visibility="{Binding DriverBusy, Converter={StaticResource BoolToVis}}"/>
                                 <Button x:Name="BtnExplainSecondary" Style="{StaticResource LinkBtn}"
@@ -1377,21 +1362,21 @@
                     </Border>
 
                     <TextBlock Text="{v:T 'Select sensors to display, and drag the handle on a tile to reorder. The overlay uses this order. With a tile focused, Alt and an arrow key moves it.'}"
-                               FontSize="10.5" Foreground="#8B86B4" FontWeight="Medium"
+                               FontSize="10.5" Foreground="#7C7C88" FontWeight="Medium"
                                Margin="0,0,0,22" TextWrapping="Wrap"/>
 
                     <!-- ══ GPU SOURCE ══ (hidden when only one GPU is present) -->
                     <StackPanel x:Name="GpuSourceSection" Visibility="Collapsed">
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                            <TextBlock Text="&#xF211;" Style="{StaticResource SectionIcon}"/>
+                            <Path Data="{StaticResource GlyphGpu}" Style="{StaticResource SectionGlyph}"/>
                             <TextBlock Text="{v:T 'GPU SOURCE'}" Style="{StaticResource SectionTitle}"/>
                         </StackPanel>
-                        <Border Background="#111020" CornerRadius="13" Padding="18,16"
-                                BorderBrush="#1C1A30" BorderThickness="1" Margin="0,0,0,8">
+                        <Border Background="#15151B" CornerRadius="12" Padding="18,16"
+                                BorderBrush="#23232C" BorderThickness="1" Margin="0,0,0,8">
                             <StackPanel>
                                 <TextBlock Text="{v:T 'Which GPU the GPU tiles read from'}"
                                            TextWrapping="Wrap" FontSize="10.5" FontWeight="Medium"
-                                           Foreground="#8B86B4" Margin="0,0,0,12"/>
+                                           Foreground="#7C7C88" Margin="0,0,0,12"/>
                                 <!-- One way on purpose. What is shown as selected is not always
                                      what the user chose: when their GPU is switched off the
                                      dropdown shows whichever adapter is actually being read.
@@ -1413,10 +1398,10 @@
                                      dropdown it stands in for, so the panel does not move when
                                      the real thing replaces it. -->
                                 <Border x:Name="GpuPending" Height="38" CornerRadius="9"
-                                        Background="#0A0918" BorderBrush="#181530"
+                                        Background="#0A0A0E" BorderBrush="#23232C"
                                         BorderThickness="1" Padding="12,0">
                                     <TextBlock Text="{v:T 'Looking for graphics adapters…'}"
-                                               FontSize="12" Foreground="#5A5580"
+                                               FontSize="12" Foreground="#6C6C78"
                                                VerticalAlignment="Center"/>
                                 </Border>
 
@@ -1427,39 +1412,39 @@
                                 <StackPanel x:Name="GpuSingle" Visibility="Collapsed">
                                     <TextBlock Text="{Binding SelectedGpuChoice.Label}"
                                                FontSize="13" FontWeight="SemiBold"
-                                               Foreground="#DBD7F2" TextWrapping="Wrap"/>
+                                               Foreground="#ECECF1" TextWrapping="Wrap"/>
                                     <TextBlock Text="{Binding SelectedGpuChoice.Detail}"
                                                FontSize="10.5" FontWeight="Medium"
-                                               Foreground="#8B86B4" Margin="0,2,0,0"
+                                               Foreground="#7C7C88" Margin="0,2,0,0"
                                                TextWrapping="Wrap"/>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
                         <TextBlock Text="{Binding GpuSourceHint}"
-                                   FontSize="10.5" Foreground="#8B86B4" FontWeight="Medium"
+                                   FontSize="10.5" Foreground="#7C7C88" FontWeight="Medium"
                                    Margin="0,0,0,22" TextWrapping="Wrap"/>
                     </StackPanel>
 
                     <!-- ══ APPEARANCE ══ -->
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                        <TextBlock Text="&#xEA3A;" Style="{StaticResource SectionIcon}"/>
+                        <Grid Margin="0,0,9,0" VerticalAlignment="Center"><Path Data="{StaticResource GlyphLook}" Style="{StaticResource Glyph}" Stroke="#6C6C78"/><Path Data="{StaticResource GlyphLookHalf}" Width="16" Height="16" Fill="#6C6C78"/></Grid>
                         <TextBlock Text="{v:T 'APPEARANCE'}" Style="{StaticResource SectionTitle}"/>
                     </StackPanel>
-                    <Border Background="#111020" CornerRadius="13" BorderBrush="#1C1A30"
+                    <Border Background="#15151B" CornerRadius="12" BorderBrush="#23232C"
                             BorderThickness="1" Margin="0,0,0,22">
                         <StackPanel>
 
                             <!-- Opacity -->
                             <StackPanel Margin="18,15,18,15">
                                 <Grid Margin="0,0,0,4">
-                                    <TextBlock Text="{v:T 'Opacity'}" FontSize="13" FontWeight="SemiBold" Foreground="#DBD7F2"/>
-                                    <TextBlock HorizontalAlignment="Right" FontSize="15" FontWeight="Bold" Foreground="#A78BFA">
+                                    <TextBlock Text="{v:T 'Opacity'}" FontSize="13" FontWeight="SemiBold" Foreground="#ECECF1"/>
+                                    <TextBlock HorizontalAlignment="Right" FontSize="15" FontWeight="Bold" Foreground="#ECECF1">
                                         <Run Text="{Binding OpacityPercent, Mode=OneWay}"/>
-                                        <Run Text="%" Foreground="#8B86B4" FontSize="11"/>
+                                        <Run Text="%" Foreground="#7C7C88" FontSize="11"/>
                                     </TextBlock>
                                 </Grid>
                                 <TextBlock Text="{v:T 'How visible the overlay is over your games'}"
-                                           TextWrapping="Wrap" FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4" Margin="0,0,0,12"/>
+                                           TextWrapping="Wrap" FontSize="10.5" FontWeight="Medium" Foreground="#7C7C88" Margin="0,0,0,12"/>
                                 <Slider Style="{StaticResource VioletSlider}"
                                         AutomationProperties.Name="{v:T 'Overlay opacity'}"
                                         Minimum="0.2" Maximum="1.0" SmallChange="0.05"
@@ -1469,14 +1454,14 @@
                             <!-- Background -->
                             <StackPanel Margin="18,0,18,15">
                                 <Grid Margin="0,0,0,4">
-                                    <TextBlock Text="{v:T 'Background', Context='how solid the panel behind the readings is'}" FontSize="13" FontWeight="SemiBold" Foreground="#DBD7F2"/>
-                                    <TextBlock HorizontalAlignment="Right" FontSize="15" FontWeight="Bold" Foreground="#A78BFA">
+                                    <TextBlock Text="{v:T 'Background', Context='how solid the panel behind the readings is'}" FontSize="13" FontWeight="SemiBold" Foreground="#ECECF1"/>
+                                    <TextBlock HorizontalAlignment="Right" FontSize="15" FontWeight="Bold" Foreground="#ECECF1">
                                         <Run Text="{Binding BackgroundPercent, Mode=OneWay}"/>
-                                        <Run Text="%" Foreground="#8B86B4" FontSize="11"/>
+                                        <Run Text="%" Foreground="#7C7C88" FontSize="11"/>
                                     </TextBlock>
                                 </Grid>
                                 <TextBlock Text="{v:T '100 is solid. All the way down leaves just the readings, and the overlay can still be dragged by its empty space'}"
-                                           FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
+                                           FontSize="10.5" FontWeight="Medium" Foreground="#7C7C88"
                                            Margin="0,0,0,12" TextWrapping="Wrap"/>
                                 <!-- Goes to zero, unlike opacity above: an invisible panel is the
                                      point, and the readings stay put because this fades the
@@ -1491,14 +1476,14 @@
                                  which only shows in Free Drag mode, and the same range. -->
                             <StackPanel Margin="18,0,18,15">
                                 <Grid Margin="0,0,0,4">
-                                    <TextBlock Text="{v:T 'Size', Context='how large the overlay is'}" FontSize="13" FontWeight="SemiBold" Foreground="#DBD7F2"/>
-                                    <TextBlock HorizontalAlignment="Right" FontSize="15" FontWeight="Bold" Foreground="#A78BFA">
+                                    <TextBlock Text="{v:T 'Size', Context='how large the overlay is'}" FontSize="13" FontWeight="SemiBold" Foreground="#ECECF1"/>
+                                    <TextBlock HorizontalAlignment="Right" FontSize="15" FontWeight="Bold" Foreground="#ECECF1">
                                         <Run Text="{Binding OverlayScalePercent, Mode=OneWay}"/>
-                                        <Run Text="%" Foreground="#8B86B4" FontSize="11"/>
+                                        <Run Text="%" Foreground="#7C7C88" FontSize="11"/>
                                     </TextBlock>
                                 </Grid>
                                 <TextBlock Text="{v:T 'How large the overlay is on screen'}"
-                                           TextWrapping="Wrap" FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4" Margin="0,0,0,12"/>
+                                           TextWrapping="Wrap" FontSize="10.5" FontWeight="Medium" Foreground="#7C7C88" Margin="0,0,0,12"/>
                                 <Slider Style="{StaticResource VioletSlider}"
                                         AutomationProperties.Name="{v:T 'Overlay size'}"
                                         Minimum="0.75" Maximum="1.5" SmallChange="0.05" LargeChange="0.25"
@@ -1512,20 +1497,20 @@
                                         Click="ResetAppearance_Click"/>
                             </StackPanel>
 
-                            <Border Height="1" Background="#131128"/>
+                            <Border Height="1" Background="#202029"/>
 
                             <!-- Polling Rate (segmented control) -->
                             <StackPanel Margin="18,14,18,14">
                                 <TextBlock Text="{v:T 'Polling Rate'}" FontSize="13" FontWeight="SemiBold"
-                                           Foreground="#DBD7F2" Margin="0,0,0,2"/>
+                                           Foreground="#ECECF1" Margin="0,0,0,2"/>
                                 <TextBlock Text="{v:T 'How often sensor values refresh'}"
-                                           TextWrapping="Wrap" FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4" Margin="0,0,0,12"/>
-                                <Border Background="#0A0918" CornerRadius="10"
-                                        BorderBrush="#181530" BorderThickness="1" Padding="3">
+                                           TextWrapping="Wrap" FontSize="10.5" FontWeight="Medium" Foreground="#7C7C88" Margin="0,0,0,12"/>
+                                <Border Background="#0A0A0E" CornerRadius="10"
+                                        BorderBrush="#23232C" BorderThickness="1" Padding="3">
                                     <Grid>
                                         <!-- Sliding active indicator (behind buttons) -->
                                         <Border x:Name="SegIndicator" HorizontalAlignment="Left"
-                                                VerticalAlignment="Stretch" Background="#1C1540" CornerRadius="8">
+                                                VerticalAlignment="Stretch" Background="#24242D" CornerRadius="7" BorderBrush="#2E2E39" BorderThickness="1">
                                             <Border.RenderTransform>
                                                 <TranslateTransform x:Name="SegIndicatorTranslate"/>
                                             </Border.RenderTransform>
@@ -1550,19 +1535,19 @@
                                 </Border>
                             </StackPanel>
 
-                            <Border Height="1" Background="#131128"/>
+                            <Border Height="1" Background="#202029"/>
 
                             <!-- Network Units (segmented control) -->
                             <StackPanel Margin="18,14,18,14">
                                 <TextBlock Text="{v:T 'Network Units'}" FontSize="13" FontWeight="SemiBold"
-                                           Foreground="#DBD7F2" Margin="0,0,0,2"/>
+                                           Foreground="#ECECF1" Margin="0,0,0,2"/>
                                 <TextBlock Text="{v:T 'Megabytes like a download, or megabits like Task Manager'}"
-                                           TextWrapping="Wrap" FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4" Margin="0,0,0,12"/>
-                                <Border Background="#0A0918" CornerRadius="10"
-                                        BorderBrush="#181530" BorderThickness="1" Padding="3">
+                                           TextWrapping="Wrap" FontSize="10.5" FontWeight="Medium" Foreground="#7C7C88" Margin="0,0,0,12"/>
+                                <Border Background="#0A0A0E" CornerRadius="10"
+                                        BorderBrush="#23232C" BorderThickness="1" Padding="3">
                                     <Grid>
                                         <Border x:Name="NetUnitIndicator" HorizontalAlignment="Left"
-                                                VerticalAlignment="Stretch" Background="#1C1540" CornerRadius="8">
+                                                VerticalAlignment="Stretch" Background="#24242D" CornerRadius="7" BorderBrush="#2E2E39" BorderThickness="1">
                                             <Border.RenderTransform>
                                                 <TranslateTransform x:Name="NetUnitIndicatorTranslate"/>
                                             </Border.RenderTransform>
@@ -1583,7 +1568,7 @@
                                 </Border>
                             </StackPanel>
 
-                            <Border Height="1" Background="#131128"/>
+                            <Border Height="1" Background="#202029"/>
 
                             <!-- The overlay's look: tiles with bars, the compact list, or every reading
                                  on one straight line. One choice always in sight, as the straight line
@@ -1591,15 +1576,15 @@
                                  still the setting underneath, and its shortcut still toggles it. -->
                             <StackPanel Margin="18,14,18,16">
                                 <TextBlock Text="{v:T 'Overlay look'}" FontSize="13" FontWeight="SemiBold"
-                                           Foreground="#DBD7F2" Margin="0,0,0,2"/>
+                                           Foreground="#ECECF1" Margin="0,0,0,2"/>
                                 <TextBlock Text="{v:T 'Tiles with bars, a compact list of values, or every value on one straight line'}"
-                                           FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
+                                           FontSize="10.5" FontWeight="Medium" Foreground="#7C7C88"
                                            TextWrapping="Wrap" Margin="0,0,0,10"/>
-                                <Border Background="#0A0918" CornerRadius="10"
-                                        BorderBrush="#181530" BorderThickness="1" Padding="3">
+                                <Border Background="#0A0A0E" CornerRadius="10"
+                                        BorderBrush="#23232C" BorderThickness="1" Padding="3">
                                     <Grid>
                                         <Border x:Name="CompactLayoutIndicator" HorizontalAlignment="Left"
-                                                VerticalAlignment="Stretch" Background="#1C1540" CornerRadius="8">
+                                                VerticalAlignment="Stretch" Background="#24242D" CornerRadius="7" BorderBrush="#2E2E39" BorderThickness="1">
                                             <Border.RenderTransform>
                                                 <TranslateTransform x:Name="CompactLayoutIndicatorTranslate"/>
                                             </Border.RenderTransform>
@@ -1624,30 +1609,30 @@
                                 </Border>
                             </StackPanel>
 
-                            <Border Height="1" Background="#131128"/>
+                            <Border Height="1" Background="#202029"/>
 
                             <!-- Status Bar -->
                             <CheckBox Style="{StaticResource RowToggle}" AutomationProperties.Name="{v:T 'Status Bar'}" Margin="18,14,18,14"
                                       IsChecked="{Binding ShowStatusBar, Mode=TwoWay}">
                                 <StackPanel>
                                     <TextBlock Text="{v:T 'Status Bar'}" FontSize="13" FontWeight="SemiBold"
-                                               Foreground="#DBD7F2" Margin="0,0,0,2"/>
+                                               Foreground="#ECECF1" Margin="0,0,0,2"/>
                                     <TextBlock Text="{v:T 'Health summary at the bottom of the overlay'}"
-                                               FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
+                                               FontSize="10.5" FontWeight="Medium" Foreground="#7C7C88"
                                                TextWrapping="Wrap"/>
                                 </StackPanel>
                             </CheckBox>
 
-                            <Border Height="1" Background="#131128"/>
+                            <Border Height="1" Background="#202029"/>
 
                             <!-- Show Max Values -->
                             <CheckBox Style="{StaticResource RowToggle}" AutomationProperties.Name="{v:T 'Show Max Values'}" Margin="18,14,18,14"
                                       IsChecked="{Binding ShowMaxValues, Mode=TwoWay}">
                                 <StackPanel>
                                     <TextBlock Text="{v:T 'Show Max Values'}" FontSize="13" FontWeight="SemiBold"
-                                               Foreground="#DBD7F2" Margin="0,0,0,2"/>
+                                               Foreground="#ECECF1" Margin="0,0,0,2"/>
                                     <TextBlock Text="{v:T 'RAM and VRAM show as used / total'}"
-                                               FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
+                                               FontSize="10.5" FontWeight="Medium" Foreground="#7C7C88"
                                                TextWrapping="Wrap"/>
                                 </StackPanel>
                             </CheckBox>
@@ -1656,23 +1641,23 @@
 
                     <!-- ══ POSITION ══ -->
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                        <TextBlock Text="&#xE759;" Style="{StaticResource SectionIcon}"/>
+                        <Path Data="{StaticResource GlyphPosition}" Style="{StaticResource SectionGlyph}"/>
                         <TextBlock Text="{v:T 'POSITION'}" Style="{StaticResource SectionTitle}"/>
                     </StackPanel>
-                    <Border Background="#111020" CornerRadius="13" BorderBrush="#1C1A30"
+                    <Border Background="#15151B" CornerRadius="12" BorderBrush="#23232C"
                             BorderThickness="1" Margin="0,0,0,22">
                         <StackPanel>
                             <CheckBox Style="{StaticResource RowToggle}" AutomationProperties.Name="{v:T 'Free Drag'}" Margin="18,14,18,14"
                                       IsChecked="{Binding IsDragEnabled, Mode=TwoWay}">
                                 <StackPanel>
                                     <TextBlock Text="{v:T 'Free Drag'}" FontSize="13" FontWeight="SemiBold"
-                                               Foreground="#DBD7F2" Margin="0,0,0,2"/>
+                                               Foreground="#ECECF1" Margin="0,0,0,2"/>
                                     <TextBlock Text="{v:T 'Unlock the overlay to drag it anywhere on screen'}"
-                                               FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
+                                               FontSize="10.5" FontWeight="Medium" Foreground="#7C7C88"
                                                TextWrapping="Wrap"/>
                                 </StackPanel>
                             </CheckBox>
-                            <Border Height="1" Background="#131128"/>
+                            <Border Height="1" Background="#202029"/>
                             <StackPanel Margin="18,14,18,16">
                                 <!-- Monitor selection (hidden when only 1 display) -->
                                 <Grid x:Name="MonitorSelectionRow" Margin="0,0,0,14"
@@ -1683,67 +1668,79 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
                                         <TextBlock Text="{v:T 'Display', Context='a monitor'}" FontSize="13" FontWeight="SemiBold"
-                                                   Foreground="#DBD7F2" Margin="0,0,0,2"/>
+                                                   Foreground="#ECECF1" Margin="0,0,0,2"/>
                                         <TextBlock Text="{v:T 'Which monitor to place the overlay on'}"
                                                    FontSize="10.5" FontWeight="Medium"
-                                                   Foreground="#8B86B4" TextWrapping="Wrap"/>
+                                                   Foreground="#7C7C88" TextWrapping="Wrap"/>
                                     </StackPanel>
                                     <StackPanel x:Name="MonitorPanel" Grid.Column="1"
                                                 Orientation="Horizontal" VerticalAlignment="Center"/>
                                 </Grid>
 
                                 <TextBlock Text="{v:T 'Snap to corner'}" FontSize="12" FontWeight="SemiBold"
-                                           Foreground="#A9A4CE" Margin="0,0,0,10"/>
+                                           Foreground="#A1A1AD" Margin="0,0,0,10"/>
                                 <StackPanel x:Name="PositionPanel" Orientation="Horizontal">
                                     <Button Style="{StaticResource CornerBtn}"
                                             AutomationProperties.Name="{v:T 'Snap overlay to the top left'}"
                                             Click="Position_Click" Tag="TopLeft" Margin="0,0,8,0">
-                                        <Path Data="M 13,13 L 2,2 L 8,2 M 2,2 L 2,8"
-                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                              StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                                              Width="16" Height="16"/>
+                                        <Viewbox Width="30" Height="23">
+                                            <Grid Width="34" Height="26">
+                                                <Path Data="{StaticResource GlyphScreen}" Stroke="#5A5A66" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                                <Rectangle Width="12" Height="6" RadiusX="1.8" RadiusY="1.8" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4.5,4.5,0,0"
+                                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                            </Grid>
+                                        </Viewbox>
                                     </Button>
                                     <Button Style="{StaticResource CornerBtn}"
                                             AutomationProperties.Name="{v:T 'Snap overlay to the top right'}"
                                             Click="Position_Click" Tag="TopRight" Margin="0,0,8,0">
-                                        <Path Data="M 2,13 L 13,2 L 7,2 M 13,2 L 13,8"
-                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                              StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                                              Width="16" Height="16"/>
+                                        <Viewbox Width="30" Height="23">
+                                            <Grid Width="34" Height="26">
+                                                <Path Data="{StaticResource GlyphScreen}" Stroke="#5A5A66" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                                <Rectangle Width="12" Height="6" RadiusX="1.8" RadiusY="1.8" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="17.5,4.5,0,0"
+                                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                            </Grid>
+                                        </Viewbox>
                                     </Button>
                                     <Button Style="{StaticResource CornerBtn}"
                                             AutomationProperties.Name="{v:T 'Snap overlay to the bottom left'}"
                                             Click="Position_Click" Tag="BottomLeft" Margin="0,0,8,0">
-                                        <Path Data="M 13,2 L 2,13 L 8,13 M 2,13 L 2,7"
-                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                              StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                                              Width="16" Height="16"/>
+                                        <Viewbox Width="30" Height="23">
+                                            <Grid Width="34" Height="26">
+                                                <Path Data="{StaticResource GlyphScreen}" Stroke="#5A5A66" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                                <Rectangle Width="12" Height="6" RadiusX="1.8" RadiusY="1.8" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4.5,10.5,0,0"
+                                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                            </Grid>
+                                        </Viewbox>
                                     </Button>
                                     <Button Style="{StaticResource CornerBtn}"
                                             AutomationProperties.Name="{v:T 'Snap overlay to the bottom right'}"
                                             Click="Position_Click" Tag="BottomRight">
-                                        <Path Data="M 2,2 L 13,13 L 7,13 M 13,13 L 13,7"
-                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                              StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                                              Width="16" Height="16"/>
+                                        <Viewbox Width="30" Height="23">
+                                            <Grid Width="34" Height="26">
+                                                <Path Data="{StaticResource GlyphScreen}" Stroke="#5A5A66" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                                <Rectangle Width="12" Height="6" RadiusX="1.8" RadiusY="1.8" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="17.5,10.5,0,0"
+                                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                            </Grid>
+                                        </Viewbox>
                                     </Button>
                                 </StackPanel>
 
                                 <!-- Exact placement, for anything a corner or a drag can't hit -->
                                 <TextBlock Text="{v:T 'Exact position'}" FontSize="12" FontWeight="SemiBold"
-                                           Foreground="#A9A4CE" Margin="0,18,0,4"/>
+                                           Foreground="#A1A1AD" Margin="0,18,0,4"/>
                                 <TextBlock Text="{Binding PositionHintText}"
-                                           FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
+                                           FontSize="10.5" FontWeight="Medium" Foreground="#7C7C88"
                                            Margin="0,0,0,12" TextWrapping="Wrap"/>
 
                                 <!-- The range is the room the overlay actually has on its own
                                      display, so each slider spans exactly the positions it can
                                      occupy however the screens are arranged. -->
                                 <Grid Margin="0,0,0,4">
-                                    <TextBlock Text="{v:T 'Left to right'}" FontSize="12" FontWeight="SemiBold" Foreground="#A9A4CE"/>
-                                    <TextBlock HorizontalAlignment="Right" FontSize="13" FontWeight="Bold" Foreground="#A78BFA">
+                                    <TextBlock Text="{v:T 'Left to right'}" FontSize="12" FontWeight="SemiBold" Foreground="#A1A1AD"/>
+                                    <TextBlock HorizontalAlignment="Right" FontSize="13" FontWeight="Bold" Foreground="#ECECF1">
                                         <Run Text="{Binding OverlayXPercent, Mode=OneWay}"/>
-                                        <Run Text="%" Foreground="#8B86B4" FontSize="11"/>
+                                        <Run Text="%" Foreground="#7C7C88" FontSize="11"/>
                                     </TextBlock>
                                 </Grid>
                                 <Slider Style="{StaticResource VioletSlider}" Margin="0,0,0,15"
@@ -1756,10 +1753,10 @@
                                         Value="{Binding OverlayXPercent, Mode=TwoWay}"/>
 
                                 <Grid Margin="0,0,0,4">
-                                    <TextBlock Text="{v:T 'Top to bottom'}" FontSize="12" FontWeight="SemiBold" Foreground="#A9A4CE"/>
-                                    <TextBlock HorizontalAlignment="Right" FontSize="13" FontWeight="Bold" Foreground="#A78BFA">
+                                    <TextBlock Text="{v:T 'Top to bottom'}" FontSize="12" FontWeight="SemiBold" Foreground="#A1A1AD"/>
+                                    <TextBlock HorizontalAlignment="Right" FontSize="13" FontWeight="Bold" Foreground="#ECECF1">
                                         <Run Text="{Binding OverlayYPercent, Mode=OneWay}"/>
-                                        <Run Text="%" Foreground="#8B86B4" FontSize="11"/>
+                                        <Run Text="%" Foreground="#7C7C88" FontSize="11"/>
                                     </TextBlock>
                                 </Grid>
                                 <Slider Style="{StaticResource VioletSlider}"
@@ -1772,7 +1769,7 @@
                                         Value="{Binding OverlayYPercent, Mode=TwoWay}"/>
 
                                 <TextBlock Text="{v:T 'Drag for a rough spot, then use the arrow keys to move one percent at a time'}"
-                                           FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
+                                           FontSize="10.5" FontWeight="Medium" Foreground="#7C7C88"
                                            Margin="0,11,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                         </StackPanel>
@@ -1783,10 +1780,10 @@
                          games where the window overlay cannot. Everything below the first switch
                          appears only once it is on. -->
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                        <TextBlock Text="&#xE7FC;" Style="{StaticResource SectionIcon}"/>
+                        <Path Data="{StaticResource GlyphGame}" Style="{StaticResource SectionGlyph}"/>
                         <TextBlock Text="{v:T 'IN-GAME OVERLAY'}" Style="{StaticResource SectionTitle}"/>
                     </StackPanel>
-                    <Border Background="#111020" CornerRadius="13" BorderBrush="#1C1A30"
+                    <Border Background="#15151B" CornerRadius="12" BorderBrush="#23232C"
                             BorderThickness="1" Margin="0,0,0,22">
                         <StackPanel>
                             <!-- One way: turning it on asks first, so the click is handled in code. -->
@@ -1796,9 +1793,9 @@
                                       AutomationProperties.Name="{v:T 'Show Pulse inside games'}">
                                 <StackPanel>
                                     <TextBlock Text="{v:T 'Show Pulse inside games'}" FontSize="13" FontWeight="SemiBold"
-                                               Foreground="#DBD7F2" Margin="0,0,0,2"/>
+                                               Foreground="#ECECF1" Margin="0,0,0,2"/>
                                     <TextBlock Text="{v:T 'Your readings drawn in the game itself, so they stay visible in full-screen games'}"
-                                               FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
+                                               FontSize="10.5" FontWeight="Medium" Foreground="#7C7C88"
                                                TextWrapping="Wrap"/>
                                 </StackPanel>
                             </CheckBox>
@@ -1806,8 +1803,8 @@
                             <StackPanel Visibility="{Binding InGameOverlayEnabled, Converter={StaticResource BoolToVis}}">
 
                                 <!-- What it is doing now. The one answer to "why does it not show". -->
-                                <Border Margin="18,0,18,10" Background="#0A0918" CornerRadius="10"
-                                        BorderBrush="#181530" BorderThickness="1" Padding="12,9"
+                                <Border Margin="18,0,18,10" Background="#0A0A0E" CornerRadius="10"
+                                        BorderBrush="#23232C" BorderThickness="1" Padding="12,9"
                                         AutomationProperties.LiveSetting="Polite">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
@@ -1817,7 +1814,7 @@
                                         <Ellipse Width="7" Height="7" Margin="0,5,9,0" VerticalAlignment="Top">
                                             <Ellipse.Style>
                                                 <Style TargetType="Ellipse">
-                                                    <Setter Property="Fill" Value="#6E6A94"/>
+                                                    <Setter Property="Fill" Value="#6C6C78"/>
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding InGameStatusTone}" Value="Good">
                                                             <Setter Property="Fill" Value="#3DDC97"/>
@@ -1830,7 +1827,7 @@
                                             </Ellipse.Style>
                                         </Ellipse>
                                         <StackPanel Grid.Column="1">
-                                            <TextBlock FontSize="11.5" FontWeight="Medium" Foreground="#DBD7F2"
+                                            <TextBlock FontSize="11.5" FontWeight="Medium" Foreground="#ECECF1"
                                                        TextWrapping="Wrap" LineHeight="17">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
@@ -1854,7 +1851,7 @@
                                 </Border>
 
                                 <!-- The note from turning it on, kept in view while it is on. -->
-                                <TextBlock Margin="18,0,18,12" FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
+                                <TextBlock Margin="18,0,18,12" FontSize="10.5" FontWeight="Medium" Foreground="#7C7C88"
                                            TextWrapping="Wrap" LineHeight="16"
                                            Text="{v:T 'Works in 64-bit DirectX 11 and 12 games. Not in games with anti-cheat, such as Valorant, Fortnite or Counter-Strike 2: there the window overlay stays, so your account stays safe.'}"/>
 
@@ -1862,7 +1859,7 @@
                                      turning one on again leaves the others as they are. -->
                                 <StackPanel Margin="18,0,18,12"
                                             Visibility="{Binding HasInGameExclusions, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="{v:T 'Turned off for'}" FontSize="12" FontWeight="SemiBold" Foreground="#A9A4CE" Margin="0,0,0,4"/>
+                                    <TextBlock Text="{v:T 'Turned off for'}" FontSize="12" FontWeight="SemiBold" Foreground="#A1A1AD" Margin="0,0,0,4"/>
                                     <ItemsControl ItemsSource="{Binding InGameExcluded}" Focusable="False">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
@@ -1870,7 +1867,7 @@
                                                     <Button DockPanel.Dock="Right" Style="{StaticResource LinkBtn}" Content="{v:T 'Turn back on'}" Margin="10,0,0,0"
                                                             ToolTip="{v:T 'Show the in-game overlay here again'}" AutomationProperties.HelpText="{Binding Name}"
                                                             Click="InGameInclude_Click"/>
-                                                    <TextBlock Text="{Binding Name}" FontSize="11.5" FontWeight="Medium" Foreground="#DBD7F2"
+                                                    <TextBlock Text="{Binding Name}" FontSize="11.5" FontWeight="Medium" Foreground="#ECECF1"
                                                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                                 </DockPanel>
                                             </DataTemplate>
@@ -1881,12 +1878,12 @@
                                 <!-- Beyond games: what a program must do for Pulse to show in it. -->
                                 <StackPanel Margin="18,2,18,16">
                                     <TextBlock Text="{v:T 'Where it shows'}" FontSize="12" FontWeight="SemiBold"
-                                               Foreground="#A9A4CE" Margin="0,0,0,8"/>
-                                    <Border Background="#0A0918" CornerRadius="10"
-                                            BorderBrush="#181530" BorderThickness="1" Padding="3">
+                                               Foreground="#A1A1AD" Margin="0,0,0,8"/>
+                                    <Border Background="#0A0A0E" CornerRadius="10"
+                                            BorderBrush="#23232C" BorderThickness="1" Padding="3">
                                         <Grid>
                                             <Border x:Name="ReachIndicator" HorizontalAlignment="Left"
-                                                    VerticalAlignment="Stretch" Background="#1C1540" CornerRadius="8">
+                                                    VerticalAlignment="Stretch" Background="#24242D" CornerRadius="7" BorderBrush="#2E2E39" BorderThickness="1">
                                                 <Border.RenderTransform>
                                                     <TranslateTransform x:Name="ReachIndicatorTranslate"/>
                                                 </Border.RenderTransform>
@@ -1906,20 +1903,20 @@
                                             </Grid>
                                         </Grid>
                                     </Border>
-                                    <TextBlock Text="{Binding InGameReachText}" FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
+                                    <TextBlock Text="{Binding InGameReachText}" FontSize="10.5" FontWeight="Medium" Foreground="#7C7C88"
                                                TextWrapping="Wrap" LineHeight="16" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"/>
                                 </StackPanel>
 
-                                <Border Height="1" Background="#131128"/>
+                                <Border Height="1" Background="#202029"/>
 
                                 <!-- Its own place and look, or the window overlay's. -->
                                 <CheckBox Style="{StaticResource RowToggle}" Margin="18,14,18,14"
                                           IsChecked="{Binding InGameOwnLook, Mode=TwoWay}">
                                     <StackPanel>
                                         <TextBlock Text="{v:T 'Use its own position and look'}" FontSize="13" FontWeight="SemiBold"
-                                                   Foreground="#DBD7F2" Margin="0,0,0,2"/>
+                                                   Foreground="#ECECF1" Margin="0,0,0,2"/>
                                         <TextBlock Text="{v:T 'Off: it sits where the window overlay does, at the same size and opacity'}"
-                                                   FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
+                                                   FontSize="10.5" FontWeight="Medium" Foreground="#7C7C88"
                                                    TextWrapping="Wrap"/>
                                     </StackPanel>
                                 </CheckBox>
@@ -1929,14 +1926,14 @@
 
                                     <!-- Layout: "normal" and "straight". -->
                                     <TextBlock Text="{v:T 'Layout'}" FontSize="12" FontWeight="SemiBold"
-                                               Foreground="#A9A4CE" Margin="0,0,0,4"/>
+                                               Foreground="#A1A1AD" Margin="0,0,0,4"/>
                                     <TextBlock Text="{v:T 'One reading per line, or all of them on one straight line'}"
-                                               TextWrapping="Wrap" FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4" Margin="0,0,0,10"/>
-                                    <Border Background="#0A0918" CornerRadius="10"
-                                            BorderBrush="#181530" BorderThickness="1" Padding="3">
+                                               TextWrapping="Wrap" FontSize="10.5" FontWeight="Medium" Foreground="#7C7C88" Margin="0,0,0,10"/>
+                                    <Border Background="#0A0A0E" CornerRadius="10"
+                                            BorderBrush="#23232C" BorderThickness="1" Padding="3">
                                         <Grid>
                                             <Border x:Name="InGameLayoutIndicator" HorizontalAlignment="Left"
-                                                    VerticalAlignment="Stretch" Background="#1C1540" CornerRadius="8">
+                                                    VerticalAlignment="Stretch" Background="#24242D" CornerRadius="7" BorderBrush="#2E2E39" BorderThickness="1">
                                                 <Border.RenderTransform>
                                                     <TranslateTransform x:Name="InGameLayoutIndicatorTranslate"/>
                                                 </Border.RenderTransform>
@@ -1959,52 +1956,64 @@
                                     <!-- Position. No dragging: inside a game the overlay never
                                          takes the mouse, so corners and sliders it is. -->
                                     <TextBlock Text="{v:T 'Snap to corner'}" FontSize="12" FontWeight="SemiBold"
-                                               Foreground="#A9A4CE" Margin="0,18,0,10"/>
+                                               Foreground="#A1A1AD" Margin="0,18,0,10"/>
                                     <StackPanel x:Name="InGamePositionPanel" Orientation="Horizontal">
                                         <Button Style="{StaticResource CornerBtn}"
                                                 AutomationProperties.Name="{v:T 'In-game overlay in the top left'}"
                                                 Click="InGameCorner_Click" Tag="TopLeft" Margin="0,0,8,0">
-                                            <Path Data="M 13,13 L 2,2 L 8,2 M 2,2 L 2,8"
-                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                  StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                                                  Width="16" Height="16"/>
+                                            <Viewbox Width="30" Height="23">
+                                                <Grid Width="34" Height="26">
+                                                    <Path Data="{StaticResource GlyphScreen}" Stroke="#5A5A66" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                                    <Rectangle Width="12" Height="6" RadiusX="1.8" RadiusY="1.8" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4.5,4.5,0,0"
+                                                               Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                                </Grid>
+                                            </Viewbox>
                                         </Button>
                                         <Button Style="{StaticResource CornerBtn}"
                                                 AutomationProperties.Name="{v:T 'In-game overlay in the top right'}"
                                                 Click="InGameCorner_Click" Tag="TopRight" Margin="0,0,8,0">
-                                            <Path Data="M 2,13 L 13,2 L 7,2 M 13,2 L 13,8"
-                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                  StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                                                  Width="16" Height="16"/>
+                                            <Viewbox Width="30" Height="23">
+                                                <Grid Width="34" Height="26">
+                                                    <Path Data="{StaticResource GlyphScreen}" Stroke="#5A5A66" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                                    <Rectangle Width="12" Height="6" RadiusX="1.8" RadiusY="1.8" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="17.5,4.5,0,0"
+                                                               Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                                </Grid>
+                                            </Viewbox>
                                         </Button>
                                         <Button Style="{StaticResource CornerBtn}"
                                                 AutomationProperties.Name="{v:T 'In-game overlay in the bottom left'}"
                                                 Click="InGameCorner_Click" Tag="BottomLeft" Margin="0,0,8,0">
-                                            <Path Data="M 13,2 L 2,13 L 8,13 M 2,13 L 2,7"
-                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                  StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                                                  Width="16" Height="16"/>
+                                            <Viewbox Width="30" Height="23">
+                                                <Grid Width="34" Height="26">
+                                                    <Path Data="{StaticResource GlyphScreen}" Stroke="#5A5A66" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                                    <Rectangle Width="12" Height="6" RadiusX="1.8" RadiusY="1.8" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4.5,10.5,0,0"
+                                                               Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                                </Grid>
+                                            </Viewbox>
                                         </Button>
                                         <Button Style="{StaticResource CornerBtn}"
                                                 AutomationProperties.Name="{v:T 'In-game overlay in the bottom right'}"
                                                 Click="InGameCorner_Click" Tag="BottomRight">
-                                            <Path Data="M 2,2 L 13,13 L 7,13 M 13,13 L 13,7"
-                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                  StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                                                  Width="16" Height="16"/>
+                                            <Viewbox Width="30" Height="23">
+                                                <Grid Width="34" Height="26">
+                                                    <Path Data="{StaticResource GlyphScreen}" Stroke="#5A5A66" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                                    <Rectangle Width="12" Height="6" RadiusX="1.8" RadiusY="1.8" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="17.5,10.5,0,0"
+                                                               Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                                </Grid>
+                                            </Viewbox>
                                         </Button>
                                     </StackPanel>
 
                                     <TextBlock Text="{v:T 'Exact position'}" FontSize="12" FontWeight="SemiBold"
-                                               Foreground="#A9A4CE" Margin="0,18,0,4"/>
+                                               Foreground="#A1A1AD" Margin="0,18,0,4"/>
                                     <TextBlock Text="{v:T 'A share of the screen, so it lands in the same place at every resolution'}"
-                                               FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
+                                               FontSize="10.5" FontWeight="Medium" Foreground="#7C7C88"
                                                Margin="0,0,0,12" TextWrapping="Wrap"/>
                                     <Grid Margin="0,0,0,4">
-                                        <TextBlock Text="{v:T 'Left to right'}" FontSize="12" FontWeight="SemiBold" Foreground="#A9A4CE"/>
-                                        <TextBlock HorizontalAlignment="Right" FontSize="13" FontWeight="Bold" Foreground="#A78BFA">
+                                        <TextBlock Text="{v:T 'Left to right'}" FontSize="12" FontWeight="SemiBold" Foreground="#A1A1AD"/>
+                                        <TextBlock HorizontalAlignment="Right" FontSize="13" FontWeight="Bold" Foreground="#ECECF1">
                                             <Run Text="{Binding InGameAnchorXPercent, Mode=OneWay}"/>
-                                            <Run Text="%" Foreground="#8B86B4" FontSize="11"/>
+                                            <Run Text="%" Foreground="#7C7C88" FontSize="11"/>
                                         </TextBlock>
                                     </Grid>
                                     <Slider Style="{StaticResource VioletSlider}" Margin="0,0,0,15"
@@ -2013,10 +2022,10 @@
                                             IsSnapToTickEnabled="True" TickFrequency="0.01"
                                             Value="{Binding InGameAnchorX, Mode=TwoWay}"/>
                                     <Grid Margin="0,0,0,4">
-                                        <TextBlock Text="{v:T 'Top to bottom'}" FontSize="12" FontWeight="SemiBold" Foreground="#A9A4CE"/>
-                                        <TextBlock HorizontalAlignment="Right" FontSize="13" FontWeight="Bold" Foreground="#A78BFA">
+                                        <TextBlock Text="{v:T 'Top to bottom'}" FontSize="12" FontWeight="SemiBold" Foreground="#A1A1AD"/>
+                                        <TextBlock HorizontalAlignment="Right" FontSize="13" FontWeight="Bold" Foreground="#ECECF1">
                                             <Run Text="{Binding InGameAnchorYPercent, Mode=OneWay}"/>
-                                            <Run Text="%" Foreground="#8B86B4" FontSize="11"/>
+                                            <Run Text="%" Foreground="#7C7C88" FontSize="11"/>
                                         </TextBlock>
                                     </Grid>
                                     <Slider Style="{StaticResource VioletSlider}"
@@ -2027,10 +2036,10 @@
 
                                     <!-- Opacity, background and size, as the window overlay has. -->
                                     <Grid Margin="0,20,0,4">
-                                        <TextBlock Text="{v:T 'Opacity'}" FontSize="12" FontWeight="SemiBold" Foreground="#A9A4CE"/>
-                                        <TextBlock HorizontalAlignment="Right" FontSize="13" FontWeight="Bold" Foreground="#A78BFA">
+                                        <TextBlock Text="{v:T 'Opacity'}" FontSize="12" FontWeight="SemiBold" Foreground="#A1A1AD"/>
+                                        <TextBlock HorizontalAlignment="Right" FontSize="13" FontWeight="Bold" Foreground="#ECECF1">
                                             <Run Text="{Binding InGameOpacityPercent, Mode=OneWay}"/>
-                                            <Run Text="%" Foreground="#8B86B4" FontSize="11"/>
+                                            <Run Text="%" Foreground="#7C7C88" FontSize="11"/>
                                         </TextBlock>
                                     </Grid>
                                     <Slider Style="{StaticResource VioletSlider}" Margin="0,0,0,15"
@@ -2038,10 +2047,10 @@
                                             Minimum="0.2" Maximum="1.0" SmallChange="0.05"
                                             Value="{Binding InGameOpacity, Mode=TwoWay}"/>
                                     <Grid Margin="0,0,0,4">
-                                        <TextBlock Text="{v:T 'Background', Context='how solid the panel behind the readings is'}" FontSize="12" FontWeight="SemiBold" Foreground="#A9A4CE"/>
-                                        <TextBlock HorizontalAlignment="Right" FontSize="13" FontWeight="Bold" Foreground="#A78BFA">
+                                        <TextBlock Text="{v:T 'Background', Context='how solid the panel behind the readings is'}" FontSize="12" FontWeight="SemiBold" Foreground="#A1A1AD"/>
+                                        <TextBlock HorizontalAlignment="Right" FontSize="13" FontWeight="Bold" Foreground="#ECECF1">
                                             <Run Text="{Binding InGameBackgroundPercent, Mode=OneWay}"/>
-                                            <Run Text="%" Foreground="#8B86B4" FontSize="11"/>
+                                            <Run Text="%" Foreground="#7C7C88" FontSize="11"/>
                                         </TextBlock>
                                     </Grid>
                                     <Slider Style="{StaticResource VioletSlider}" Margin="0,0,0,15"
@@ -2049,10 +2058,10 @@
                                             Minimum="0.0" Maximum="1.0" SmallChange="0.05"
                                             Value="{Binding InGameBackgroundOpacity, Mode=TwoWay}"/>
                                     <Grid Margin="0,0,0,4">
-                                        <TextBlock Text="{v:T 'Size', Context='how large the overlay is'}" FontSize="12" FontWeight="SemiBold" Foreground="#A9A4CE"/>
-                                        <TextBlock HorizontalAlignment="Right" FontSize="13" FontWeight="Bold" Foreground="#A78BFA">
+                                        <TextBlock Text="{v:T 'Size', Context='how large the overlay is'}" FontSize="12" FontWeight="SemiBold" Foreground="#A1A1AD"/>
+                                        <TextBlock HorizontalAlignment="Right" FontSize="13" FontWeight="Bold" Foreground="#ECECF1">
                                             <Run Text="{Binding InGameScalePercent, Mode=OneWay}"/>
-                                            <Run Text="%" Foreground="#8B86B4" FontSize="11"/>
+                                            <Run Text="%" Foreground="#7C7C88" FontSize="11"/>
                                         </TextBlock>
                                     </Grid>
                                     <Slider Style="{StaticResource VioletSlider}"
@@ -2067,7 +2076,7 @@
                                             Click="ResetInGameLook_Click"/>
                                 </StackPanel>
 
-                                <Border Height="1" Background="#131128"/>
+                                <Border Height="1" Background="#202029"/>
 
                                 <!-- Advanced: readings of its own. -->
                                 <CheckBox Style="{StaticResource RowToggle}" Margin="18,14,18,14"
@@ -2075,22 +2084,22 @@
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
                                             <TextBlock Text="{v:T 'Choose different readings for games'}" FontSize="13" FontWeight="SemiBold"
-                                                       Foreground="#DBD7F2"/>
-                                            <Border Background="#1C1540" CornerRadius="5" Padding="6,1" Margin="8,0,0,0"
+                                                       Foreground="#ECECF1"/>
+                                            <Border Background="#24242D" CornerRadius="5" Padding="6,1" Margin="8,0,0,0"
                                                     VerticalAlignment="Center">
-                                                <TextBlock Text="{v:T 'ADVANCED'}" FontSize="8.5" FontWeight="Bold" Foreground="#A78BFA"/>
+                                                <TextBlock Text="{v:T 'ADVANCED'}" FontSize="8.5" FontWeight="Bold" Foreground="#8A8A96"/>
                                             </Border>
                                         </StackPanel>
                                         <TextBlock Text="{v:T 'Off: the same readings as the window overlay'}"
-                                                   FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
+                                                   FontSize="10.5" FontWeight="Medium" Foreground="#7C7C88"
                                                    TextWrapping="Wrap"/>
                                     </StackPanel>
                                 </CheckBox>
 
                                 <StackPanel Margin="13,0,13,14"
                                             Visibility="{Binding InGameOwnTiles, Converter={StaticResource BoolToVis}}">
-                                    <Border Background="#0D0C1C" CornerRadius="11" Padding="4"
-                                            BorderBrush="#181530" BorderThickness="1">
+                                    <Border Background="#0A0A0E" CornerRadius="11" Padding="4"
+                                            BorderBrush="#23232C" BorderThickness="1">
                                       <StackPanel>
                                         <!-- Only readings this PC can give: the window overlay's
                                              list above is where a missing one is explained. -->
@@ -2118,10 +2127,10 @@
                                                                       ToolTip="{Binding Definition.Description, Mode=OneWay}">
                                                                 <TextBlock FontSize="11.5" Margin="0,0,14,0">
                                                                     <Run Text="{Binding Definition.Label, Mode=OneWay}"
-                                                                         Foreground="#DBD7F2" FontWeight="Medium"/>
+                                                                         Foreground="#ECECF1" FontWeight="Medium"/>
                                                                     <Run Text=" "/>
                                                                     <Run Text="{Binding DisplayUnit, Mode=OneWay}"
-                                                                         Foreground="#8B86B4" FontSize="10"/>
+                                                                         Foreground="#7C7C88" FontSize="10"/>
                                                                 </TextBlock>
                                                             </CheckBox>
                                                             <Border Background="Transparent"
@@ -2132,7 +2141,7 @@
                                                                     PreviewMouseLeftButtonDown="Grip_MouseDown"
                                                                     PreviewMouseMove="Grip_MouseMove">
                                                                 <TextBlock Text="&#x28FF;" FontSize="12"
-                                                                           Foreground="#332F52"
+                                                                           Foreground="#4A4A58"
                                                                            VerticalAlignment="Center"/>
                                                             </Border>
                                                         </Grid>
@@ -2146,20 +2155,21 @@
                                                     Visibility="{Binding HasInGameAdvancedFold, Converter={StaticResource BoolToVis}}"
                                                     AutomationProperties.Name="{Binding InGameAdvancedFoldName}">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="9" VerticalAlignment="Center" Margin="0,1,9,0">
-                                                        <TextBlock.Style>
-                                                            <Style TargetType="TextBlock">
-                                                                <Setter Property="Text" Value="&#xE76C;"/>
+                                                    <Path Width="12" Height="16" Margin="0,0,7,0" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                                          Stroke="#6C6C78" VerticalAlignment="Center" Stretch="None">
+                                                        <Path.Style>
+                                                            <Style TargetType="Path">
+                                                                <Setter Property="Data" Value="{StaticResource GlyphChevronRight}"/>
                                                                 <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding InGameAdvancedFoldOpen}" Value="True"><Setter Property="Text" Value="&#xE70D;"/></DataTrigger>
+                                                                    <DataTrigger Binding="{Binding InGameAdvancedFoldOpen}" Value="True"><Setter Property="Data" Value="{StaticResource GlyphChevronDown}"/></DataTrigger>
                                                                 </Style.Triggers>
                                                             </Style>
-                                                        </TextBlock.Style>
-                                                    </TextBlock>
+                                                        </Path.Style>
+                                                    </Path>
                                                     <TextBlock VerticalAlignment="Center">
                                                         <Run Text="{v:T 'Advanced readings'}"/>
-                                                        <Run Text="  ·  " Foreground="#55517A"/>
-                                                        <Run Text="{Binding InGameAdvancedFoldedCount, Mode=OneWay}" Foreground="#8B86B4"/>
+                                                        <Run Text="  ·  " Foreground="#5A5A66"/>
+                                                        <Run Text="{Binding InGameAdvancedFoldedCount, Mode=OneWay}" Foreground="#7C7C88"/>
                                                     </TextBlock>
                                                 </StackPanel>
                                             </Button>
@@ -2176,9 +2186,9 @@
                                                               AutomationProperties.HelpText="{v:T 'Space switches this reading on, and moves it up into the list'}"
                                                               ToolTip="{Binding Definition.Description, Mode=OneWay}">
                                                         <TextBlock FontSize="11.5" Margin="0,0,8,0" TextTrimming="CharacterEllipsis">
-                                                            <Run Text="{Binding Definition.Label, Mode=OneWay}" Foreground="#DBD7F2" FontWeight="Medium"/>
+                                                            <Run Text="{Binding Definition.Label, Mode=OneWay}" Foreground="#ECECF1" FontWeight="Medium"/>
                                                             <Run Text=" "/>
-                                                            <Run Text="{Binding DisplayUnit, Mode=OneWay}" Foreground="#8B86B4" FontSize="10"/>
+                                                            <Run Text="{Binding DisplayUnit, Mode=OneWay}" Foreground="#7C7C88" FontSize="10"/>
                                                         </TextBlock>
                                                     </CheckBox>
                                                 </DataTemplate>
@@ -2191,8 +2201,8 @@
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4" TextWrapping="Wrap">
-                                            <Run Text="{Binding InGameSelectedCount, Mode=OneWay}" Foreground="#A78BFA"/>
+                                        <TextBlock FontSize="10.5" FontWeight="Medium" Foreground="#7C7C88" TextWrapping="Wrap">
+                                            <Run Text="{Binding InGameSelectedCount, Mode=OneWay}" Foreground="#ECECF1"/>
                                             <Run Text="{v:T 'chosen. Drag the handle on a tile to reorder; the in-game overlay uses this order. Frame rate and 1% low are measured from the game\'s own frames.', Context='after a number of readings'}"/>
                                         </TextBlock>
                                         <Button Grid.Column="1" Content="{v:T 'Reset order'}" Style="{StaticResource LinkBtn}" Margin="8,0,0,0" VerticalAlignment="Top"
@@ -2206,43 +2216,43 @@
 
                     <!-- ══ SYSTEM ══ -->
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                        <TextBlock Text="&#xE713;" Style="{StaticResource SectionIcon}"/>
+                        <Path Data="{StaticResource GlyphSystem}" Style="{StaticResource SectionGlyph}"/>
                         <TextBlock Text="{v:T 'SYSTEM'}" Style="{StaticResource SectionTitle}"/>
                     </StackPanel>
-                    <Border Background="#111020" CornerRadius="13" BorderBrush="#1C1A30"
+                    <Border Background="#15151B" CornerRadius="12" BorderBrush="#23232C"
                             BorderThickness="1" Margin="0,0,0,22">
                         <StackPanel>
                             <CheckBox Style="{StaticResource RowToggle}" AutomationProperties.Name="{v:T 'Launch with Windows'}" Margin="18,14,18,14"
                                       IsChecked="{Binding StartWithWindows, Mode=TwoWay}">
                                 <StackPanel>
                                     <TextBlock Text="{v:T 'Launch with Windows'}" FontSize="13" FontWeight="SemiBold"
-                                               Foreground="#DBD7F2" Margin="0,0,0,2"/>
+                                               Foreground="#ECECF1" Margin="0,0,0,2"/>
                                     <TextBlock Text="{v:T 'Pulse starts automatically when you sign in'}"
-                                               FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
+                                               FontSize="10.5" FontWeight="Medium" Foreground="#7C7C88"
                                                TextWrapping="Wrap"/>
                                 </StackPanel>
                             </CheckBox>
-                            <Border Height="1" Background="#131128"/>
+                            <Border Height="1" Background="#202029"/>
                             <!-- Only once Pulse has a language besides English. -->
                             <StackPanel Visibility="{Binding HasLanguages, Converter={StaticResource BoolToVis}}">
                                 <StackPanel Margin="18,14,18,14">
                                     <TextBlock Text="{v:T 'Language'}" FontSize="13" FontWeight="SemiBold"
-                                               Foreground="#DBD7F2" Margin="0,0,0,8"/>
+                                               Foreground="#ECECF1" Margin="0,0,0,8"/>
                                     <ComboBox x:Name="LanguageCombo" Style="{StaticResource DarkCombo}"
                                               AutomationProperties.Name="{v:T 'Language'}"
                                               ItemsSource="{Binding Languages}"
                                               SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
                                               PreviewMouseWheel="GpuCombo_PreviewMouseWheel"/>
                                 </StackPanel>
-                                <Border Height="1" Background="#131128"/>
+                                <Border Height="1" Background="#202029"/>
                             </StackPanel>
                             <CheckBox Style="{StaticResource RowToggle}" AutomationProperties.Name="{v:T 'Minimize to tray'}" Margin="18,14,18,14"
                                       IsChecked="{Binding MinimizeToTray, Mode=TwoWay}">
                                 <StackPanel>
                                     <TextBlock Text="{v:T 'Minimize to tray'}" FontSize="13" FontWeight="SemiBold"
-                                               Foreground="#DBD7F2" Margin="0,0,0,2"/>
+                                               Foreground="#ECECF1" Margin="0,0,0,2"/>
                                     <TextBlock Text="{v:T 'Closing keeps Pulse running in the system tray'}"
-                                               FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
+                                               FontSize="10.5" FontWeight="Medium" Foreground="#7C7C88"
                                                TextWrapping="Wrap"/>
                                 </StackPanel>
                             </CheckBox>
@@ -2251,24 +2261,24 @@
 
                     <!-- ══ SHORTCUTS ══ -->
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                        <TextBlock Text="&#xE765;" Style="{StaticResource SectionIcon}"/>
+                        <Path Data="{StaticResource GlyphKeyboard}" Style="{StaticResource SectionGlyph}"/>
                         <TextBlock Text="{v:T 'SHORTCUTS'}" Style="{StaticResource SectionTitle}"/>
                     </StackPanel>
-                    <Border Background="#111020" CornerRadius="13" BorderBrush="#1C1A30"
+                    <Border Background="#15151B" CornerRadius="12" BorderBrush="#23232C"
                             BorderThickness="1" Margin="0,0,0,22">
                         <StackPanel>
                             <CheckBox Style="{StaticResource RowToggle}" Margin="18,14,18,14"
                                       IsChecked="{Binding ShortcutsEnabled, Mode=TwoWay}">
                                 <StackPanel>
                                     <TextBlock Text="{v:T 'Keyboard shortcuts'}" FontSize="13" FontWeight="SemiBold"
-                                               Foreground="#DBD7F2" Margin="0,0,0,2"/>
+                                               Foreground="#ECECF1" Margin="0,0,0,2"/>
                                     <TextBlock Text="{v:T 'Work anywhere, including while a game is running. Off until you turn them on, because a shortcut stops that combination reaching other programs.'}"
-                                               FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"
+                                               FontSize="10.5" FontWeight="Medium" Foreground="#7C7C88"
                                                TextWrapping="Wrap"/>
                                 </StackPanel>
                             </CheckBox>
 
-                            <Border Height="1" Background="#131128"/>
+                            <Border Height="1" Background="#202029"/>
 
                             <ItemsControl ItemsSource="{Binding ShortcutRows}" Margin="18,12,18,4"
                                           IsEnabled="{Binding ShortcutsEnabled}">
@@ -2283,20 +2293,39 @@
                                                 </Grid.ColumnDefinitions>
 
                                                 <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="Medium"
-                                                           Foreground="#DBD7F2" VerticalAlignment="Center"
+                                                           Foreground="#ECECF1" VerticalAlignment="Center"
                                                            TextWrapping="Wrap" Margin="0,0,10,0"/>
 
                                                 <!-- The chip is the capture control. Clicking it starts
                                                      listening; the text changes to say so. -->
+                                                <!-- The combination as keycaps; words while listening, or when not set.
+                                                     The chip's name is still the combination, for screen readers. -->
                                                 <Button Grid.Column="1" Style="{StaticResource ShortcutChip}"
-                                                        Content="{Binding DisplayText}"
+                                                        AutomationProperties.Name="{Binding DisplayText}"
                                                         Tag="{Binding Action}"
                                                         Click="ShortcutChip_Click"
                                                         PreviewKeyDown="ShortcutChip_PreviewKeyDown"
-                                                        LostKeyboardFocus="ShortcutChip_LostFocus"/>
+                                                        LostKeyboardFocus="ShortcutChip_LostFocus">
+                                                    <Grid>
+                                                        <ItemsControl ItemsSource="{Binding KeyCaps}" HorizontalAlignment="Right" Focusable="False"
+                                                                      Visibility="{Binding ShowsKeyCaps, Converter={StaticResource BoolToVis}}">
+                                                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <Border MinWidth="26" Height="25" Margin="4,0,0,0" Padding="8,0" CornerRadius="6"
+                                                                            Background="#22222B" BorderBrush="#2E2E39" BorderThickness="1,1,1,2">
+                                                                        <TextBlock Text="{Binding}" FontSize="11" FontWeight="SemiBold" Foreground="#D4D4DC"
+                                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                    </Border>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                        <TextBlock Text="{Binding DisplayText}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                   Visibility="{Binding ShowsKeyCaps, Converter={StaticResource InverseBoolToVis}}"/>
+                                                    </Grid>
+                                                </Button>
 
-                                                <Button Grid.Column="2" Style="{StaticResource ShortcutClear}"
-                                                        Content="&#xE711;" Tag="{Binding Action}"
+                                                <Button Grid.Column="2" Style="{StaticResource ShortcutClear}" Tag="{Binding Action}"
                                                         ToolTip="{v:T 'Clear this shortcut'}"
                                                         AutomationProperties.Name="{v:T 'Clear this shortcut'}"
                                                         Click="ShortcutClear_Click"
@@ -2322,11 +2351,11 @@
 
                     <!-- ══ ABOUT ══ -->
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                        <TextBlock Text="&#xE946;" Style="{StaticResource SectionIcon}"/>
+                        <Path Data="{StaticResource GlyphInfo}" Style="{StaticResource SectionGlyph}"/>
                         <TextBlock Text="{v:T 'ABOUT'}" Style="{StaticResource SectionTitle}"/>
                     </StackPanel>
-                    <Border Background="#111020" CornerRadius="13" Padding="18,16"
-                            BorderBrush="#1C1A30" BorderThickness="1" Margin="0,0,0,8">
+                    <Border Background="#15151B" CornerRadius="12" Padding="18,16"
+                            BorderBrush="#23232C" BorderThickness="1" Margin="0,0,0,8">
                         <StackPanel>
                             <!-- The details the overlay's status line sends people here to read.
                                  Hidden entirely when sensors are working, which is almost always. -->
@@ -2344,7 +2373,7 @@
                                     </StackPanel>
                                     <TextBlock Text="{Binding SensorFault}" FontSize="11"
                                                Foreground="#D8B4BE" TextWrapping="Wrap"/>
-                                    <TextBlock FontSize="10.5" Foreground="#A9A4CE"
+                                    <TextBlock FontSize="10.5" Foreground="#A1A1AD"
                                                TextWrapping="Wrap" Margin="0,6,0,0"
                                                Text="{v:T 'Pulse keeps trying to open them. Saving diagnostics below records what happened.'}"/>
                                 </StackPanel>
@@ -2358,14 +2387,14 @@
                                 <StackPanel VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
                                         <TextBlock Text="{v:T 'Version'}" FontSize="13" FontWeight="SemiBold"
-                                                   Foreground="#DBD7F2" Margin="0,0,8,0"/>
-                                        <Border CornerRadius="5" Background="#16103A" Padding="7,2">
+                                                   Foreground="#ECECF1" Margin="0,0,8,0"/>
+                                        <Border CornerRadius="5" Background="#22222B" Padding="7,2">
                                             <TextBlock Text="{Binding AppVersionLabel}" FontSize="11"
-                                                       FontWeight="Bold" Foreground="#A78BFA"/>
+                                                       FontWeight="SemiBold" Foreground="#A1A1AD"/>
                                         </Border>
                                     </StackPanel>
                                     <TextBlock Text="{Binding UpdateStatus}" FontSize="10.5"
-                                               FontWeight="Medium" Foreground="#A9A4CE">
+                                               FontWeight="Medium" Foreground="#A1A1AD">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Visibility" Value="Visible"/>
@@ -2400,11 +2429,11 @@
                                 </Button>
                             </Grid>
                             <TextBlock Text="{v:T 'Pulse checks automatically on startup'}"
-                                       TextWrapping="Wrap" FontSize="10.5" FontWeight="Medium" Foreground="#8B86B4"/>
+                                       TextWrapping="Wrap" FontSize="10.5" FontWeight="Medium" Foreground="#7C7C88"/>
 
                             <!-- Places to go, as one grouped list: each row says where it leads
                                  in full, so nothing needs a tooltip to be understood. -->
-                            <Border Background="#0D0C19" CornerRadius="11" BorderBrush="#1C1A30"
+                            <Border Background="#15151B" CornerRadius="11" BorderBrush="#23232C"
                                     BorderThickness="1" Margin="0,16,0,0">
                                 <StackPanel>
                                     <Button Style="{StaticResource ListRowFirst}"
@@ -2412,37 +2441,37 @@
                                             AutomationProperties.Name="{v:T 'Open the Pulse website in your browser'}"
                                             Click="BtnExternalLink_Click">
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="&#xE774;" Style="{StaticResource ListIcon}"/>
+                                            <Path Data="{StaticResource GlyphGlobe}" Style="{StaticResource ListGlyph}"/>
                                             <TextBlock Text="{v:T 'Website'}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
-                                    <Border Height="1" Background="#1C1A30"/>
+                                    <Border Height="1" Background="#23232C"/>
                                     <Button Style="{StaticResource ListRow}"
                                             Tag="mailto:reforatech@gmail.com?subject=Pulse%20feedback"
                                             AutomationProperties.Name="{v:T 'Send feedback by email'}"
                                             Click="BtnExternalLink_Click">
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="&#xE715;" Style="{StaticResource ListIcon}"/>
+                                            <Path Data="{StaticResource GlyphChat}" Style="{StaticResource ListGlyph}"/>
                                             <TextBlock Text="{v:T 'Send feedback'}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
-                                    <Border Height="1" Background="#1C1A30"/>
+                                    <Border Height="1" Background="#23232C"/>
                                     <Button Style="{StaticResource ListRow}"
                                             Tag="https://github.com/refora-technologies/pulse-monitor/issues/new/choose"
                                             AutomationProperties.Name="{v:T 'Report a problem on GitHub'}"
                                             Click="BtnExternalLink_Click">
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="&#xEBE8;" Style="{StaticResource ListIcon}"/>
+                                            <Path Data="{StaticResource GlyphBug}" Style="{StaticResource ListGlyph}"/>
                                             <TextBlock Text="{v:T 'Report a problem on GitHub'}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
-                                    <Border Height="1" Background="#1C1A30"/>
+                                    <Border Height="1" Background="#23232C"/>
                                     <Button Style="{StaticResource ListRowLast}"
                                             Tag="https://github.com/refora-technologies/pulse-monitor"
                                             AutomationProperties.Name="{v:T 'Open the source code on GitHub'}"
                                             Click="BtnExternalLink_Click">
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="&#xE943;" Style="{StaticResource ListIcon}"/>
+                                            <Path Data="{StaticResource GlyphCode}" Style="{StaticResource ListGlyph}"/>
                                             <TextBlock Text="{v:T 'Source code'}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
@@ -2451,13 +2480,13 @@
 
                             <!-- The one action that stays on this PC gets its own group, with
                                  what it does written underneath. -->
-                            <Border Background="#0D0C19" CornerRadius="11" BorderBrush="#1C1A30"
+                            <Border Background="#15151B" CornerRadius="11" BorderBrush="#23232C"
                                     BorderThickness="1" Margin="0,10,0,0">
                                 <Button Style="{StaticResource ListRowOnly}"
                                         AutomationProperties.Name="{v:T 'Save a diagnostics file to your desktop'}"
                                         Click="BtnExportDiagnostics_Click">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE74E;" Style="{StaticResource ListIcon}"/>
+                                        <Path Data="{StaticResource GlyphDownload}" Style="{StaticResource ListGlyph}"/>
                                         <TextBlock x:Name="DiagnosticsLinkText" Text="{v:T 'Save diagnostics to desktop'}"
                                                    VerticalAlignment="Center"/>
                                     </StackPanel>
@@ -2465,11 +2494,11 @@
                             </Border>
                             <TextBlock x:Name="DiagnosticsHint"
                                        Text="{v:T 'Creates a text file describing recent errors. Nothing is sent anywhere.'}"
-                                       FontSize="10" FontWeight="Medium" Foreground="#8B86B4"
+                                       FontSize="10" FontWeight="Medium" Foreground="#7C7C88"
                                        TextWrapping="Wrap" Margin="2,7,0,0"/>
 
                             <TextBlock FontFamily="Cascadia Mono, Consolas" FontSize="10"
-                                       Foreground="#6E6A94" Margin="2,16,0,0"
+                                       Foreground="#6C6C78" Margin="2,16,0,0"
                                        Text="Windows · GPLv3 · Refora Technologies"/>
                         </StackPanel>
                     </Border>
@@ -2478,10 +2507,10 @@
             </ScrollViewer>
 
             <!-- ═══ FOOTER ═══ -->
-            <Border Grid.Row="2" BorderBrush="#161330" BorderThickness="0,1,0,0" CornerRadius="0,0,17,17">
-                <Border.Background><SolidColorBrush Color="#0B0A14" Opacity="0.9"/></Border.Background>
+            <Border Grid.Row="2" BorderBrush="#23232C" BorderThickness="0,1,0,0" CornerRadius="0,0,17,17">
+                <Border.Background><SolidColorBrush Color="#0E0E13" Opacity="0.9"/></Border.Background>
                 <Grid Margin="20,0">
-                    <TextBlock VerticalAlignment="Center" Foreground="#A9A4CE"
+                    <TextBlock VerticalAlignment="Center" Foreground="#A1A1AD"
                                FontSize="10.5" FontWeight="Medium">
                         <Run Text="© 2026 Refora Technologies  ·  "/>
                         <Run Text="{Binding AppVersionLabel, Mode=OneWay}"/>
@@ -2494,25 +2523,16 @@
                         <Button.RenderTransform><ScaleTransform/></Button.RenderTransform>
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
-                                <Border x:Name="Bd" CornerRadius="11" Padding="{TemplateBinding Padding}">
-                                    <Border.Background>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                            <GradientStop Color="#5B21B6" Offset="0"/>
-                                            <GradientStop Color="#7C3AED" Offset="1"/>
-                                        </LinearGradientBrush>
-                                    </Border.Background>
-                                    <Border.Effect>
-                                        <DropShadowEffect Color="#6D28D9" BlurRadius="12" ShadowDepth="0" Opacity="0.28"/>
-                                    </Border.Effect>
+                                <Border x:Name="Bd" CornerRadius="10" Padding="{TemplateBinding Padding}" Background="#8B5CF6"
+                                        BorderBrush="Transparent" BorderThickness="1.5">
                                     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="Bd" Property="Effect">
-                                            <Setter.Value>
-                                                <DropShadowEffect Color="#8B5CF6" BlurRadius="18" ShadowDepth="0" Opacity="0.45"/>
-                                            </Setter.Value>
-                                        </Setter>
+                                        <Setter TargetName="Bd" Property="Background" Value="#9B72F8"/>
+                                    </Trigger>
+                                    <Trigger Property="IsKeyboardFocused" Value="True">
+                                        <Setter TargetName="Bd" Property="BorderBrush" Value="#F4F4F7"/>
                                     </Trigger>
                                     <Trigger Property="IsPressed" Value="True">
                                         <Setter Property="RenderTransform">
@@ -2524,8 +2544,8 @@
                             </ControlTemplate>
                         </Button.Template>
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock x:Name="OverlayBtnIcon" Text="▶" FontSize="10"
-                                       VerticalAlignment="Center" Foreground="White" Margin="0,0,8,0"/>
+                            <Path x:Name="OverlayBtnIcon" Data="{StaticResource GlyphEye}" Style="{StaticResource Glyph}"
+                                  Stroke="White" Margin="0,0,8,0"/>
                             <TextBlock x:Name="OverlayBtnText" Text="{v:T 'Show Overlay'}"
                                        FontWeight="Bold" FontSize="12" Foreground="White"/>
                         </StackPanel>

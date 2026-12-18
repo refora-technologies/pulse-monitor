@@ -107,19 +107,19 @@
                             </Grid.ColumnDefinitions>
                             <ContentPresenter Grid.Column="0" VerticalAlignment="Center"
                                               HorizontalAlignment="Stretch" Margin="0,0,18,0"/>
-                            <Grid Grid.Column="1" Width="42" Height="23" VerticalAlignment="Center">
-                                <Border x:Name="Track" CornerRadius="11.5" BorderThickness="1">
+                            <Grid Grid.Column="1" Width="36" Height="20" VerticalAlignment="Center">
+                                <Border x:Name="Track" CornerRadius="10" BorderThickness="1">
                                     <Border.Background>
-                                        <SolidColorBrush x:Name="TrackBg" Color="#12102A"/>
+                                        <SolidColorBrush x:Name="TrackBg" Color="#2A2A33"/>
                                     </Border.Background>
                                     <Border.BorderBrush>
-                                        <SolidColorBrush x:Name="TrackBdr" Color="#1E1B35"/>
+                                        <SolidColorBrush x:Name="TrackBdr" Color="#2A2A33"/>
                                     </Border.BorderBrush>
                                 </Border>
-                                <Border x:Name="Thumb" Width="17" Height="17" CornerRadius="8.5"
-                                        HorizontalAlignment="Left" Margin="3,0,0,0" VerticalAlignment="Center">
+                                <Border x:Name="Thumb" Width="16" Height="16" CornerRadius="8"
+                                        HorizontalAlignment="Left" Margin="2,0,0,0" VerticalAlignment="Center">
                                     <Border.Background>
-                                        <SolidColorBrush x:Name="ThumbBg" Color="#5C597E"/>
+                                        <SolidColorBrush x:Name="ThumbBg" Color="#8E8E9A"/>
                                     </Border.Background>
                                 </Border>
                             </Grid>
@@ -131,14 +131,14 @@
                                         <Storyboard>
                                             <ThicknessAnimation Storyboard.TargetName="Thumb"
                                                                 Storyboard.TargetProperty="Margin"
-                                                                To="22,0,0,0" Duration="0:0:0.2">
+                                                                To="18,0,0,0" Duration="0:0:0.2">
                                                 <ThicknessAnimation.EasingFunction>
                                                     <CubicEase EasingMode="EaseOut"/>
                                                 </ThicknessAnimation.EasingFunction>
                                             </ThicknessAnimation>
                                             <ColorAnimation Storyboard.TargetName="TrackBg"
                                                             Storyboard.TargetProperty="Color"
-                                                            To="#6D28D9" Duration="0:0:0.2"/>
+                                                            To="#8B5CF6" Duration="0:0:0.2"/>
                                             <ColorAnimation Storyboard.TargetName="TrackBdr"
                                                             Storyboard.TargetProperty="Color"
                                                             To="#8B5CF6" Duration="0:0:0.2"/>
@@ -153,20 +153,20 @@
                                         <Storyboard>
                                             <ThicknessAnimation Storyboard.TargetName="Thumb"
                                                                 Storyboard.TargetProperty="Margin"
-                                                                To="3,0,0,0" Duration="0:0:0.2">
+                                                                To="2,0,0,0" Duration="0:0:0.2">
                                                 <ThicknessAnimation.EasingFunction>
                                                     <CubicEase EasingMode="EaseOut"/>
                                                 </ThicknessAnimation.EasingFunction>
                                             </ThicknessAnimation>
                                             <ColorAnimation Storyboard.TargetName="TrackBg"
                                                             Storyboard.TargetProperty="Color"
-                                                            To="#12102A" Duration="0:0:0.2"/>
+                                                            To="#2A2A33" Duration="0:0:0.2"/>
                                             <ColorAnimation Storyboard.TargetName="TrackBdr"
                                                             Storyboard.TargetProperty="Color"
-                                                            To="#1E1B35" Duration="0:0:0.2"/>
+                                                            To="#2A2A33" Duration="0:0:0.2"/>
                                             <ColorAnimation Storyboard.TargetName="ThumbBg"
                                                             Storyboard.TargetProperty="Color"
-                                                            To="#5C597E" Duration="0:0:0.15"/>
+                                                            To="#8E8E9A" Duration="0:0:0.15"/>
                                         </Storyboard>
                                     </BeginStoryboard>
                                 </Trigger.ExitActions>
