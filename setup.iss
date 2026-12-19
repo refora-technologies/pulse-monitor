@@ -79,9 +79,8 @@ DisableDirPage=yes
 UsePreviousAppDir=yes
 
 ; Deliberately no AppMutex. It is checked before the wizard even starts and can only refuse
-; to continue, so it replaced the "Applications in use" page — which closes Pulse for the
-; user — with a dead end telling them to go and close it themselves. CloseApplications above
-; already detects a running instance through the Restart Manager and handles it gracefully.
+; to continue, with a dead end telling people to go and close Pulse themselves. Setup closes a
+; running Pulse itself instead, in PrepareToInstall, before Restart Manager looks.
 
 ; Acknowledged deliberately. The [UninstallDelete] entry below touches a per-user temp path,
 ; which in an elevated uninstall resolves to whichever account approved the UAC prompt. For
@@ -540,8 +539,8 @@ begin
     RenameFile(Dll, Dir + '\pulse_ingame.' + GetDateTimeString('yyyymmddhhnnss', #0, #0) + '.old');
 end;
 
-{ Runs after the wizard and Restart Manager have done their work but before any file is
-  written, which is the only point where clearing the orphan actually helps. }
+{ Runs after the wizard, before Restart Manager looks for programs using our files and before
+  any file is written, which is the only point where clearing the orphan actually helps. }
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   Waited: Integer;
@@ -560,7 +559,13 @@ begin
     ShowDone(6);
     CloseRunningPulse();
     ShowDone(10);
-  end;
+  end
+  { Installed by hand over a running Pulse. Restart Manager cannot close it: the sensor host is a
+    second Pulse.exe with no window to ask, so Restart Manager gives up on the whole list and
+    setup stops with "unable to automatically close all applications". This runs before
+    Restart Manager looks, so it finds nothing of ours running. }
+  else if CheckForMutexes('Global\PulseMonitor_SingleInstance') then
+    CloseRunningPulse();
 
   CloseOrphanedCapture();
   MoveAsideInGame();

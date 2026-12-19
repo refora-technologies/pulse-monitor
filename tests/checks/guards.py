@@ -130,6 +130,16 @@ def installer_guards(src):
           "{{B8F3E2A4-9D1C-4F7E-A5B2-3C8D6E9F1A2B}" in iss,
           "AppId must never change for an existing product")
 
+    # Restart Manager cannot close the sensor host, a second Pulse.exe with no window, so it gives
+    # up on the whole list and setup stops with "unable to automatically close all applications".
+    # Setup has to close a running Pulse itself in PrepareToInstall, which runs before Restart
+    # Manager looks, also when installed by hand rather than by Update Now.
+    prepare = pascal[pascal.find("function PrepareToInstall"):] if "function PrepareToInstall" in pascal else ""
+    prepare = prepare[:prepare.find("\nend;")]
+    check("installing by hand closes a running Pulse before Restart Manager looks",
+          prepare.count("CloseRunningPulse") >= 2 and "else if CheckForMutexes" in prepare,
+          "PrepareToInstall must call CloseRunningPulse when Pulse runs, not only when updating")
+
     # Reinstalling into a different folder leaves a working exe orphaned on disk, which
     # looks like several copies of Pulse.
     check("the folder page stays disabled and the previous folder is reused",
