@@ -1,2562 +1,2854 @@
+# Based on the Simplified Chinese translation by xkaj40141 (https://github.com/xkaj40141).
+# Texts marked "Needs a check by a native speaker" are new since that translation.
 msgid ""
 msgstr ""
 "Language: zh-CN\n"
 "X-Language-Name: 简体中文\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
+# Needs a check by a native speaker.
 #: App.xaml.cs
 msgid "The update could not be installed"
-msgstr ""
+msgstr "无法安装更新"
 
+# Needs a check by a native speaker.
 #: App.xaml.cs
 msgid "Pulse still has the version you had, and your settings. Try again, or download it from pulse.reforatech.com."
-msgstr ""
+msgstr "Pulse 仍保留原来的版本和你的设置。请重试，或前往 pulse.reforatech.com 下载。"
 
+# Needs a check by a native speaker.
 #: App.xaml.cs
 msgid "Pulse update available"
-msgstr ""
+msgstr "Pulse 有可用更新"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: App.xaml.cs
 msgid "{0} is ready to download. Open the control panel to update."
-msgstr ""
+msgstr "{0} 已可下载。请打开控制面板进行更新。"
 
 #: App.xaml.cs
 #: Views/MainWindow.xaml.cs
 #: Views/OverlayWindow.xaml.cs
 msgid "Hide Overlay"
-msgstr ""
+msgstr "隐藏悬浮窗"
 
 #: App.xaml.cs
 #: Views/MainWindow.xaml
 #: Views/MainWindow.xaml.cs
 msgid "Show Overlay"
-msgstr ""
+msgstr "显示悬浮窗"
 
 #: App.xaml.cs
 #: Views/OverlayWindow.xaml.cs
 msgid "Open Control Panel"
-msgstr ""
+msgstr "打开控制面板"
 
 #: App.xaml.cs
 msgid "Exit Pulse"
-msgstr ""
+msgstr "退出 Pulse"
 
 #. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "CPU Usage"
-msgstr ""
+msgstr "CPU 占用率"
 
 #: Models/SensorTileDefinition.cs
 msgid "How much of the processor is being used, across every core."
-msgstr ""
+msgstr "处理器所有核心的整体占用率。"
 
 #. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "CPU Temp"
-msgstr ""
+msgstr "CPU 温度"
 
 #: Models/SensorTileDefinition.cs
 msgid "The processor's temperature, from its own sensor."
-msgstr ""
+msgstr "由处理器自身传感器测得的温度。"
 
 #. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "CPU Clock"
-msgstr ""
+msgstr "CPU 频率"
 
 #: Models/SensorTileDefinition.cs
 msgid "The average speed the processor's cores are running at."
-msgstr ""
+msgstr "处理器各核心的平均运行频率。"
 
 #. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "CPU Power"
-msgstr ""
+msgstr "CPU 功耗"
 
 #: Models/SensorTileDefinition.cs
 msgid "How much power the processor is drawing right now."
-msgstr ""
+msgstr "处理器当前的功耗。"
 
 #. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "GPU Usage"
-msgstr ""
+msgstr "GPU 占用率"
 
 #: Models/SensorTileDefinition.cs
 msgid "How busy the graphics chip is, as the graphics driver reports it."
-msgstr ""
+msgstr "显卡驱动报告的 GPU 占用率。"
 
 #. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "GPU Temp"
-msgstr ""
+msgstr "GPU 温度"
 
 #: Models/SensorTileDefinition.cs
 msgid "The graphics chip's temperature. Where the graphics are built into the processor the two share one piece of silicon, and the tile is renamed to say so."
-msgstr ""
+msgstr "GPU 芯片温度。集成显卡与处理器共用芯片时，此项目的名称会相应调整。"
 
 #. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "GPU Clock"
-msgstr ""
+msgstr "GPU 频率"
 
 #: Models/SensorTileDefinition.cs
 msgid "The speed the graphics chip is running at."
-msgstr ""
+msgstr "GPU 芯片当前的运行频率。"
 
 #. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "GPU Power"
-msgstr ""
+msgstr "GPU 功耗"
 
 #: Models/SensorTileDefinition.cs
 msgid "How much power the graphics card is drawing right now."
-msgstr ""
+msgstr "显卡当前的功耗。"
 
 #. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "VRAM Used"
-msgstr ""
+msgstr "显存占用"
 
 #: Models/SensorTileDefinition.cs
 msgid "Video memory in use, out of what the card has. Graphics built into the processor also borrow system memory, so there the tile shows the two together, renamed GPU Memory."
-msgstr ""
+msgstr "显存已用量及总容量。集成显卡还会借用系统内存，因此会合并显示，并更名为“GPU 内存”。"
 
 #. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "RAM Used"
-msgstr ""
+msgstr "内存占用"
 
 #: Models/SensorTileDefinition.cs
 msgid "System memory in use, out of what is installed."
-msgstr ""
+msgstr "系统内存已用量及已安装的总容量。"
 
+# Needs a check by a native speaker.
 #. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "FPS"
-msgstr ""
+msgstr "FPS"
 
 #: Models/SensorTileDefinition.cs
 msgid "Frames presented in the last second by the app in focus."
-msgstr ""
+msgstr "当前前台应用在最近一秒内提交的帧数。"
 
 #. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "1% Low"
-msgstr ""
+msgstr "1% 低帧"
 
 #: Models/SensorTileDefinition.cs
 msgid "How fast your slowest frames are, measured over the last 2,000 frames. A number well below your FPS means stutter, even when the average looks fine."
-msgstr ""
+msgstr "根据最近 2,000 帧计算最慢帧的表现。如果明显低于平均帧率，即使平均帧率正常，也可能存在卡顿。"
 
 #. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "Net Upload"
-msgstr ""
+msgstr "网络上传"
 
 #: Models/SensorTileDefinition.cs
 msgid "Data sent over your network connection each second."
-msgstr ""
+msgstr "每秒通过网络发送的数据量。"
 
 #. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "Net Download"
-msgstr ""
+msgstr "网络下载"
 
 #: Models/SensorTileDefinition.cs
 msgid "Data received over your network connection each second."
-msgstr ""
+msgstr "每秒通过网络接收的数据量。"
 
+# Needs a check by a native speaker.
 #. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "Data Today"
-msgstr ""
+msgstr "今日流量"
 
+# Needs a check by a native speaker.
 #: Models/SensorTileDefinition.cs
 msgid "Everything this PC has received and sent since midnight, while Pulse was running. The Sensors window shows which apps it was."
-msgstr ""
+msgstr "自午夜起、Pulse 运行期间此电脑接收和发送的全部数据。可在传感器窗口查看是哪些应用。"
 
 #. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "Disk Activity"
-msgstr ""
+msgstr "磁盘活动"
 
 #: Models/SensorTileDefinition.cs
 msgid "How much of the time your drive is busy reading or writing."
-msgstr ""
+msgstr "磁盘处于读写状态的时间占比。"
 
 #. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 #: ViewModels/SensorsViewModel.cs
 msgid "Battery"
-msgstr ""
+msgstr "电池"
 
 #: Models/SensorTileDefinition.cs
 msgid "Charge left in the battery. Amber below 20 percent and red below 10. A machine with no battery leaves the tile empty."
-msgstr ""
+msgstr "电池剩余电量。低于 20% 显示橙色，低于 10% 显示红色。无电池的电脑不显示读数。"
 
 #. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "CPU+GPU Power"
-msgstr ""
+msgstr "CPU+GPU 功耗"
 
 #: Models/SensorTileDefinition.cs
 msgid "The processor and graphics power together. With a separate graphics card that is two readings added up. Where the graphics are built into the processor they are one chip drawing one amount, so this matches CPU Power."
-msgstr ""
+msgstr "处理器与显卡的总功耗。独立显卡的读数会与 CPU 相加；集成显卡与处理器共用芯片时，此值与 CPU 功耗一致。"
 
 #. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "Busiest Core"
-msgstr ""
+msgstr "最忙核心"
 
 #: Models/SensorTileDefinition.cs
 msgid "How busy the processor's busiest core is. Near full while CPU Usage is low means a game is held back by one core."
-msgstr ""
+msgstr "处理器最繁忙核心的占用率。整体 CPU 占用率较低，但单核心接近满载时，游戏可能受到单核心性能限制。"
 
 #. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "CPU Cores"
-msgstr ""
+msgstr "CPU 各核心"
 
+# Needs a check by a native speaker.
 #: Models/SensorTileDefinition.cs
 msgid "How busy each of the processor's threads is, one bar each, in the order Windows numbers them. Most cores run two threads."
-msgstr ""
+msgstr "按 Windows 的编号顺序显示处理器各线程的占用率，每条进度条对应一个线程。大多数核心运行两个线程。"
 
 #. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "GPU Hot Spot"
-msgstr ""
+msgstr "GPU 热点温度"
 
 #: Models/SensorTileDefinition.cs
 msgid "The hottest point on the graphics chip, which runs warmer than GPU Temp. Not every card reports one."
-msgstr ""
+msgstr "GPU 芯片最热点的温度，通常高于 GPU 温度。并非所有显卡都提供此读数。"
 
 #. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "GPU Memory Clock"
-msgstr ""
+msgstr "显存频率"
 
 #: Models/SensorTileDefinition.cs
 msgid "The speed the graphics card's own memory is running at."
-msgstr ""
+msgstr "显卡自身显存的运行频率。"
 
 #. The name of a tile on the overlay. Short: at most 23 letters, or 11 Chinese characters.
 #: Models/SensorTileDefinition.cs
 msgid "GPU Voltage"
-msgstr ""
+msgstr "GPU 电压"
 
 #: Models/SensorTileDefinition.cs
 msgid "The voltage the graphics chip is running at right now."
-msgstr ""
+msgstr "GPU 芯片当前的工作电压。"
 
 #: Models/Shortcut.cs
 msgid "Add Alt, Ctrl, Shift or the Windows key — a plain key would stop working everywhere else."
-msgstr ""
+msgstr "请同时按住 Alt、Ctrl、Shift 或 Windows 键，以免单个按键被全局占用。"
 
 #: Models/Shortcut.cs
 msgid "Ctrl+Alt is AltGr on many keyboards, and this would stop it typing that character."
-msgstr ""
+msgstr "许多键盘将 Ctrl+Alt 作为 AltGr 使用，此组合会妨碍对应字符输入。"
 
 #: Models/Shortcut.cs
 msgid "Hold the modifiers and press another key as well."
-msgstr ""
+msgstr "请按住修饰键，并同时按下另一个按键。"
 
 #: Models/Shortcut.cs
 msgid "Windows keeps this combination for itself and will not pass it to Pulse."
-msgstr ""
+msgstr "此组合键由 Windows 保留，无法分配给 Pulse。"
 
 #: Models/Shortcut.cs
 #: Views/MainWindow.xaml
 msgid "Show or hide the overlay"
-msgstr ""
+msgstr "显示或隐藏悬浮窗"
 
 #: Models/Shortcut.cs
 msgid "Open or close the control panel"
-msgstr ""
+msgstr "打开或关闭控制面板"
 
 #: Models/Shortcut.cs
 msgid "Switch compact mode"
-msgstr ""
+msgstr "切换紧凑模式"
 
 #: Services/HotkeyService.cs
 msgid "Shortcuts could not be set up on this system."
-msgstr ""
+msgstr "无法在此系统中配置快捷键。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/HotkeyService.cs
 msgid "{0} is already used by another program."
-msgstr ""
+msgstr "{0} 已被其他程序占用。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/HotkeyService.cs
 msgid "Windows would not accept {0} (error {1})."
-msgstr ""
+msgstr "Windows 无法注册 {0}（错误 {1}）。"
 
 #: Services/InGame/GameCheck.cs
 msgid "Windows does not let Pulse look at it"
-msgstr ""
+msgstr "Windows 不允许 Pulse 检查此程序"
 
+# Needs a check by a native speaker.
 #: Services/InGame/GameCheck.cs
 msgid "it is protected"
-msgstr ""
+msgstr "该程序受保护"
 
 #: Services/InGame/GameCheck.cs
 msgid "Vulkan games are not supported yet"
-msgstr ""
+msgstr "暂不支持 Vulkan 游戏"
 
 #: Services/InGame/GameCheck.cs
 msgid "it does not use DirectX 11 or 12"
-msgstr ""
+msgstr "未使用 DirectX 11 或 12"
 
 #: Services/InGame/GameCheck.cs
 msgid "Microsoft Store and Xbox app games are not supported yet"
-msgstr ""
+msgstr "暂不支持 Microsoft Store 和 Xbox 应用中的游戏"
 
 #: Services/InGame/GameCheck.cs
 msgid "32-bit games are not supported yet"
-msgstr ""
+msgstr "暂不支持 32 位游戏"
 
 #: Services/InGame/GameCheck.cs
 msgid "it uses anti-cheat"
-msgstr ""
+msgstr "使用了反作弊系统"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/GameCheck.cs
 msgid "anti-cheat is loaded in it ({0})"
-msgstr ""
+msgstr "已加载反作弊组件（{0}）"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/GameCheck.cs
 msgid "anti-cheat files are in its folder ({0})"
-msgstr ""
+msgstr "其文件夹中有反作弊文件（{0}）"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "Not in {0}: Pulse could not add it to this game"
-msgstr ""
+msgstr "未在 {0} 内显示：Pulse 无法将悬浮窗加入此游戏"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "Getting ready in {0}"
-msgstr ""
+msgstr "正在准备：{0}"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "Waiting for {0} to start"
-msgstr ""
+msgstr "正在等待 {0} 启动"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "Turned off for {0}"
-msgstr ""
+msgstr "已对 {0} 关闭"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "Ready for {0}: it shows again when the game is back on screen"
-msgstr ""
+msgstr "已为 {0} 准备好：切回游戏后恢复显示"
 
 #: Services/InGame/InGameOverlayService.cs
 #: Views/MainWindow.xaml
 msgid "Waiting for a game"
-msgstr ""
+msgstr "等待游戏启动"
 
+# Needs a check by a native speaker.
 #: Services/InGame/InGameOverlayService.cs
 msgid "the game did not let Pulse in, which often means anti-cheat"
-msgstr ""
+msgstr "游戏未允许 Pulse 进入，通常是反作弊系统所致"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "{0} is not drawing all the time, so the window overlay is shown"
-msgstr ""
+msgstr "{0} 并非持续绘制画面，因此显示桌面悬浮窗"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "The overlay is hidden, so nothing is shown in {0}"
-msgstr ""
+msgstr "悬浮窗已隐藏，因此 {0} 内不显示任何内容"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "Starting in {0}"
-msgstr ""
+msgstr "正在 {0} 内启动"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "Showing in {0}"
-msgstr ""
+msgstr "正在 {0} 内显示"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "Ready in {0}"
-msgstr ""
+msgstr "已在 {0} 内就绪"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "Not in {0}: it does not use DirectX 11 or 12"
-msgstr ""
+msgstr "未在 {0} 内显示：未使用 DirectX 11 或 12"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "Not in {0}: it draws its window in parts, so the window overlay is shown"
-msgstr ""
+msgstr "未在 {0} 内显示：该程序分块绘制窗口，因此显示桌面悬浮窗"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "Stopped in {0} after an error; the window overlay is shown"
-msgstr ""
+msgstr "在 {0} 内出现错误后已停止，已改用桌面悬浮窗"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "Not in {0}: {1}. The game's exclusive full screen can hide the window overlay too; choose borderless or windowed full screen in the game to see it"
-msgstr ""
+msgstr "未在 {0} 内显示：{1}。游戏的独占全屏也可能遮住桌面悬浮窗；请在游戏中选择无边框或窗口化全屏以显示它"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "Not in {0}: {1}, so the window overlay is shown"
-msgstr ""
+msgstr "未在 {0} 内显示：{1}，因此显示桌面悬浮窗"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "Not in {0}: it does not look like a game. If it is one, Pulse can show in it"
-msgstr ""
+msgstr "未在 {0} 内显示：未识别为游戏。如果这是游戏，可允许 Pulse 在其中显示"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "Windows is not giving Pulse any frame rates, so it cannot tell when {0} draws. Restarting the PC usually helps"
-msgstr ""
+msgstr "Windows 未向 Pulse 提供帧率数据，因此无法判断 {0} 何时绘制画面。重启电脑通常可以解决"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "Getting ready in {0}: it shows when you go back to the game"
-msgstr ""
+msgstr "正在 {0} 内准备：返回游戏后显示"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "Not in {0}: {1}"
-msgstr ""
+msgstr "未在 {0} 内显示：{1}"
 
+# Needs a check by a native speaker.
 #: Services/InGame/InGameOverlayService.cs
 msgid "it closed just after Pulse went in. If you closed it yourself, you can turn it back on"
-msgstr ""
+msgstr "Pulse 进入后它随即关闭。如果是你自己关闭的，可以重新启用"
 
+# Needs a check by a native speaker.
 #: Services/InGame/InGameOverlayService.cs
 msgid "it crashed while Pulse was in it. If something else made it crash, you can turn it back on"
-msgstr ""
+msgstr "Pulse 在其中运行时它崩溃了。如果崩溃另有原因，可以重新启用"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "Turned off for {0}: {1}"
-msgstr ""
+msgstr "已对 {0} 关闭：{1}"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/InGame/InGameOverlayService.cs
 msgid "{0}, which started after Pulse's overlay went in"
-msgstr ""
+msgstr "{0}（在 Pulse 悬浮窗进入后启动）"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/NetworkNotices.cs
 msgid "New on the internet: {0}"
-msgstr ""
+msgstr "首次联网：{0}"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/NetworkNotices.cs
 msgid "It hasn't used the internet in the last {0} days. Click to see where it connects."
-msgstr ""
+msgstr "它在过去 {0} 天内未曾联网。点击查看它连接到哪里。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/NetworkNotices.cs
 msgid "New on the internet: {0} apps"
-msgstr ""
+msgstr "首次联网：{0} 个应用"
 
+# Needs a check by a native speaker.
 #: Services/NetworkNotices.cs
 msgid "Click to see what is using your connection."
-msgstr ""
+msgstr "点击查看哪些程序正在使用网络。"
 
+# Needs a check by a native speaker.
 #: Services/NetworkNotices.cs
 msgid "It starts again at midnight."
-msgstr ""
+msgstr "将于午夜重新计算。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/NetworkNotices.cs
 msgid "It starts again on {0}."
-msgstr ""
+msgstr "将于 {0} 重新计算。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/NetworkNotices.cs
 msgid "{0} of your {1} used"
-msgstr ""
+msgstr "已使用 {0}，上限 {1}"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/NetworkNotices.cs
 msgid "{0} has used {1} of its {2}"
-msgstr ""
+msgstr "{0} 已使用 {1}，上限 {2}"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/NetworkNotices.cs
 msgid "{0} is off the internet until midnight"
-msgstr ""
+msgstr "{0} 已断网，直到午夜"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/NetworkNotices.cs
 msgid "{0} is off the internet until {1}"
-msgstr ""
+msgstr "{0} 已断网，直到 {1}"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/NetworkNotices.cs
 msgid "It reached the {0} you set. Click to open Pulse, where you can let it continue."
-msgstr ""
+msgstr "已达到你设置的 {0}。点击打开 Pulse，可在其中允许它继续联网。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/NetworkNotices.cs
 msgid "Your data limit of {0} is reached"
-msgstr ""
+msgstr "已达到 {0} 的流量上限"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/NetworkNotices.cs
 msgid "{0} has reached its limit of {1}"
-msgstr ""
+msgstr "{0} 已达到 {1} 的上限"
 
+# Needs a check by a native speaker.
 #: Services/ProcessorCores.cs
 msgid "1 thread"
-msgstr ""
+msgstr "1 个线程"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/ProcessorCores.cs
 msgid "{0} threads"
-msgstr ""
+msgstr "{0} 个线程"
 
+# Needs a check by a native speaker.
 #: Services/ProcessorCores.cs
 msgid "1 core"
-msgstr ""
+msgstr "1 个核心"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/ProcessorCores.cs
 msgid "{0} cores"
-msgstr ""
+msgstr "{0} 个核心"
 
+# Needs a check by a native speaker.
 #: Services/SensorDriver.cs
 msgid "The driver installer is not in Pulse's folder. Reinstalling Pulse puts it back."
-msgstr ""
+msgstr "Pulse 文件夹中缺少驱动安装程序。重新安装 Pulse 可恢复该文件。"
 
+# Needs a check by a native speaker.
 #: Services/SensorDriver.cs
 msgid "Windows would not start the driver installer."
-msgstr ""
+msgstr "Windows 无法启动驱动安装程序。"
 
+# Needs a check by a native speaker.
 #: Services/SensorDriver.cs
 msgid "The driver installer is taking far longer than it should. It may still finish on its own."
-msgstr ""
+msgstr "驱动安装程序耗时远超预期，但仍可能自行完成。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/SensorDriver.cs
 msgid "Windows would not start the driver installer: {0}"
-msgstr ""
+msgstr "Windows 无法启动驱动安装程序：{0}"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Services/SensorDriver.cs
 msgid "Its installer stopped with code {0}. The details are in Pulse's log."
-msgstr ""
+msgstr "安装程序已停止，代码 {0}。详情请查看 Pulse 日志。"
 
+# Needs a check by a native speaker.
 #: Services/UpdateService.cs
 msgid "Updating Pulse"
-msgstr ""
+msgstr "正在更新 Pulse"
 
+# Needs a check by a native speaker.
 #: Services/UpdateService.cs
 msgid "It opens again by itself when this is done"
-msgstr ""
+msgstr "完成后会自动重新打开"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "Hide the graph"
-msgstr ""
+msgstr "隐藏图表"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "Show the graph"
-msgstr ""
+msgstr "显示图表"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "New data limit"
-msgstr ""
+msgstr "新建流量上限"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 #: Views/SensorsWindow.xaml
 msgid "Change the limit"
-msgstr ""
+msgstr "修改上限"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "Set limit"
-msgstr ""
+msgstr "设置上限"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "Save"
-msgstr ""
+msgstr "保存"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "Looking for the apps on this PC…"
-msgstr ""
+msgstr "正在查找此电脑上的应用…"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "No app by that name. You can choose its program file instead."
-msgstr ""
+msgstr "没有找到该名称的应用。可以改为选择它的程序文件。"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "Used in the last 30 days"
-msgstr ""
+msgstr "最近 30 天使用过"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "Also on this PC"
-msgstr ""
+msgstr "此电脑上的其他应用"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "Type how much, such as 20."
-msgstr ""
+msgstr "输入数量，例如 20。"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "This has to be a number, such as 20 or 1.5."
-msgstr ""
+msgstr "请输入数字，例如 20 或 1.5。"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "At least 1 MB."
-msgstr ""
+msgstr "至少 1 MB。"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "That is more than Pulse can count to."
-msgstr ""
+msgstr "数值超出 Pulse 的计数范围。"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "The day of the month is from 1 to 31."
-msgstr ""
+msgstr "日期应在 1 到 31 之间。"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "What is already used is a number of GB, or empty."
-msgstr ""
+msgstr "已用量应为 GB 数值，或留空。"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "This PC"
-msgstr ""
+msgstr "此电脑"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "Nothing is recorded for it yet."
-msgstr ""
+msgstr "尚无记录。"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "Not seen online yet. If it goes online through another program of its own, that one shows in the list once it has."
-msgstr ""
+msgstr "尚未发现联网。如果它通过自带的其他程序联网，该程序联网后会显示在列表中。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "Used so far: {0}"
-msgstr ""
+msgstr "已使用：{0}"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "Usually about {0} a day"
-msgstr ""
+msgstr "通常每天约 {0}"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "Usually about {0} a week"
-msgstr ""
+msgstr "通常每周约 {0}"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "Usually about {0} a month"
-msgstr ""
+msgstr "通常每月约 {0}"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "{0}: at most {1} a day. It starts again at midnight."
-msgstr ""
+msgstr "{0}：每天最多 {1}。将于午夜重新计算。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "{0}: at most {1} a week. It starts again on {2}."
-msgstr ""
+msgstr "{0}：每周最多 {1}。将于 {2} 重新计算。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "{0}: at most {1} a month. It starts again on {2}."
-msgstr ""
+msgstr "{0}：每月最多 {1}。将于 {2} 重新计算。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "You are told at {0}. At {1} it goes off the internet until it starts again."
-msgstr ""
+msgstr "达到 {0} 时提醒你。达到 {1} 时断网，直到重新计算。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "At {0} it goes off the internet until it starts again."
-msgstr ""
+msgstr "达到 {0} 时断网，直到重新计算。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "You are told at {0} and at {1}. Nothing is stopped."
-msgstr ""
+msgstr "达到 {0} 和 {1} 时提醒你，不会断网。"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "You see it here only. Nothing is stopped."
-msgstr ""
+msgstr "仅在此处显示，不会断网。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "{0} is used already, so it goes off the internet right away."
-msgstr ""
+msgstr "已使用 {0}，因此会立即断网。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "{0} is used already, so the limit is reached right away."
-msgstr ""
+msgstr "已使用 {0}，因此会立即达到上限。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "of {0}"
-msgstr ""
+msgstr "/ {0}"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "{0} of {1}"
-msgstr ""
+msgstr "{0} / {1}"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 #: Views/SensorsWindow.xaml
 msgid "a day"
-msgstr ""
+msgstr "每天"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 #: Views/SensorsWindow.xaml
 msgid "a week"
-msgstr ""
+msgstr "每周"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 #: Views/SensorsWindow.xaml
 msgid "a month"
-msgstr ""
+msgstr "每月"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 #: ViewModels/NetworkUseViewModel.cs
 #: Views/SensorsWindow.xaml
 msgid "Today"
-msgstr ""
+msgstr "今天"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "This week"
-msgstr ""
+msgstr "本周"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "This month"
-msgstr ""
+msgstr "本月"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "starts again at midnight"
-msgstr ""
+msgstr "午夜重新计算"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "starts again on {0}"
-msgstr ""
+msgstr "{0} 重新计算"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "The limit is reached."
-msgstr ""
+msgstr "已达到上限。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "About {0} by the end, at this pace"
-msgstr ""
+msgstr "按当前速度，到期时约为 {0}"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "Too early to say where it is heading."
-msgstr ""
+msgstr "现在预测趋势还为时过早。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "{0} too much"
-msgstr ""
+msgstr "超出 {0}"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "Off the internet until midnight"
-msgstr ""
+msgstr "已断网，直到午夜"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "Off the internet until {0}"
-msgstr ""
+msgstr "已断网，直到 {0}"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "Reached, and let to continue"
-msgstr ""
+msgstr "已达到，已允许继续"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkLimitsViewModel.cs
 msgid "Reached"
-msgstr ""
+msgstr "已达到"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 #: Views/SensorsWindow.xaml
 msgid "1 year"
-msgstr ""
+msgstr "1 年"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "{0} days"
-msgstr ""
+msgstr "{0} 天"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Press again to delete what is older"
-msgstr ""
+msgstr "再按一次删除更早的记录"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Starts once {0} days are recorded, so your usual apps are known."
-msgstr ""
+msgstr "记录满 {0} 天后开始，以便了解你常用的应用。"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 #: Views/SensorsWindow.xaml
 msgid "Received"
-msgstr ""
+msgstr "接收"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 #: Views/SensorsWindow.xaml
 msgid "Sent"
-msgstr ""
+msgstr "发送"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Everything else"
-msgstr ""
+msgstr "其他所有"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Nothing"
-msgstr ""
+msgstr "无"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Usually"
-msgstr ""
+msgstr "通常"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Received and sent"
-msgstr ""
+msgstr "接收和发送"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "{0} seconds ago"
-msgstr ""
+msgstr "{0} 秒前"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Right now"
-msgstr ""
+msgstr "现在"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Last 7 days"
-msgstr ""
+msgstr "最近 7 天"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Last 12 months"
-msgstr ""
+msgstr "最近 12 个月"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Last {0} days"
-msgstr ""
+msgstr "最近 {0} 天"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Last 30 days"
-msgstr ""
+msgstr "最近 30 天"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "{0} minutes ago"
-msgstr ""
+msgstr "{0} 分钟前"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 #: Views/SensorsWindow.xaml
 msgid "Now"
-msgstr ""
+msgstr "现在"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Switch this on to see which apps use your connection, where the data goes, and how much. It's counted and kept on this PC only."
-msgstr ""
+msgstr "开启后可查看哪些应用在使用网络、数据流向哪里以及用了多少。统计数据仅保存在此电脑上。"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Getting what Windows recorded before Pulse was here…"
-msgstr ""
+msgstr "正在获取 Pulse 安装前 Windows 记录的数据…"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Windows didn't let Pulse count network use. Pulse tries again every minute, and the reason is in its log."
-msgstr ""
+msgstr "Windows 不允许 Pulse 统计网络使用情况。Pulse 每分钟会重试一次，原因记录在日志中。"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Waiting for the first numbers. They come with the sensor readings."
-msgstr ""
+msgstr "正在等待首批数据，它们会随传感器读数一起到来。"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Nothing has used the network yet."
-msgstr ""
+msgstr "还没有程序使用网络。"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Show fewer"
-msgstr ""
+msgstr "收起"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Show {0} more"
-msgstr ""
+msgstr "再显示 {0} 个"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Save as CSV"
-msgstr ""
+msgstr "另存为 CSV"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Saved"
-msgstr ""
+msgstr "已保存"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Couldn't save the file"
-msgstr ""
+msgstr "无法保存文件"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Press again to delete it all"
-msgstr ""
+msgstr "再按一次删除全部"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Clear history"
-msgstr ""
+msgstr "清除历史记录"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Programs that have closed"
-msgstr ""
+msgstr "已关闭的程序"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "file sharing and Windows itself"
-msgstr ""
+msgstr "文件共享和 Windows 自身"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Windows service"
-msgstr ""
+msgstr "Windows 服务"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Everywhere else"
-msgstr ""
+msgstr "其他所有地方"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Your own network"
-msgstr ""
+msgstr "你的本地网络"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "Not known"
-msgstr ""
+msgstr "未知"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "from Windows' own record"
-msgstr ""
+msgstr "来自 Windows 自身的记录"
 
+# Needs a check by a native speaker.
 #: ViewModels/NetworkUseViewModel.cs
 msgid "address with no name"
-msgstr ""
+msgstr "无名称的地址"
 
 #: ViewModels/OverlayViewModel.cs
 msgid "GPU Memory"
-msgstr ""
+msgstr "GPU 内存"
 
 #: ViewModels/OverlayViewModel.cs
 msgid "GPU Die Temp"
-msgstr ""
+msgstr "GPU 芯片温度"
 
 #: ViewModels/OverlayViewModel.cs
 #: ViewModels/SensorsViewModel.cs
 msgid "asleep"
-msgstr ""
+msgstr "休眠"
 
+# Needs a check by a native speaker.
 #: ViewModels/OverlayViewModel.cs
 msgid "Initializing..."
-msgstr ""
+msgstr "正在初始化…"
 
 #: ViewModels/OverlayViewModel.cs
 msgid "Sensors unavailable — see About for details"
-msgstr ""
+msgstr "传感器不可用 — 请到“关于”查看详情"
 
 #: ViewModels/OverlayViewModel.cs
 msgid "All systems nominal"
-msgstr ""
+msgstr "系统状态正常"
 
 #: ViewModels/OverlayViewModel.cs
 msgid "Reading sensors..."
-msgstr ""
+msgstr "正在读取传感器…"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/OverlayViewModel.cs
 msgid "Running hot — {0:F0}°C peak"
-msgstr ""
+msgstr "温度过高 — {0:F0}°C 峰值"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/OverlayViewModel.cs
 msgid "Warming up — {0:F0}°C peak"
-msgstr ""
+msgstr "温度偏高 — {0:F0}°C 峰值"
 
+# Needs a check by a native speaker.
 #: ViewModels/SensorsViewModel.cs
 msgid "CPU"
-msgstr ""
+msgstr "CPU"
 
 #: ViewModels/SensorsViewModel.cs
 msgid "Memory"
-msgstr ""
+msgstr "内存"
 
 #: ViewModels/SensorsViewModel.cs
 msgid "Drives"
-msgstr ""
+msgstr "磁盘"
 
 #: ViewModels/SensorsViewModel.cs
 msgid "Network"
-msgstr ""
+msgstr "网络"
 
 #: ViewModels/SensorsViewModel.cs
 msgid "Games"
-msgstr ""
+msgstr "游戏"
 
 #: ViewModels/SensorsViewModel.cs
 msgid "Graphics"
-msgstr ""
+msgstr "显卡"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SensorsViewModel.cs
 msgid "{0:0.#} GB installed"
-msgstr ""
+msgstr "{0:0.#} GB 已安装"
 
 #: ViewModels/SensorsViewModel.cs
 msgid "Frame rate of the game you are playing"
-msgstr ""
+msgstr "当前游戏的帧率"
 
 #: ViewModels/SensorsViewModel.cs
 msgid "asleep, so Pulse leaves it alone"
-msgstr ""
+msgstr "显卡正在休眠，Pulse 暂不读取"
 
 #: ViewModels/SensorsViewModel.cs
 msgid "your overlay reads this one"
-msgstr ""
+msgstr "悬浮窗正在读取此显卡"
 
 #: ViewModels/SensorsViewModel.cs
 msgid "not the one your overlay shows"
-msgstr ""
+msgstr "悬浮窗当前未读取此显卡"
 
+# Needs a check by a native speaker.
 #: ViewModels/SensorsViewModel.cs
 msgid "1 sensor"
-msgstr ""
+msgstr "1 个传感器"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SensorsViewModel.cs
 msgid "{0} sensors"
-msgstr ""
+msgstr "{0} 个传感器"
 
 #: ViewModels/SensorsViewModel.cs
 msgctxt "kind of sensor"
 msgid "Temperatures"
-msgstr ""
+msgstr "温度"
 
 #: ViewModels/SensorsViewModel.cs
 msgctxt "kind of sensor"
 msgid "Load"
-msgstr ""
+msgstr "占用率"
 
 #: ViewModels/SensorsViewModel.cs
 msgctxt "kind of sensor"
 msgid "Clocks"
-msgstr ""
+msgstr "频率"
 
 #: ViewModels/SensorsViewModel.cs
 msgctxt "kind of sensor"
 msgid "Power"
-msgstr ""
+msgstr "功耗"
 
 #: ViewModels/SensorsViewModel.cs
 msgctxt "kind of sensor"
 msgid "Voltages"
-msgstr ""
+msgstr "电压"
 
 #: ViewModels/SensorsViewModel.cs
 msgctxt "kind of sensor"
 msgid "Current"
-msgstr ""
+msgstr "电流"
 
 #: ViewModels/SensorsViewModel.cs
 msgctxt "kind of sensor"
 msgid "Fans"
-msgstr ""
+msgstr "风扇"
 
 #: ViewModels/SensorsViewModel.cs
 msgctxt "kind of sensor"
 msgid "Fan control"
-msgstr ""
+msgstr "风扇控制"
 
 #: ViewModels/SensorsViewModel.cs
 msgctxt "kind of sensor"
 msgid "Throughput"
-msgstr ""
+msgstr "吞吐量"
 
 #: ViewModels/SensorsViewModel.cs
 msgctxt "kind of sensor"
 msgid "Memory"
-msgstr ""
+msgstr "内存"
 
 #: ViewModels/SensorsViewModel.cs
 msgctxt "kind of sensor"
 msgid "Data"
-msgstr ""
+msgstr "数据量"
 
 #: ViewModels/SensorsViewModel.cs
 msgctxt "kind of sensor"
 msgid "Levels"
-msgstr ""
+msgstr "水平"
 
 #: ViewModels/SensorsViewModel.cs
 msgctxt "kind of sensor"
 msgid "Energy"
-msgstr ""
+msgstr "能量"
 
 #: ViewModels/SensorsViewModel.cs
 msgctxt "kind of sensor"
 msgid "Frequency"
-msgstr ""
+msgstr "频率"
 
 #: ViewModels/SensorsViewModel.cs
 msgctxt "kind of sensor"
 msgid "Factors"
-msgstr ""
+msgstr "系数"
 
 #: ViewModels/SensorsViewModel.cs
 msgctxt "kind of sensor"
 msgid "Time"
-msgstr ""
+msgstr "时间"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SensorsViewModel.cs
 msgid "Pulse: {0}"
-msgstr ""
+msgstr "Pulse：{0}"
 
+# Needs a check by a native speaker.
 #: ViewModels/SettingsViewModel.cs
 msgid "PAUSED"
-msgstr ""
+msgstr "已暂停"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Needs the sensor driver. Click to see how to turn it on."
-msgstr ""
+msgstr "需要传感器驱动。点击查看启用方法。"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "The sensor driver is installed but not running. Click for details."
-msgstr ""
+msgstr "传感器驱动已安装，但未运行。点击查看详情。"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Not available on this PC. Click for details."
-msgstr ""
+msgstr "此电脑不支持此项目。点击查看详情。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SettingsViewModel.cs
 msgid "{0}, needs the sensor driver"
-msgstr ""
+msgstr "{0}，需要传感器驱动"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SettingsViewModel.cs
 msgid "{0}, sensor driver not running"
-msgstr ""
+msgstr "{0}，传感器驱动未运行"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SettingsViewModel.cs
 msgid "{0}, not available on this PC"
-msgstr ""
+msgstr "{0}，此电脑不支持"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SettingsViewModel.cs
 #: Views/MainWindow.xaml
 msgid "{0} is available"
-msgstr ""
+msgstr "{0} 可用"
 
+# Needs a check by a native speaker.
 #: ViewModels/SettingsViewModel.cs
 msgid "Games, and other programs while they draw all the time, such as benchmarks and emulators. Pulse steps back when the drawing stops."
-msgstr ""
+msgstr "游戏，以及持续绘制画面的其他程序，例如跑分软件和模拟器。绘制停止后，Pulse 会自动退出。"
 
+# Needs a check by a native speaker.
 #: ViewModels/SettingsViewModel.cs
 msgid "Also video players and creative apps while they draw all the time. Some may not get on with it: you can turn it off for any of them. Never in browsers, chat apps or Windows itself."
-msgstr ""
+msgstr "还包括持续绘制画面的视频播放器和创作类应用。部分程序可能不兼容，可以对任意程序单独关闭。不会进入浏览器、聊天应用或 Windows 自身。"
 
+# Needs a check by a native speaker.
 #: ViewModels/SettingsViewModel.cs
 msgid "Only in programs Pulse recognises as games."
-msgstr ""
+msgstr "仅在 Pulse 识别为游戏的程序中显示。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SettingsViewModel.cs
 msgid "Advanced readings, {0} more, open"
-msgstr ""
+msgstr "高级读数，另有 {0} 项，已展开"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SettingsViewModel.cs
 msgid "Advanced readings, {0} more, folded"
-msgstr ""
+msgstr "高级读数，另有 {0} 项，已折叠"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Show Pulse in this game"
-msgstr ""
+msgstr "在此游戏内显示 Pulse"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Turn back on for this game"
-msgstr ""
+msgstr "对此游戏重新启用"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Turn off for this game"
-msgstr ""
+msgstr "对此游戏关闭"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Pulse shows only in programs that look like games. Say this one is, and Pulse remembers it. It still stays out of games with anti-cheat."
-msgstr ""
+msgstr "Pulse 仅在识别为游戏的程序中显示。可将当前程序标记为游戏，Pulse 会记住此选择，但仍不会进入带反作弊系统的游戏。"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "For a game that does not get on with overlays. Pulse remembers it, and shows the window overlay there instead."
-msgstr ""
+msgstr "适用于与悬浮窗不兼容的游戏。Pulse 会记住此设置，并改用桌面悬浮窗。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SettingsViewModel.cs
 msgid "{0} is already set to “{1}”."
-msgstr ""
+msgstr "{0} 已分配给“{1}”。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SettingsViewModel.cs
 msgid "Across the room the overlay has on {0}: 50 % is the middle, 0 and 100 % put it against the edges"
-msgstr ""
+msgstr "按 {0} 上的可移动空间定位：50% 居中，0% 和 100% 分别贴近两端"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Across the room the overlay has: 50 % is the middle, 0 and 100 % put it against the edges"
-msgstr ""
+msgstr "按悬浮窗可移动的空间定位：50% 居中，0% 和 100% 分别贴近两端"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Automatic"
-msgstr ""
+msgstr "自动选择"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Picks the discrete GPU"
-msgstr ""
+msgstr "优先选择独立显卡"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Discrete"
-msgstr ""
+msgstr "独立显卡"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Integrated"
-msgstr ""
+msgstr "集成显卡"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Auto picks the GPU with dedicated video memory, which is the discrete one on a laptop."
-msgstr ""
+msgstr "自动选择拥有专用显存的 GPU，笔记本上通常为独立显卡。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SettingsViewModel.cs
 msgid "Currently reading {0}, because {1} is asleep. Auto goes back to it as soon as it wakes."
-msgstr ""
+msgstr "当前正在读取 {0}，因为 {1} 正在休眠。唤醒后会自动切换回来。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SettingsViewModel.cs
 msgid "Currently reading {0}. The GPU you selected is not available right now, so Pulse is using what is left. Your choice is kept and it goes back as soon as that GPU returns."
-msgstr ""
+msgstr "当前正在读取 {0}。所选 GPU 暂不可用，因此 Pulse 改用其他显卡。原选择已保留，GPU 恢复后会自动切换回来。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SettingsViewModel.cs
 msgid "Currently reading {0}. It is the only graphics adapter available right now; if another comes back, Pulse picks it up on its own."
-msgstr ""
+msgstr "当前正在读取 {0}。这是当前唯一可用的显卡；其他显卡恢复后，Pulse 会自动识别。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SettingsViewModel.cs
 msgid "Currently reading {0}. Auto picks the GPU with dedicated video memory, which is the discrete one on a laptop."
-msgstr ""
+msgstr "当前正在读取 {0}。自动选择拥有专用显存的 GPU，笔记本上通常为独立显卡。"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Checking for updates…"
-msgstr ""
+msgstr "正在检查更新…"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "You're on the latest version"
-msgstr ""
+msgstr "当前已是最新版本"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Couldn't check for updates — try again later"
-msgstr ""
+msgstr "无法检查更新 — 请稍后重试"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Pulse couldn't read your saved preferences when it started, so it's using the defaults for now and won't write over the saved ones. Restart Pulse to get them back."
-msgstr ""
+msgstr "Pulse 启动时无法读取已保存的偏好设置，暂时使用默认值，不会覆盖原设置。请重启 Pulse 尝试恢复。"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Your preferences can't be saved to disk, so changes will be lost when Pulse closes. Check that there is free space and that Pulse is allowed to write to your AppData folder."
-msgstr ""
+msgstr "无法保存偏好设置，关闭 Pulse 后本次更改将丢失。请检查磁盘剩余空间，以及 Pulse 是否有权写入 AppData 文件夹。"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Downloading…"
-msgstr ""
+msgstr "正在下载…"
 
+# Needs a check by a native speaker.
 #: ViewModels/SettingsViewModel.cs
 msgid "Installing the update…"
-msgstr ""
+msgstr "正在安装更新…"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SettingsViewModel.cs
 msgid "Downloading… {0}%"
-msgstr ""
+msgstr "正在下载… {0}%"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Update failed verification — download blocked for your safety"
-msgstr ""
+msgstr "更新验证失败 — 已阻止下载"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Can't verify this update yet — download it manually from the release page"
-msgstr ""
+msgstr "暂时无法验证此更新 — 请前往发布页面手动下载"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Can't secure the download folder — install manually from the release page"
-msgstr ""
+msgstr "无法保护下载文件夹 — 请前往发布页面手动安装"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "The download stopped responding — check your connection and try again"
-msgstr ""
+msgstr "下载无响应 — 请检查网络连接后重试"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Download failed — click Update Now to retry"
-msgstr ""
+msgstr "下载失败 — 点击“立即更新”重试"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Driver installed"
-msgstr ""
+msgstr "驱动已安装"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Restart Windows to finish"
-msgstr ""
+msgstr "重启 Windows 以完成安装"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "The driver didn't install"
-msgstr ""
+msgstr "驱动安装失败"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SettingsViewModel.cs
 msgid "{0} needs the sensor driver"
-msgstr ""
+msgstr "{0} 需要传感器驱动"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "The sensor driver isn't running"
-msgstr ""
+msgstr "传感器驱动未运行"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SettingsViewModel.cs
 msgid "{0} isn't available on this PC"
-msgstr ""
+msgstr "{0} 在此电脑上不可用"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SettingsViewModel.cs
 msgid "{0} is ready"
-msgstr ""
+msgstr "{0} 已就绪"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SettingsViewModel.cs
 msgid "{0} is on."
-msgstr ""
+msgstr "{0} 已启用。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SettingsViewModel.cs
 msgid "{0} are ready too, whenever you want them."
-msgstr ""
+msgstr "{0} 也已就绪，可随时启用。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SettingsViewModel.cs
 msgid "The driver is installed, and Windows will start it after a restart. {0} will turn on by itself then."
-msgstr ""
+msgstr "驱动已安装，重启 Windows 后即可运行。{0} 届时会自动启用。"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Pulse reads this straight from the processor, which needs a small driver called PawnIO. It isn't installed on this PC."
-msgstr ""
+msgstr "Pulse 直接从处理器读取此数据，需要名为 PawnIO 的驱动。此电脑尚未安装该驱动。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SettingsViewModel.cs
 msgid "Installing it also turns on {0}."
-msgstr ""
+msgstr "安装后还可启用 {0}。"
 
+# Needs a check by a native speaker.
 #: ViewModels/SettingsViewModel.cs
 msgid "The driver's installer isn't in Pulse's folder. Reinstalling Pulse puts it back."
-msgstr ""
+msgstr "Pulse 文件夹中缺少驱动安装程序。重新安装 Pulse 可恢复该文件。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: ViewModels/SettingsViewModel.cs
 msgid "PawnIO is installed, but Windows isn't running it, so {0} has nothing to read. Restarting Windows usually fixes this, especially straight after installing. If it keeps happening, something on this PC is stopping it from loading. FACEIT's anti-cheat is known to do this."
-msgstr ""
+msgstr "PawnIO 已安装，但 Windows 未运行它，因此 {0} 无法获取数据。重启 Windows 通常可解决，尤其是刚安装驱动后。如果持续出现，可能有程序阻止驱动加载，例如 FACEIT 反作弊系统。"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Windows reports no battery in this PC, so there's nothing to read. On a laptop this tile shows the charge left."
-msgstr ""
+msgstr "Windows 未检测到此电脑配有电池，因此没有可读取的数据。在笔记本电脑上，此项目显示剩余电量。"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "FACEIT is installed on this PC. FACEIT's anti-cheat won't start while this driver is installed. You can remove the driver any time from Windows Settings, Apps, where it's listed as PawnIO."
-msgstr ""
+msgstr "此电脑已安装 FACEIT。安装此驱动后，其反作弊系统将无法启动。可随时在 Windows“设置 → 应用”中卸载 PawnIO。"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "FACEIT's anti-cheat won't start while this driver is installed. You can remove it any time from Windows Settings, Apps, where it's listed as PawnIO."
-msgstr ""
+msgstr "安装此驱动后，FACEIT 反作弊系统将无法启动。可随时在 Windows“设置 → 应用”中卸载 PawnIO。"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Try again"
-msgstr ""
+msgstr "重试"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Reinstall driver"
-msgstr ""
+msgstr "重新安装驱动"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Install driver"
-msgstr ""
+msgstr "安装驱动"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Done"
-msgstr ""
+msgstr "完成"
 
 #: ViewModels/SettingsViewModel.cs
 #: Views/WhatsNewWindow.xaml
 msgid "Not now"
-msgstr ""
+msgstr "暂不"
 
 #: ViewModels/SettingsViewModel.cs
 msgid "Got it"
-msgstr ""
+msgstr "知道了"
 
+# Needs a check by a native speaker.
 #: ViewModels/SettingsViewModel.cs
 msgid "Same as Windows"
-msgstr ""
+msgstr "跟随 Windows"
 
 #: ViewModels/ShortcutRowViewModel.cs
 msgid "Press a combination…  Esc to cancel"
-msgstr ""
+msgstr "请按组合键… 按 Esc 取消"
 
 #: ViewModels/ShortcutRowViewModel.cs
 msgid "Not set"
-msgstr ""
+msgstr "未设置"
 
 #: Views/InGameNoteWindow.xaml
 #: Views/MainWindow.xaml
 msgid "Show Pulse inside games"
-msgstr ""
+msgstr "在游戏内显示 Pulse"
 
 #: Views/InGameNoteWindow.xaml
 #: Views/MainWindow.xaml
 msgid "IN-GAME OVERLAY"
-msgstr ""
+msgstr "游戏内悬浮窗"
 
 #: Views/InGameNoteWindow.xaml
 msgid "Pulse will draw its overlay inside your games, so it stays visible in full-screen games too. To do that, a small part of Pulse runs inside the game. It only draws your readings: it never reads or changes the game."
-msgstr ""
+msgstr "Pulse 会在游戏内绘制悬浮窗，使其在全屏游戏中也能显示。为此，Pulse 的一个小组件需要在游戏进程中运行。它仅绘制监测读数，不会读取或修改游戏内容。"
 
 #: Views/InGameNoteWindow.xaml
 msgid "It does not work in games with anti-cheat, for example Valorant, Fortnite, Apex Legends or Counter-Strike 2. In those games Pulse keeps showing the window overlay, so your account stays safe."
-msgstr ""
+msgstr "不支持带有反作弊系统的游戏，例如《无畏契约》《堡垒之夜》《Apex 英雄》或《反恐精英 2》。在这些游戏中，Pulse 会继续使用桌面悬浮窗，以保护账号安全。"
 
 #: Views/InGameNoteWindow.xaml
 msgid "Pulse is not signed, so some antivirus programs may question it. You can turn this off at any time."
-msgstr ""
+msgstr "Pulse 未进行数字签名，部分杀毒软件可能会提示风险。你可以随时关闭此功能。"
 
 #: Views/InGameNoteWindow.xaml
 #: Views/MainWindow.xaml
 #: Views/SensorsWindow.xaml
 msgid "Cancel"
-msgstr ""
+msgstr "取消"
 
 #: Views/InGameNoteWindow.xaml
 msgid "Turn on"
-msgstr ""
+msgstr "启用"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Views/LimitGraph.cs
 msgid "told at {0} %"
-msgstr ""
+msgstr "{0}% 时提醒"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Views/LimitGraph.cs
 msgid "your limit, {0}"
-msgstr ""
+msgstr "你的上限：{0}"
 
 #: Views/MainWindow.xaml
 msgid "Pulse — Control Panel"
-msgstr ""
+msgstr "Pulse — 控制面板"
 
 #: Views/MainWindow.xaml
 msgid "All sensors"
-msgstr ""
+msgstr "所有传感器"
 
 #: Views/MainWindow.xaml
 msgid "All sensors: opens the Sensors window"
-msgstr ""
+msgstr "所有传感器：打开传感器窗口"
 
 #: Views/MainWindow.xaml
 msgid "Opens the Sensors window: every reading this PC reports, with graphs, and the switches that put a reading on your overlay"
-msgstr ""
+msgstr "打开传感器窗口：查看此电脑的全部读数和曲线图，并选择要在悬浮窗中显示的项目"
 
 #: Views/MainWindow.xaml
 msgid "Minimize the control panel"
-msgstr ""
+msgstr "最小化控制面板"
 
 #: Views/MainWindow.xaml
 #: Views/SensorsWindow.xaml
 msgid "Minimize"
-msgstr ""
+msgstr "最小化"
 
 #: Views/MainWindow.xaml
 msgid "Close the control panel"
-msgstr ""
+msgstr "关闭控制面板"
 
 #: Views/MainWindow.xaml
 #: Views/SensorsWindow.xaml
 msgid "Close"
-msgstr ""
+msgstr "关闭"
 
 #: Views/MainWindow.xaml
 msgid "Control Panel"
-msgstr ""
+msgstr "控制面板"
 
 #: Views/MainWindow.xaml
 msgid "Configure sensors, overlay style, and preferences."
-msgstr ""
+msgstr "配置传感器、悬浮窗样式和偏好设置。"
 
+# Needs a check by a native speaker.
 #: Views/MainWindow.xaml
 msgid "Update Now installs it and opens Pulse again"
-msgstr ""
+msgstr "“立即更新”会安装它并重新打开 Pulse"
 
 #: Views/MainWindow.xaml
 msgid "Update Now"
-msgstr ""
+msgstr "立即更新"
 
 #: Views/MainWindow.xaml
 msgid "Dismiss"
-msgstr ""
+msgstr "关闭提示"
 
+# Needs a check by a native speaker.
 #: Views/MainWindow.xaml
 msgid "Pulse closes, updates and opens again by itself."
-msgstr ""
+msgstr "Pulse 会关闭、更新，然后自动重新打开。"
 
 #: Views/MainWindow.xaml
 msgid "Stop downloading this update"
-msgstr ""
+msgstr "停止下载此更新"
 
 #: Views/MainWindow.xaml
 msgid "ACTIVE TILES"
-msgstr ""
+msgstr "显示项目"
 
 #: Views/MainWindow.xaml
 msgid "Reset order"
-msgstr ""
+msgstr "重置顺序"
 
 #: Views/MainWindow.xaml
 msgid "Put the tiles back to the default arrangement"
-msgstr ""
+msgstr "将监测卡片恢复为默认顺序"
 
+# Needs a check by a native speaker.
 #: Views/MainWindow.xaml
 msgctxt "after a number of tiles"
 msgid "selected"
-msgstr ""
+msgstr "项已选"
 
+# Needs a check by a native speaker.
 #: Views/MainWindow.xaml
 msgctxt "after a number of tiles"
 msgid "paused"
-msgstr ""
+msgstr "项暂停"
 
 #: Views/MainWindow.xaml
 msgid "Space toggles this tile. Alt with an arrow key moves it."
-msgstr ""
+msgstr "按空格键开关此项目；按 Alt + 方向键移动。"
 
 #: Views/MainWindow.xaml
 msgid "Enter explains what this tile needs. Alt with an arrow key moves it."
-msgstr ""
+msgstr "按回车键查看此项目所需条件；按 Alt + 方向键移动。"
 
 #: Views/MainWindow.xaml
 msgid "Drag to reorder"
-msgstr ""
+msgstr "拖动以调整顺序"
 
+# Needs a check by a native speaker.
 #: Views/MainWindow.xaml
 msgid "Advanced readings"
-msgstr ""
+msgstr "高级读数"
 
+# Needs a check by a native speaker.
 #: Views/MainWindow.xaml
 msgid "Space switches this reading on, and moves it up into the list"
-msgstr ""
+msgstr "按空格键开启此读数，并将其移入上方列表"
 
+# Needs a check by a native speaker.
 #: Views/MainWindow.xaml
 msgid "Enter explains what this tile needs."
-msgstr ""
+msgstr "按回车键查看此项目所需条件。"
 
 #: Views/MainWindow.xaml
 msgid "Installing the driver…"
-msgstr ""
+msgstr "正在安装驱动…"
 
 #: Views/MainWindow.xaml
 msgid "Turn tile off"
-msgstr ""
+msgstr "关闭此项目"
 
 #: Views/MainWindow.xaml
 msgid "Turn this tile off, so it does not come back on its own"
-msgstr ""
+msgstr "关闭此项目，防止其自动恢复显示"
 
 #: Views/MainWindow.xaml
 msgid "Select sensors to display, and drag the handle on a tile to reorder. The overlay uses this order. With a tile focused, Alt and an arrow key moves it."
-msgstr ""
+msgstr "选择要显示的传感器，拖动卡片把手可调整顺序，悬浮窗将按此顺序排列。选中卡片后，也可按 Alt + 方向键移动。"
 
 #: Views/MainWindow.xaml
 msgid "GPU SOURCE"
-msgstr ""
+msgstr "GPU 数据来源"
 
 #: Views/MainWindow.xaml
 msgid "Which GPU the GPU tiles read from"
-msgstr ""
+msgstr "选择 GPU 监测项目的数据来源"
 
 #: Views/MainWindow.xaml
 msgid "Looking for graphics adapters…"
-msgstr ""
+msgstr "正在查找显卡…"
 
 #: Views/MainWindow.xaml
 msgid "APPEARANCE"
-msgstr ""
+msgstr "外观"
 
 #: Views/MainWindow.xaml
 msgid "Opacity"
-msgstr ""
+msgstr "不透明度"
 
 #: Views/MainWindow.xaml
 msgid "How visible the overlay is over your games"
-msgstr ""
+msgstr "调整悬浮窗覆盖游戏时的不透明度"
 
 #: Views/MainWindow.xaml
 msgid "Overlay opacity"
-msgstr ""
+msgstr "悬浮窗不透明度"
 
 #: Views/MainWindow.xaml
 msgctxt "how solid the panel behind the readings is"
 msgid "Background"
-msgstr ""
+msgstr "背景"
 
 #: Views/MainWindow.xaml
 msgid "100 is solid. All the way down leaves just the readings, and the overlay can still be dragged by its empty space"
-msgstr ""
+msgstr "100 为完全不透明。调至最低仅显示读数，仍可从空白区域拖动悬浮窗"
 
 #: Views/MainWindow.xaml
 msgid "Overlay background"
-msgstr ""
+msgstr "悬浮窗背景"
 
 #: Views/MainWindow.xaml
 msgctxt "how large the overlay is"
 msgid "Size"
-msgstr ""
+msgstr "大小"
 
 #: Views/MainWindow.xaml
 msgid "How large the overlay is on screen"
-msgstr ""
+msgstr "调整悬浮窗在屏幕上的大小"
 
 #: Views/MainWindow.xaml
 msgid "Overlay size"
-msgstr ""
+msgstr "悬浮窗大小"
 
 #: Views/MainWindow.xaml
 msgid "Reset to default look"
-msgstr ""
+msgstr "恢复默认外观"
 
 #: Views/MainWindow.xaml
 msgid "Reset overlay opacity, background and size to their defaults"
-msgstr ""
+msgstr "将悬浮窗的不透明度、背景和大小恢复默认"
 
 #: Views/MainWindow.xaml
 msgid "Puts opacity, background and size back to how Pulse looks out of the box. Use this if the overlay has been resized larger than the screen."
-msgstr ""
+msgstr "将不透明度、背景和大小恢复为默认设置。悬浮窗尺寸超过屏幕时可使用此选项。"
 
 #: Views/MainWindow.xaml
 msgid "Polling Rate"
-msgstr ""
+msgstr "刷新间隔"
 
 #: Views/MainWindow.xaml
 msgid "How often sensor values refresh"
-msgstr ""
+msgstr "传感器读数的刷新间隔"
 
+# Needs a check by a native speaker.
 #: Views/MainWindow.xaml
 msgid "0.5 sec"
-msgstr ""
+msgstr "0.5 秒"
 
 #: Views/MainWindow.xaml
 msgid "1 sec"
-msgstr ""
+msgstr "1 秒"
 
 #: Views/MainWindow.xaml
 msgid "2 sec"
-msgstr ""
+msgstr "2 秒"
 
 #: Views/MainWindow.xaml
 msgid "5 sec"
-msgstr ""
+msgstr "5 秒"
 
 #: Views/MainWindow.xaml
 msgid "Network Units"
-msgstr ""
+msgstr "网速单位"
 
 #: Views/MainWindow.xaml
 msgid "Megabytes like a download, or megabits like Task Manager"
-msgstr ""
+msgstr "使用下载速度常用的兆字节，或任务管理器使用的兆比特"
 
 #: Views/MainWindow.xaml
 msgid "Megabytes per second, the way a browser or a game launcher reports a download"
-msgstr ""
+msgstr "兆字节每秒，与浏览器或游戏启动器显示下载速度的单位一致"
 
 #: Views/MainWindow.xaml
 msgid "Megabits per second, the way Task Manager, speed tests and internet plans report a connection. Roughly eight times the same number: a byte is eight bits, and the two scales differ slightly as well."
-msgstr ""
+msgstr "兆比特每秒，与任务管理器、网速测试和宽带套餐使用的单位一致。数值约为 MB/s 的八倍：1 字节等于 8 比特，两种单位的换算基数也略有差异。"
 
 #: Views/MainWindow.xaml
 msgid "Overlay look"
-msgstr ""
+msgstr "悬浮窗样式"
 
 #: Views/MainWindow.xaml
 msgid "Tiles with bars, a compact list of values, or every value on one straight line"
-msgstr ""
+msgstr "可选带进度条的卡片、紧凑列表，或横向排列全部读数"
 
 #: Views/MainWindow.xaml
 msgctxt "layout, readings as tiles"
 msgid "Tiles"
-msgstr ""
+msgstr "卡片"
 
 #: Views/MainWindow.xaml
 msgid "Overlay look: tiles with bars"
-msgstr ""
+msgstr "悬浮窗样式：带进度条的卡片"
 
+# Needs a check by a native speaker.
 #: Views/MainWindow.xaml
 msgctxt "layout, one reading per line"
 msgid "List"
-msgstr ""
+msgstr "列表"
 
+# Needs a check by a native speaker.
 #: Views/MainWindow.xaml
 msgid "Overlay look: compact, one reading per line"
-msgstr ""
+msgstr "悬浮窗样式：紧凑列表"
 
+# Needs a check by a native speaker.
 #: Views/MainWindow.xaml
 msgctxt "layout, all readings on one line"
 msgid "Straight"
-msgstr ""
+msgstr "横排"
 
 #: Views/MainWindow.xaml
 msgid "Overlay look: compact, all readings on one line"
-msgstr ""
+msgstr "悬浮窗样式：紧凑横排"
 
 #: Views/MainWindow.xaml
 msgid "Status Bar"
-msgstr ""
+msgstr "状态栏"
 
 #: Views/MainWindow.xaml
 msgid "Health summary at the bottom of the overlay"
-msgstr ""
+msgstr "在悬浮窗底部显示状态概览"
 
 #: Views/MainWindow.xaml
 msgid "Show Max Values"
-msgstr ""
+msgstr "显示总容量"
 
 #: Views/MainWindow.xaml
 msgid "RAM and VRAM show as used / total"
-msgstr ""
+msgstr "内存和显存显示为“已用 / 总量”"
 
 #: Views/MainWindow.xaml
 msgid "POSITION"
-msgstr ""
+msgstr "位置"
 
 #: Views/MainWindow.xaml
 msgid "Free Drag"
-msgstr ""
+msgstr "自由拖动"
 
 #: Views/MainWindow.xaml
 msgid "Unlock the overlay to drag it anywhere on screen"
-msgstr ""
+msgstr "解锁悬浮窗后，可拖动到屏幕任意位置"
 
 #: Views/MainWindow.xaml
 msgctxt "a monitor"
 msgid "Display"
-msgstr ""
+msgstr "显示器"
 
 #: Views/MainWindow.xaml
 msgid "Which monitor to place the overlay on"
-msgstr ""
+msgstr "选择显示悬浮窗的屏幕"
 
 #: Views/MainWindow.xaml
 msgid "Snap to corner"
-msgstr ""
+msgstr "吸附到角落"
 
 #: Views/MainWindow.xaml
 msgid "Snap overlay to the top left"
-msgstr ""
+msgstr "将悬浮窗吸附到左上角"
 
 #: Views/MainWindow.xaml
 msgid "Snap overlay to the top right"
-msgstr ""
+msgstr "将悬浮窗吸附到右上角"
 
 #: Views/MainWindow.xaml
 msgid "Snap overlay to the bottom left"
-msgstr ""
+msgstr "将悬浮窗吸附到左下角"
 
 #: Views/MainWindow.xaml
 msgid "Snap overlay to the bottom right"
-msgstr ""
+msgstr "将悬浮窗吸附到右下角"
 
 #: Views/MainWindow.xaml
 msgid "Exact position"
-msgstr ""
+msgstr "精确位置"
 
 #: Views/MainWindow.xaml
 msgid "Left to right"
-msgstr ""
+msgstr "水平位置"
 
 #: Views/MainWindow.xaml
 msgid "Overlay position from left to right, in percent"
-msgstr ""
+msgstr "悬浮窗水平位置（百分比）"
 
 #: Views/MainWindow.xaml
 msgid "Top to bottom"
-msgstr ""
+msgstr "垂直位置"
 
 #: Views/MainWindow.xaml
 msgid "Overlay position from top to bottom, in percent"
-msgstr ""
+msgstr "悬浮窗垂直位置（百分比）"
 
 #: Views/MainWindow.xaml
 msgid "Drag for a rough spot, then use the arrow keys to move one percent at a time"
-msgstr ""
+msgstr "拖动到大致位置后，可用方向键每次微调 1%"
 
 #: Views/MainWindow.xaml
 msgid "Your readings drawn in the game itself, so they stay visible in full-screen games"
-msgstr ""
+msgstr "在游戏内部绘制监测读数，全屏游戏也能显示"
 
 #: Views/MainWindow.xaml
 msgid "Works in 64-bit DirectX 11 and 12 games. Not in games with anti-cheat, such as Valorant, Fortnite or Counter-Strike 2: there the window overlay stays, so your account stays safe."
-msgstr ""
+msgstr "支持 64 位 DirectX 11 和 12 游戏。不支持《无畏契约》《堡垒之夜》或《反恐精英 2》等带反作弊系统的游戏；这些游戏会沿用桌面悬浮窗，以保护账号安全。"
 
+# Needs a check by a native speaker.
 #: Views/MainWindow.xaml
 msgid "Turned off for"
-msgstr ""
+msgstr "已对以下程序关闭"
 
 #: Views/MainWindow.xaml
 msgid "Turn back on"
-msgstr ""
+msgstr "重新启用"
 
+# Needs a check by a native speaker.
 #: Views/MainWindow.xaml
 msgid "Show the in-game overlay here again"
-msgstr ""
+msgstr "在此重新显示游戏内悬浮窗"
 
+# Needs a check by a native speaker.
 #: Views/MainWindow.xaml
 msgid "Where it shows"
-msgstr ""
+msgstr "显示范围"
 
 #: Views/MainWindow.xaml
 msgctxt "where the in-game overlay shows"
 msgid "Games"
-msgstr ""
+msgstr "游戏"
 
+# Needs a check by a native speaker.
 #: Views/MainWindow.xaml
 msgid "Show it in games only"
-msgstr ""
+msgstr "仅在游戏中显示"
 
+# Needs a check by a native speaker.
 #: Views/MainWindow.xaml
 msgctxt "where the in-game overlay shows"
 msgid "Heavy apps too"
-msgstr ""
+msgstr "含高负载应用"
 
+# Needs a check by a native speaker.
 #: Views/MainWindow.xaml
 msgid "Show it in games and heavy apps"
-msgstr ""
+msgstr "在游戏和高负载应用中显示"
 
+# Needs a check by a native speaker.
 #: Views/MainWindow.xaml
 msgctxt "where the in-game overlay shows"
 msgid "Most apps"
-msgstr ""
+msgstr "大多数应用"
 
+# Needs a check by a native speaker.
 #: Views/MainWindow.xaml
 msgid "Show it in most apps"
-msgstr ""
+msgstr "在大多数应用中显示"
 
 #: Views/MainWindow.xaml
 msgid "Use its own position and look"
-msgstr ""
+msgstr "单独设置位置和外观"
 
 #: Views/MainWindow.xaml
 msgid "Off: it sits where the window overlay does, at the same size and opacity"
-msgstr ""
+msgstr "关闭时：沿用桌面悬浮窗的位置、大小和不透明度"
 
 #: Views/MainWindow.xaml
 msgid "Layout"
-msgstr ""
+msgstr "布局"
 
 #: Views/MainWindow.xaml
 msgid "One reading per line, or all of them on one straight line"
-msgstr ""
+msgstr "每行显示一个读数，或将所有读数横向排列"
 
+# Needs a check by a native speaker.
 #: Views/MainWindow.xaml
 msgid "Layout: one reading per line"
-msgstr ""
+msgstr "布局：每行一个读数"
 
 #: Views/MainWindow.xaml
 msgid "Layout: all readings on one line"
-msgstr ""
+msgstr "布局：所有读数横向排列"
 
 #: Views/MainWindow.xaml
 msgid "In-game overlay in the top left"
-msgstr ""
+msgstr "将游戏内悬浮窗放在左上角"
 
 #: Views/MainWindow.xaml
 msgid "In-game overlay in the top right"
-msgstr ""
+msgstr "将游戏内悬浮窗放在右上角"
 
 #: Views/MainWindow.xaml
 msgid "In-game overlay in the bottom left"
-msgstr ""
+msgstr "将游戏内悬浮窗放在左下角"
 
 #: Views/MainWindow.xaml
 msgid "In-game overlay in the bottom right"
-msgstr ""
+msgstr "将游戏内悬浮窗放在右下角"
 
 #: Views/MainWindow.xaml
 msgid "A share of the screen, so it lands in the same place at every resolution"
-msgstr ""
+msgstr "按屏幕百分比定位，在不同分辨率下保持相同位置"
 
 #: Views/MainWindow.xaml
 msgid "In-game overlay position from the left"
-msgstr ""
+msgstr "游戏内悬浮窗的水平位置"
 
 #: Views/MainWindow.xaml
 msgid "In-game overlay position from the top"
-msgstr ""
+msgstr "游戏内悬浮窗的垂直位置"
 
 #: Views/MainWindow.xaml
 msgid "In-game overlay opacity"
-msgstr ""
+msgstr "游戏内悬浮窗不透明度"
 
 #: Views/MainWindow.xaml
 msgid "In-game overlay background"
-msgstr ""
+msgstr "游戏内悬浮窗背景"
 
 #: Views/MainWindow.xaml
 msgid "In-game overlay size"
-msgstr ""
+msgstr "游戏内悬浮窗大小"
 
 #: Views/MainWindow.xaml
 msgid "Reset the in-game overlay's position, layout, opacity, background and size"
-msgstr ""
+msgstr "重置游戏内悬浮窗的位置、布局、不透明度、背景和大小"
 
 #: Views/MainWindow.xaml
 msgid "Choose different readings for games"
-msgstr ""
+msgstr "为游戏单独选择监测项目"
 
 #: Views/MainWindow.xaml
 msgid "ADVANCED"
-msgstr ""
+msgstr "高级"
 
 #: Views/MainWindow.xaml
 msgid "Off: the same readings as the window overlay"
-msgstr ""
+msgstr "关闭时：使用与桌面悬浮窗相同的监测项目"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Views/MainWindow.xaml
 msgid "{0}, in games"
-msgstr ""
+msgstr "{0}，游戏内"
 
 #: Views/MainWindow.xaml
 msgid "Space chooses this reading for games. Alt with an arrow key moves it."
-msgstr ""
+msgstr "按空格键选择游戏内显示的项目；按 Alt + 方向键移动。"
 
+# Needs a check by a native speaker.
 #: Views/MainWindow.xaml
 msgctxt "after a number of readings"
 msgid "chosen. Drag the handle on a tile to reorder; the in-game overlay uses this order. Frame rate and 1% low are measured from the game's own frames."
-msgstr ""
+msgstr "项已选择。拖动卡片把手可调整游戏内悬浮窗的显示顺序。帧率和 1% 低帧由游戏实际输出的帧测得。"
 
 #: Views/MainWindow.xaml
 msgid "Put these back in the window overlay's order"
-msgstr ""
+msgstr "恢复为桌面悬浮窗使用的顺序"
 
 #: Views/MainWindow.xaml
 msgid "SYSTEM"
-msgstr ""
+msgstr "系统"
 
 #: Views/MainWindow.xaml
 msgid "Launch with Windows"
-msgstr ""
+msgstr "开机启动"
 
 #: Views/MainWindow.xaml
 msgid "Pulse starts automatically when you sign in"
-msgstr ""
+msgstr "登录 Windows 时自动启动 Pulse"
 
+# Needs a check by a native speaker.
 #: Views/MainWindow.xaml
 msgid "Language"
-msgstr ""
+msgstr "语言"
 
 #: Views/MainWindow.xaml
 msgid "Minimize to tray"
-msgstr ""
+msgstr "最小化到托盘"
 
 #: Views/MainWindow.xaml
 msgid "Closing keeps Pulse running in the system tray"
-msgstr ""
+msgstr "关闭窗口后，Pulse 仍在系统托盘运行"
 
 #: Views/MainWindow.xaml
 msgid "SHORTCUTS"
-msgstr ""
+msgstr "快捷键"
 
 #: Views/MainWindow.xaml
 msgid "Keyboard shortcuts"
-msgstr ""
+msgstr "键盘快捷键"
 
 #: Views/MainWindow.xaml
 msgid "Work anywhere, including while a game is running. Off until you turn them on, because a shortcut stops that combination reaching other programs."
-msgstr ""
+msgstr "快捷键在游戏运行时也可使用。默认关闭，因为启用后，对应组合键将被 Pulse 占用，其他程序无法接收。"
 
 #: Views/MainWindow.xaml
 msgid "Clear this shortcut"
-msgstr ""
+msgstr "清除此快捷键"
 
 #: Views/MainWindow.xaml
 msgid "Reset shortcuts"
-msgstr ""
+msgstr "重置快捷键"
 
 #: Views/MainWindow.xaml
 msgid "ABOUT"
-msgstr ""
+msgstr "关于"
 
 #: Views/MainWindow.xaml
 msgid "Sensors unavailable"
-msgstr ""
+msgstr "传感器不可用"
 
 #: Views/MainWindow.xaml
 msgid "Pulse keeps trying to open them. Saving diagnostics below records what happened."
-msgstr ""
+msgstr "Pulse 会持续尝试读取传感器。可使用下方的诊断导出功能记录问题详情。"
 
 #: Views/MainWindow.xaml
 msgid "Version"
-msgstr ""
+msgstr "版本"
 
 #: Views/MainWindow.xaml
 msgid "Check for updates"
-msgstr ""
+msgstr "检查更新"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Views/MainWindow.xaml
 msgid "Download {0}"
-msgstr ""
+msgstr "下载 {0}"
 
 #: Views/MainWindow.xaml
 msgid "Checking…"
-msgstr ""
+msgstr "正在检查…"
 
 #: Views/MainWindow.xaml
 msgid "Pulse checks automatically on startup"
-msgstr ""
+msgstr "Pulse 会在启动时自动检查更新"
 
 #: Views/MainWindow.xaml
 msgid "Open the Pulse website in your browser"
-msgstr ""
+msgstr "在浏览器中打开 Pulse 官网"
 
 #: Views/MainWindow.xaml
 msgid "Website"
-msgstr ""
+msgstr "官网"
 
 #: Views/MainWindow.xaml
 msgid "Send feedback by email"
-msgstr ""
+msgstr "通过电子邮件发送反馈"
 
 #: Views/MainWindow.xaml
 msgid "Send feedback"
-msgstr ""
+msgstr "发送反馈"
 
 #: Views/MainWindow.xaml
 msgid "Report a problem on GitHub"
-msgstr ""
+msgstr "在 GitHub 上反馈问题"
 
 #: Views/MainWindow.xaml
 msgid "Open the source code on GitHub"
-msgstr ""
+msgstr "在 GitHub 上查看源代码"
 
 #: Views/MainWindow.xaml
 msgid "Source code"
-msgstr ""
+msgstr "源代码"
 
 #: Views/MainWindow.xaml
 msgid "Save a diagnostics file to your desktop"
-msgstr ""
+msgstr "将诊断文件保存到桌面"
 
 #: Views/MainWindow.xaml
 #: Views/MainWindow.xaml.cs
 msgid "Save diagnostics to desktop"
-msgstr ""
+msgstr "导出诊断到桌面"
 
 #: Views/MainWindow.xaml
 #: Views/MainWindow.xaml.cs
 msgid "Creates a text file describing recent errors. Nothing is sent anywhere."
-msgstr ""
+msgstr "生成记录近期错误的文本文件，不会上传任何内容。"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Views/MainWindow.xaml.cs
 #: Views/OverlayWindow.xaml.cs
 msgid "Display {0}"
-msgstr ""
+msgstr "显示器 {0}"
 
 #: Views/MainWindow.xaml.cs
 msgid "Saving…"
-msgstr ""
+msgstr "正在保存…"
 
 #: Views/MainWindow.xaml.cs
 msgid "Collecting logs and hardware details."
-msgstr ""
+msgstr "正在收集日志和硬件信息。"
 
 #: Views/MainWindow.xaml.cs
 msgid "Couldn't save diagnostics"
-msgstr ""
+msgstr "无法保存诊断文件"
 
 #: Views/MainWindow.xaml.cs
 msgid "The file could not be written. Check that your desktop folder is writable."
-msgstr ""
+msgstr "无法写入文件，请检查桌面文件夹是否可写。"
 
 #: Views/MainWindow.xaml.cs
 msgid "Saved to desktop"
-msgstr ""
+msgstr "已保存到桌面"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Views/MainWindow.xaml.cs
 msgid "Saved as {0}. Attach this file to a bug report."
-msgstr ""
+msgstr "已保存为 {0}。反馈问题时请附上此文件。"
 
 #: Views/SensorsWindow.xaml
 msgid "Pulse — Sensors"
-msgstr ""
+msgstr "Pulse — 传感器"
 
 #: Views/SensorsWindow.xaml
 msgid "Advanced"
-msgstr ""
+msgstr "高级"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Threads"
-msgstr ""
+msgstr "线程"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "A bar for each thread, as Task Manager shows them"
-msgstr ""
+msgstr "每个线程一条进度条，与任务管理器的显示方式相同"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Cores"
-msgstr ""
+msgstr "核心"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "A bar for each core: how busy its threads are together"
-msgstr ""
+msgstr "每个核心一条进度条：显示其所有线程的总体占用率"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Views/SensorsWindow.xaml
 msgid "{0} on the overlay"
-msgstr ""
+msgstr "在悬浮窗中显示 {0}"
 
 #: Views/SensorsWindow.xaml
 msgid "Overlay"
-msgstr ""
+msgstr "悬浮窗"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Views/SensorsWindow.xaml
 msgid "{0} in game"
-msgstr ""
+msgstr "在游戏内显示 {0}"
 
 #: Views/SensorsWindow.xaml
 msgid "In game"
-msgstr ""
+msgstr "游戏内"
 
 #: Views/SensorsWindow.xaml
 msgid "Not on this PC"
-msgstr ""
+msgstr "此电脑不支持"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "This PC only, without your own network"
-msgstr ""
+msgstr "仅此电脑，不含本地网络"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "DATA LIMITS"
-msgstr ""
+msgstr "流量上限"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Set a limit"
-msgstr ""
+msgstr "设置上限"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "No data limit. Set one if your internet plan has a monthly amount, or to keep an app in check."
-msgstr ""
+msgstr "未设置流量上限。如果你的网络套餐有每月流量限制，或想控制某个应用的用量，可以设置一个。"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Change"
-msgstr ""
+msgstr "修改"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "The white mark is where an even pace would be now."
-msgstr ""
+msgstr "白色标记表示按均匀速度此时应达到的位置。"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Everything together"
-msgstr ""
+msgstr "全部合计"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Set a limit for this PC"
-msgstr ""
+msgstr "为此电脑设置上限"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Add a limit"
-msgstr ""
+msgstr "添加上限"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Single apps"
-msgstr ""
+msgstr "各应用"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Let it continue"
-msgstr ""
+msgstr "允许继续"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "None yet. A limit can keep one app in check, such as a game launcher."
-msgstr ""
+msgstr "暂无。可以为单个应用设置上限，例如游戏启动器。"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Windows didn't let Pulse pause an app. The reason is in Pulse's log."
-msgstr ""
+msgstr "Windows 不允许 Pulse 暂停应用联网。原因记录在 Pulse 日志中。"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "What is used of the limit, day by day"
-msgstr ""
+msgstr "每天已使用的上限额度"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Close without saving"
-msgstr ""
+msgstr "关闭且不保存"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Everything on this PC"
-msgstr ""
+msgstr "此电脑上的全部流量"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "One app"
-msgstr ""
+msgstr "单个应用"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Choose a program file…"
-msgstr ""
+msgstr "选择程序文件…"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Find an app"
-msgstr ""
+msgstr "查找应用"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "has a limit"
-msgstr ""
+msgstr "已设上限"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Another app"
-msgstr ""
+msgstr "其他应用"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "At most"
-msgstr ""
+msgstr "最多"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Starts again on day"
-msgstr ""
+msgstr "每月重新计算日"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Already used before Pulse counted, in GB"
-msgstr ""
+msgstr "Pulse 开始统计前的已用量（GB）"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Tell me at 80 % and when it is reached"
-msgstr ""
+msgstr "达到 80% 和达到上限时提醒我"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Keep it off the internet until it starts again"
-msgstr ""
+msgstr "断网，直到重新计算"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Internet providers count a little more than Pulse does, and your other devices count too. Set it below what your plan allows."
-msgstr ""
+msgstr "网络运营商统计的流量会比 Pulse 略多，你的其他设备也会计入。请设置得比套餐额度低一些。"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Off the internet only while Pulse is running. The app still reaches this PC and your own network, and you can let it continue at any time."
-msgstr ""
+msgstr "仅在 Pulse 运行时断网。该应用仍可访问此电脑和你的本地网络，你也可以随时允许它继续联网。"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Pulse doesn't pause parts of Windows: security updates come through them."
-msgstr ""
+msgstr "Pulse 不会暂停 Windows 组件联网，因为安全更新需要通过它们下载。"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Remove this limit"
-msgstr ""
+msgstr "删除此上限"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Counts how much each app uses and where it goes. It all stays on this PC. Switched off, nothing is counted, your data limits stop, and apps they paused go online again. What was recorded stays until you clear it."
-msgstr ""
+msgstr "统计每个应用使用了多少流量以及数据流向。所有数据仅保存在此电脑上。关闭后不再统计，流量上限停止生效，被暂停的应用会恢复联网。已记录的数据会保留，直到你清除。"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Count network use"
-msgstr ""
+msgstr "统计网络使用"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Count network use by app"
-msgstr ""
+msgstr "按应用统计网络使用"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "WHAT USED YOUR CONNECTION"
-msgstr ""
+msgstr "网络使用情况"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Show it all"
-msgstr ""
+msgstr "全部显示"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Show everything again"
-msgstr ""
+msgstr "重新显示全部"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Limit this app"
-msgstr ""
+msgstr "限制此应用"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "7 days"
-msgstr ""
+msgstr "7 天"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "30 days"
-msgstr ""
+msgstr "30 天"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Total"
-msgstr ""
+msgstr "总计"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "By app"
-msgstr ""
+msgstr "按应用"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Hours of the day"
-msgstr ""
+msgstr "每日时段"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Drag across the graph to look closer"
-msgstr ""
+msgstr "在图表上拖动可放大查看"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Less"
-msgstr ""
+msgstr "少"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "More"
-msgstr ""
+msgstr "多"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Getting your data…"
-msgstr ""
+msgstr "正在获取数据…"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Network use over time"
-msgstr ""
+msgstr "网络使用趋势"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Network use by hour of the day"
-msgstr ""
+msgstr "按时段的网络使用"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Some of this is from Windows' own record, for times Pulse wasn't running. It knows the app and the amount, but not where the data went."
-msgstr ""
+msgstr "其中部分数据来自 Windows 自身的记录，涵盖 Pulse 未运行的时段。这些记录包含应用和流量，但不包含数据流向。"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Find an app, website or country"
-msgstr ""
+msgstr "查找应用、网站或国家/地区"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Clear the search"
-msgstr ""
+msgstr "清除搜索"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "APPS"
-msgstr ""
+msgstr "应用"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "RECEIVED"
-msgstr ""
+msgstr "接收"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "SENT"
-msgstr ""
+msgstr "发送"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Nothing found"
-msgstr ""
+msgstr "未找到"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "PLACES"
-msgstr ""
+msgstr "去向"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "COUNTRIES"
-msgstr ""
+msgstr "国家/地区"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Country data by DB-IP.com. Looked up on this PC."
-msgstr ""
+msgstr "国家/地区数据由 DB-IP.com 提供，在此电脑上本地查询。"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Tell me when an app uses the internet for the first time"
-msgstr ""
+msgstr "应用首次联网时提醒我"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Keep for"
-msgstr ""
+msgstr "保留时长"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Keep for 30 days"
-msgstr ""
+msgstr "保留 30 天"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "90 days"
-msgstr ""
+msgstr "90 天"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Keep for 90 days"
-msgstr ""
+msgstr "保留 90 天"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Keep for 1 year"
-msgstr ""
+msgstr "保留 1 年"
 
 #: Views/SensorsWindow.xaml
 msgid "Last minute"
-msgstr ""
+msgstr "最近一分钟"
 
 #: Views/SensorsWindow.xaml
 msgid "Switch a reading on to show it on your overlay"
-msgstr ""
+msgstr "开启项目，即可在悬浮窗中显示"
 
 #: Views/SensorsWindow.xaml
 msgid "PULSE'S READINGS"
-msgstr ""
+msgstr "Pulse 监测项目"
 
 #: Views/SensorsWindow.xaml
 msgid "This graphics card is asleep. Pulse doesn't read it while it sleeps, so it can stay asleep and save power. Its sensors show here when it wakes."
-msgstr ""
+msgstr "此显卡正在休眠。Pulse 暂不读取它，以便保持休眠并节省电量。唤醒后，其传感器数据会显示在这里。"
 
 #: Views/SensorsWindow.xaml
 msgid "Lowest and highest since this window opened"
-msgstr ""
+msgstr "自打开此窗口以来的最低值和最高值"
 
 #: Views/SensorsWindow.xaml
 msgid "EVERY SENSOR"
-msgstr ""
+msgstr "全部传感器"
 
 #: Views/SensorsWindow.xaml
 msgid "SENSOR"
-msgstr ""
+msgstr "传感器"
 
 #: Views/SensorsWindow.xaml
 msgctxt "column heading, the reading now"
 msgid "NOW"
-msgstr ""
+msgstr "当前值"
 
 #: Views/SensorsWindow.xaml
 msgid "LOWEST"
-msgstr ""
+msgstr "最低值"
 
 #: Views/SensorsWindow.xaml
 msgid "HIGHEST"
-msgstr ""
+msgstr "最高值"
 
 #: Views/SensorsWindow.xaml
 msgid "LAST MINUTE"
-msgstr ""
+msgstr "最近一分钟"
 
 #: Views/SensorsWindow.xaml
 msgid "OVERLAY"
-msgstr ""
+msgstr "悬浮窗"
 
 #: Views/SensorsWindow.xaml
 msgid "IN GAME"
-msgstr ""
+msgstr "游戏内"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Views/SensorsWindow.xaml
 msgid "Open {0}"
-msgstr ""
+msgstr "打开 {0}"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml
 msgid "Sensors"
-msgstr ""
+msgstr "传感器"
 
 #: Views/SensorsWindow.xaml
 msgid "Search every sensor by name or kind"
-msgstr ""
+msgstr "按名称或类型搜索所有传感器"
 
 #: Views/SensorsWindow.xaml
 msgid "Search sensors"
-msgstr ""
+msgstr "搜索传感器"
 
 #: Views/SensorsWindow.xaml
 msgid "Minimize the Sensors window"
-msgstr ""
+msgstr "最小化传感器窗口"
 
 #: Views/SensorsWindow.xaml
 msgid "Close the Sensors window"
-msgstr ""
+msgstr "关闭传感器窗口"
 
 #: Views/SensorsWindow.xaml
 msgid "Lowest, highest and the graphs start when this window opens."
-msgstr ""
+msgstr "最低值、最高值和曲线图从打开此窗口时开始记录。"
 
 #: Views/SensorsWindow.xaml
 msgid "Overview of every part"
-msgstr ""
+msgstr "所有部件概览"
 
 #: Views/SensorsWindow.xaml
 msgid "Overview"
-msgstr ""
+msgstr "概览"
 
 #: Views/SensorsWindow.xaml
 msgid "PARTS"
-msgstr ""
+msgstr "部件"
 
 #: Views/SensorsWindow.xaml
 msgid "Reading every sensor..."
-msgstr ""
+msgstr "正在读取全部传感器…"
 
 #: Views/SensorsWindow.xaml
 msgid "Every part of this PC at a glance. Open one for all its sensors, and to put a reading on your overlay."
-msgstr ""
+msgstr "一览电脑各部件的状态。打开部件可查看全部传感器，并将读数加入悬浮窗。"
 
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Views/SensorsWindow.xaml
 msgid "Sensors matching “{0}”"
-msgstr ""
+msgstr "匹配“{0}”的传感器"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml.cs
 msgid "Choose a program file"
-msgstr ""
+msgstr "选择程序文件"
 
+# Needs a check by a native speaker.
 #: Views/SensorsWindow.xaml.cs
 msgid "Programs"
-msgstr ""
+msgstr "程序"
 
 #: Views/WhatsNewWindow.xaml
 msgid "What's New"
-msgstr ""
+msgstr "更新内容"
 
 #: Views/WhatsNewWindow.xaml
 msgid "UPDATE AVAILABLE"
-msgstr ""
+msgstr "有可用更新"
 
 #: Views/WhatsNewWindow.xaml
 msgctxt "before a version number"
 msgid "What's New in "
-msgstr ""
+msgstr "此版本更新内容："
 
 #: Views/WhatsNewWindow.xaml
 msgid "Download and Install"
-msgstr ""
+msgstr "下载并安装"
 
+# Needs a check by a native speaker.
 #. {0}, {1}... are filled in by Pulse. Keep each one; they may change places.
 #: Views/WhatsNewWindow.xaml.cs
 msgid "Download size {0:F0} MB"
-msgstr ""
+msgstr "下载大小 {0:F0} MB"
 
+# Needs a check by a native speaker.
 #: Views/WhatsNewWindow.xaml.cs
 msgid "These notes were shortened to fit."
-msgstr ""
+msgstr "这些说明已被截短以适应显示。"
 
+# Needs a check by a native speaker.
 #: Views/WhatsNewWindow.xaml.cs
 msgid "No release notes were provided for this version."
-msgstr ""
+msgstr "此版本未提供更新说明。"
