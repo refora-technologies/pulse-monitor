@@ -1,9 +1,10 @@
 <Window x:Class="Pulse.Views.InGameNoteWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
         xmlns:v="clr-namespace:Pulse.Views"
         Title="{v:T 'Show Pulse inside games'}"
-        Width="460" SizeToContent="Height"
+        Width="488" SizeToContent="Height"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
@@ -13,37 +14,58 @@
         TextOptions.TextFormattingMode="Ideal"
         TextOptions.TextRenderingMode="ClearType">
 
+    <!-- In the control panel's look: neutral surfaces, a line icon, a filled box for the quiet
+         button and the panel's violet for the one that answers. -->
     <Window.Resources>
         <FontFamily x:Key="Jakarta">pack://application:,,,/Resources/Fonts/#Plus Jakarta Sans</FontFamily>
+        <GeometryGroup x:Key="GlyphGame" po:Freeze="True"><PathGeometry Figures="M5.2,4.5 L10.8,4.5 A3.4,3.4 0 0 1 14.1,8.6 L13.55,11.3 A1.7,1.7 0 0 1 10.6,12.05 L9.4,10.5 L6.6,10.5 L5.4,12.05 A1.7,1.7 0 0 1 2.45,11.3 L1.9,8.6 A3.4,3.4 0 0 1 5.2,4.5 Z M5.2,6.6 L5.2,9.2 M3.9,7.9 L6.5,7.9 M10.4,7.2 L10.41,7.2 M11.8,8.6 L11.81,8.6"/></GeometryGroup>
+        <GeometryGroup x:Key="GlyphShield" po:Freeze="True"><PathGeometry Figures="M8,1.75 L13.25,3.75 L13.25,7.75 C13.25,10.9 11.1,13.2 8,14.25 C4.9,13.2 2.75,10.9 2.75,7.75 L2.75,3.75 Z M8,5.25 L8,8.5 M8,10.75 L8.01,10.75"/></GeometryGroup>
+
+        <Style x:Key="Glyph" TargetType="Path">
+            <Setter Property="Width" Value="16"/>
+            <Setter Property="Height" Value="16"/>
+            <Setter Property="Stretch" Value="None"/>
+            <Setter Property="StrokeThickness" Value="1.5"/>
+            <Setter Property="StrokeStartLineCap" Value="Round"/>
+            <Setter Property="StrokeEndLineCap" Value="Round"/>
+            <Setter Property="StrokeLineJoin" Value="Round"/>
+        </Style>
+
+        <!-- Shown when moving with Tab, never after a click. -->
+        <Style x:Key="KeyFocus">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border CornerRadius="9" BorderBrush="#A78BFA" BorderThickness="1.5" Margin="-2"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
         <Style x:Key="DialogAccentBtn" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyFocus}"/>
             <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontFamily" Value="{StaticResource Jakarta}"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+            <Setter Property="RenderTransform"><Setter.Value><ScaleTransform/></Setter.Value></Setter>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="10" Padding="20,11">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#7C3AED" Offset="0"/>
-                                    <GradientStop Color="#A855F7" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.Background>
+                        <Border x:Name="Bd" CornerRadius="8" Padding="18,0" Background="#7A50E4" SnapsToDevicePixels="True">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Effect">
-                                    <Setter.Value>
-                                        <DropShadowEffect Color="#A78BFA" BlurRadius="20" ShadowDepth="0" Opacity="0.55"/>
-                                    </Setter.Value>
-                                </Setter>
+                                <Setter TargetName="Bd" Property="Background" Value="#8760EC"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.85"/>
+                                <Setter Property="RenderTransform">
+                                    <Setter.Value><ScaleTransform ScaleX="0.97" ScaleY="0.97"/></Setter.Value>
+                                </Setter>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -51,23 +73,27 @@
             </Setter>
         </Style>
 
-        <Style x:Key="DialogGhostBtn" TargetType="Button">
-            <Setter Property="Foreground" Value="#8E8AB0"/>
+        <Style x:Key="DialogBoxBtn" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyFocus}"/>
+            <Setter Property="Foreground" Value="#ECECF1"/>
             <Setter Property="FontSize" Value="12"/>
-            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontFamily" Value="{StaticResource Jakarta}"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="MinHeight" Value="34"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="10" Padding="16,11"
-                                Background="#0E0C1C" BorderBrush="#241F42" BorderThickness="1">
+                        <Border x:Name="Bd" CornerRadius="8" Padding="16,0" Background="#22222B" SnapsToDevicePixels="True">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3A2870"/>
-                                <Setter Property="Foreground" Value="#C4B5FD"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#2C2C36"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#1C1C24"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -78,54 +104,60 @@
 
     <!-- Asked once, when the in-game overlay is turned on: what it does, where it does not, and
          that it can be turned off. Answered with a button, not just closed. -->
-    <Border CornerRadius="17" BorderThickness="1" BorderBrush="#241F42"
-            TextElement.FontFamily="{StaticResource Jakarta}">
-        <Border.Background>
-            <LinearGradientBrush StartPoint="0,0" EndPoint="0.4,1">
-                <GradientStop Color="#15111F" Offset="0"/>
-                <GradientStop Color="#0B0A14" Offset="1"/>
-            </LinearGradientBrush>
-        </Border.Background>
+    <Border CornerRadius="14" BorderThickness="1" BorderBrush="#2A2A34" Background="#121217"
+            Margin="14" TextElement.FontFamily="{StaticResource Jakarta}">
         <Border.Effect>
-            <DropShadowEffect Color="#000000" BlurRadius="30" ShadowDepth="8" Opacity="0.5" Direction="270"/>
+            <DropShadowEffect Color="#000000" BlurRadius="28" ShadowDepth="6" Opacity="0.55" Direction="270"/>
         </Border.Effect>
 
         <StackPanel>
-            <StackPanel Margin="24,22,24,6">
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                    <TextBlock Text="&#xE7FC;" FontFamily="Segoe MDL2 Assets" FontSize="13"
-                               Foreground="#A78BFA" VerticalAlignment="Center" Margin="0,0,9,0"/>
-                    <TextBlock Text="{v:T 'IN-GAME OVERLAY'}" FontSize="10" FontWeight="Bold"
-                               Foreground="#A9A4CE" VerticalAlignment="Center"/>
-                </StackPanel>
-                <TextBlock Text="{v:T 'Show Pulse inside games'}" FontSize="19" FontWeight="ExtraBold"
-                           Foreground="#F0EEF8"/>
-                <Border Height="1" Background="#1A1830" Margin="0,14,0,14"/>
+            <StackPanel Margin="22,22,22,4">
+                <Grid Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Width="38" Height="38" CornerRadius="10" Background="#1E1A2E" Margin="0,0,13,0"
+                            VerticalAlignment="Center">
+                        <Path Data="{StaticResource GlyphGame}" Style="{StaticResource Glyph}" Stroke="#A78BFA"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{v:T 'IN-GAME OVERLAY'}" FontSize="10.5" FontWeight="SemiBold"
+                                   Foreground="#7C7C88" Margin="0,0,0,2"/>
+                        <TextBlock Text="{v:T 'Show Pulse inside games'}" FontSize="17" FontWeight="Bold"
+                                   Foreground="#ECECF1" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Grid>
 
-                <TextBlock FontSize="11.5" FontWeight="Medium" Foreground="#A6A2C6" TextWrapping="Wrap"
-                           LineHeight="17" Margin="0,0,0,10"
+                <TextBlock FontSize="11.5" Foreground="#A1A1AD" TextWrapping="Wrap" LineHeight="18" Margin="0,0,0,12"
                            Text="{v:T 'Pulse will draw its overlay inside your games, so it stays visible in full-screen games too. To do that, a small part of Pulse runs inside the game. It only draws your readings: it never reads or changes the game.'}"/>
 
-                <Border Background="#2A2210" CornerRadius="9" Padding="12,9" Margin="0,0,0,10">
-                    <TextBlock FontSize="11.5" FontWeight="Medium" Foreground="#F5C46B" TextWrapping="Wrap"
-                               LineHeight="17"
-                               Text="{v:T 'It does not work in games with anti-cheat, for example Valorant, Fortnite, Apex Legends or Counter-Strike 2. In those games Pulse keeps showing the window overlay, so your account stays safe.'}"/>
+                <Border Background="#221D10" CornerRadius="9" Padding="12,10" Margin="0,0,0,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Path Data="{StaticResource GlyphShield}" Style="{StaticResource Glyph}" Stroke="#F5C46B"
+                              VerticalAlignment="Top" Margin="0,1,10,0"/>
+                        <TextBlock Grid.Column="1" FontSize="11.5" FontWeight="Medium" Foreground="#F5C46B"
+                                   TextWrapping="Wrap" LineHeight="18"
+                                   Text="{v:T 'It does not work in games with anti-cheat, for example Valorant, Fortnite, Apex Legends or Counter-Strike 2. In those games Pulse keeps showing the window overlay, so your account stays safe.'}"/>
+                    </Grid>
                 </Border>
 
-                <TextBlock FontSize="11.5" FontWeight="Medium" Foreground="#A6A2C6" TextWrapping="Wrap"
-                           LineHeight="17" Margin="0,0,0,14"
+                <TextBlock FontSize="11" Foreground="#7C7C88" TextWrapping="Wrap" LineHeight="17" Margin="0,0,0,18"
                            Text="{v:T 'Pulse is not signed, so some antivirus programs may question it. You can turn this off at any time.'}"/>
             </StackPanel>
 
-            <Border CornerRadius="0,0,17,17" Padding="24,16"
-                    BorderBrush="#1A1830" BorderThickness="0,1,0,0">
-                <Border.Background><SolidColorBrush Color="#0B0A14" Opacity="0.85"/></Border.Background>
-                <Grid>
-                    <Button Content="{v:T 'Cancel'}" HorizontalAlignment="Left" IsCancel="True"
-                            Style="{StaticResource DialogGhostBtn}" Click="BtnCancel_Click"/>
-                    <Button x:Name="BtnTurnOn" Content="{v:T 'Turn on'}" HorizontalAlignment="Right"
+            <Border CornerRadius="0,0,14,14" Padding="22,14" Background="#0E0E13"
+                    BorderBrush="#23232C" BorderThickness="0,1,0,0">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="{v:T 'Cancel'}" IsCancel="True" Margin="0,0,8,0"
+                            Style="{StaticResource DialogBoxBtn}" Click="BtnCancel_Click"/>
+                    <Button x:Name="BtnTurnOn" Content="{v:T 'Turn on'}"
                             Style="{StaticResource DialogAccentBtn}" Click="BtnTurnOn_Click"/>
-                </Grid>
+                </StackPanel>
             </Border>
         </StackPanel>
     </Border>

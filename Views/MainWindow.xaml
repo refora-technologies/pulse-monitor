@@ -1779,10 +1779,10 @@
                     <Border Background="#15151B" CornerRadius="12" BorderBrush="#23232C"
                             BorderThickness="1" Margin="0,0,0,22">
                         <StackPanel>
-                            <!-- One way: turning it on asks first, so the click is handled in code. -->
+                            <!-- One way: turning it on asks first, so the change is handled in code. -->
                             <CheckBox x:Name="InGameToggle" Style="{StaticResource RowToggle}" Margin="18,14,18,14"
                                       IsChecked="{Binding InGameOverlayEnabled, Mode=OneWay}"
-                                      Click="InGameToggle_Click"
+                                      Checked="InGameToggle_Changed" Unchecked="InGameToggle_Changed"
                                       AutomationProperties.Name="{v:T 'Show Pulse inside games'}">
                                 <StackPanel>
                                     <TextBlock Text="{v:T 'Show Pulse inside games'}" FontSize="13" FontWeight="SemiBold"

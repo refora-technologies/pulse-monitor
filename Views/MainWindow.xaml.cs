@@ -436,20 +436,30 @@ public partial class MainWindow : Window
     // ── In-game overlay ──────────────────────────────────────────────────────────────
 
     /// Turning it on asks first, and only "Turn on" turns it on. Turning it off just does.
-    private void InGameToggle_Click(object sender, RoutedEventArgs e)
+    /// Checked and Unchecked rather than Click: a screen reader flips the switch without a
+    /// click, which left it showing on while nothing was turned on and nothing was asked.
+    private void InGameToggle_Changed(object sender, RoutedEventArgs e)
     {
         if (_vm == null) return;
+        bool wanted = InGameToggle.IsChecked == true;
+        if (wanted == _vm.InGameOverlayEnabled) return;   // the setting itself moved the switch
+        // After the switch has finished flipping, not in the middle of it.
+        Dispatcher.BeginInvoke(() => DecideInGame(wanted));
+    }
 
-        if (_vm.InGameOverlayEnabled)
+    private void DecideInGame(bool wanted)
+    {
+        if (_vm == null) return;
+        if (!wanted)
             _vm.InGameOverlayEnabled = false;
-        else
+        else if (!_vm.InGameOverlayEnabled)
         {
             var note = new InGameNoteWindow { Owner = this };
             ShowDialogFocused(note);
             if (note.Accepted) _vm.InGameOverlayEnabled = true;
         }
 
-        // The click has already flipped the switch; it shows what was decided instead.
+        // The switch has already flipped; it shows what was decided instead.
         InGameToggle.SetCurrentValue(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, _vm.InGameOverlayEnabled);
     }
 
