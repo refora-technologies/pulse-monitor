@@ -25,28 +25,32 @@
 
 <div align="center">
   <img src="Resources/Screenshots/control-panel.png" alt="Control Panel" width="260" />
-  <img src="Resources/Screenshots/overlay-normal.png" alt="Overlay — Normal Mode" width="260" />
-  <img src="Resources/Screenshots/overlay-compact.png" alt="Overlay — Compact Mode" width="260" />
+  <img src="Resources/Screenshots/overlay-tiles.png" alt="The overlay in tiles" width="200" />
+  <img src="Resources/Screenshots/overlay-list.png" alt="The overlay as a list" width="150" />
+  <br/><br/>
+  <img src="Resources/Screenshots/sensors-cpu.png" alt="The Sensors window" width="400" />
+  <img src="Resources/Screenshots/network.png" alt="The Network page" width="400" />
 </div>
 
 ## Key Features
 
-- **Real-Time Telemetry:** Instant readouts for CPU/GPU Temperatures, Clock Speeds, Usage, Power Draw, VRAM/RAM utilization, FPS, Network throughput (upload/download), Disk Activity, and battery charge.
+- **Real-Time Telemetry:** Instant readouts for CPU/GPU Temperatures, Clock Speeds, Usage, Power Draw, VRAM/RAM utilization, FPS, Network throughput (upload/download), data used today, Disk Activity, and battery charge.
 - **FPS Monitoring:** Tracks the frame rate of whatever app or game currently has focus, powered by a bundled PresentMon capture — works with any GPU vendor. An optional **1% Low** tile reports the frame rate at the 99th percentile of recent frame times, measured over the last 2,000 frames or 30 seconds, whichever is shorter. That shows stutter an average frame rate hides.
-- **In-Game Overlay:** Turn it on and Pulse draws your readings inside the game itself, so they stay on screen in full-screen games too. Out of the box it is a slim line at the top centre of the screen, set flush with its edge; give it its own position, size, opacity and readings if you like. It only draws your readings, works in 64-bit DirectX 11 and 12 games, and never goes into games with anti-cheat, where your normal overlay stays instead. Off until you turn it on.
+- **In-Game Overlay:** Turn it on and Pulse draws your readings inside the game itself, so they stay on screen in full-screen games too. Out of the box it is a slim line at the top centre of the screen, set flush with its edge; give it its own position, size, opacity and readings if you like. It only draws your readings, works in 64-bit DirectX 11 and 12 games, and never goes into games with anti-cheat, where your normal overlay stays instead. If you like, it can also show in heavy apps such as benchmarks and emulators, or in most apps. Off until you turn it on.
 - **Keyboard Shortcuts:** Show or hide the overlay, open the control panel, or switch compact mode from anywhere, including inside a game. Off until you turn them on, and Pulse refuses combinations that other software needs.
 - **Sensors Window:** Everything your PC reports in a window of its own, starting with an overview of every part. Each part shows its main reading in a large graph, then every sensor it has, with the lowest, the highest and the last minute. Put any of Pulse's readings on the overlay from there, including five advanced ones: busiest core, a bar for each core, GPU hot spot, GPU memory clock and GPU voltage.
+- **Network Use:** See which apps use your connection, how much, and which websites and countries the data goes to, now or over weeks and months. Set a data limit for the whole PC or one app, and let Pulse keep an app offline until the limit starts again. It is all counted and kept on your PC, and one switch turns it off.
 - **GPU Selection:** On laptops and multi-GPU systems, choose exactly which adapter the GPU tiles read from, or leave it on automatic. Automatic shows your built-in graphics while the graphics card sleeps, and goes back to the card when it wakes.
-- **Dynamic Overlay:** A seamless glassmorphic HUD that sits unobtrusively on your screen, featuring a secondary "Compact Mode" designed specifically for distraction-free in-game monitoring. Right-click the overlay in free-drag mode for quick access to the control panel.
+- **Dynamic Overlay:** Three looks to choose from: tiles with bars, a compact list, or every reading on one straight line along the edge of the screen. Right-click the overlay in free-drag mode for quick access to the control panel.
 - **Ultra-Fast Polling:** Choose how often readings are taken, from every 5 seconds down to twice a second.
 - **Arrange It Your Way:** Drag tiles into any order you like, or move them with the keyboard, and place the overlay by dragging it, snapping it to a corner, or sliding it into position.
 - **Resilient Sensor Reading:** Sensors are read in an isolated background process, so a graphics driver fault cannot take Pulse down with it. Pulse also notices when a GPU is switched off or comes back, re-detects your hardware on its own, and keeps trying to open sensors that were not ready rather than giving up for the rest of the session.
 - **One-Click Updates:** Click Update Now and Pulse downloads the update, installs it and opens again by itself, with nothing to answer. It checks the update's SHA-256 checksum first and refuses one that doesn't match, and downloads to a location only administrators can write to.
-- **Your Language:** English and Spanish, with more on the way. Pulse follows Windows, or pick one in the control panel. [Help translate it](docs/TRANSLATING.md) into yours.
+- **Your Language:** English, Spanish, Russian, German, French, Brazilian Portuguese and Simplified Chinese. Pulse follows Windows, or pick one in the control panel. [Help translate it](docs/TRANSLATING.md) into yours.
 - **Easy on Laptop Batteries:** On laptops with a separate graphics card, Pulse leaves the card alone while it sleeps instead of waking it to read it. Its tiles say "asleep" until something uses the card again.
 - **Optional Sensor Driver:** CPU temperature, CPU power and CPU clock need the PawnIO sensor driver, which setup offers and ticks by default. It is unticked for you if FACEIT's anti-cheat is installed, because FACEIT will not start while it is present. Without it, those tiles explain what they need and can install it later from Pulse.
 - **Diagnostics:** One click writes a report to your desktop, leading with what went wrong and how often, and listing the sensors on your PC and which one each tile uses. Small enough to attach to a bug report, and nothing is sent anywhere.
-- **Refora Design Language:** A customized, violet-accented dark theme powered by the Plus Jakarta Sans font family for crisp, elegant readability.
+- **Refora Design Language:** A calm dark theme in neutral greys with one violet accent, powered by the Plus Jakarta Sans font family for crisp, elegant readability.
 - **Zero Configuration Setup:** Self-contained, so it runs without installing a separate .NET runtime.
 
 ## Technical Stack
@@ -85,8 +89,10 @@ Once launched, right-click the Pulse icon in the Windows system tray and choose 
 - Adjust the hardware polling rate (0.5s, 1s, 2s, 5s).
 - Show network speeds in megabytes per second or megabits per second.
 - Show the battery charge level on a laptop, the same figure Windows shows, with a small sign for charging, plugged in or on battery.
+- Turn on **advanced readings** such as each CPU core, and drag them into place like any other.
+- Choose the language Pulse is shown in.
 - Set keyboard shortcuts for the overlay, the control panel and compact mode.
-- Turn on the **in-game overlay**, see which game it is showing in, turn it off for a single game, and give it its own position, look and readings.
+- Turn on the **in-game overlay**, see which game it is showing in, turn it off for a single game, choose where it shows, and give it its own position, look and readings.
 - Un-dock the overlay to manually drag it to any custom position on your desktop — right-click it in this mode for quick access to the control panel or to hide the overlay.
 - Save a diagnostics file from the **About** section if you need to report a problem.
 
@@ -103,7 +109,7 @@ This project is licensed under the **GNU General Public License v3.0 (GPLv3)**.
 
 You are free to use, modify, and distribute this software, provided that any derivative works are also open-source and licensed under the identical terms. See the `LICENSE` file for the complete terms and conditions.
 
-Pulse bundles and links to the following open-source components: LibreHardwareMonitor (MPL-2.0), the PawnIO sensor driver (GPL-2.0-or-later), PresentMon (MIT) and Newtonsoft.Json (MIT). See `THIRD-PARTY-NOTICES.txt` for full attribution.
+Pulse bundles and links to the following open-source components: LibreHardwareMonitor (MPL-2.0), the PawnIO sensor driver (GPL-2.0-or-later), PresentMon (MIT), Dear ImGui (MIT), Newtonsoft.Json (MIT), flag-icons (MIT) and DB-IP's IP to Country Lite (CC BY 4.0). See `THIRD-PARTY-NOTICES.txt` for full attribution.
 
 ---
 
