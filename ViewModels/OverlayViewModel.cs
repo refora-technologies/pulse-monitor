@@ -161,7 +161,7 @@ public class TileViewModel : BaseViewModel
     // shared and frozen rather than allocated per read. Previously every binding
     // evaluation built a new SolidColorBrush, which at fifteen tiles and several
     // notifications per poll produced a steady stream of garbage for no benefit.
-    internal static readonly WpfColor NeutralColor = WpfColor.FromRgb(0xF4, 0xF2, 0xFC);
+    internal static readonly WpfColor NeutralColor = WpfColor.FromRgb(0xF4, 0xF4, 0xF7);
     internal static readonly WpfColor DangerColor  = WpfColor.FromRgb(0xFF, 0x5C, 0x6C);
     internal static readonly WpfColor WarnColor    = WpfColor.FromRgb(0xFF, 0xB4, 0x54);
     internal static readonly WpfColor NormalColor  = WpfColor.FromRgb(0x3D, 0xDC, 0x97);
@@ -310,9 +310,9 @@ public class OverlayViewModel : BaseViewModel
     // the brush. That asymmetry is not a matter of taste: a Border gives its Background brush
     // a data context but does not give one to its BorderBrush, so a binding written inside
     // the BorderBrush never resolves. It fails silently and Opacity keeps its default of 1,
-    // which turned a barely-there 0.22 outline into a hard violet line around the overlay.
+    // which turned a barely-there 0.22 outline into a hard line around the overlay.
     // Binding the element's own BorderBrush property has no such problem.
-    private const byte AccentR = 0x8B, AccentG = 0x5C, AccentB = 0xF6;
+    private const byte OutlineR = 0xA1, OutlineG = 0xA1, OutlineB = 0xAD;
 
     private WpfBrush _normalBorderBrush  = MakeBorderBrush(1.0 * 0.22);
     private WpfBrush _compactBorderBrush = MakeBorderBrush(1.0 * 0.18);
@@ -322,7 +322,7 @@ public class OverlayViewModel : BaseViewModel
 
     private static WpfBrush MakeBorderBrush(double alpha)
     {
-        var brush = new WpfBrush(WpfColor.FromRgb(AccentR, AccentG, AccentB)) { Opacity = alpha };
+        var brush = new WpfBrush(WpfColor.FromRgb(OutlineR, OutlineG, OutlineB)) { Opacity = alpha };
         brush.Freeze();
         return brush;
     }
@@ -341,9 +341,9 @@ public class OverlayViewModel : BaseViewModel
     /// above: a BorderBrush written in XAML gets no data context, so a binding inside it never
     /// resolves and silently leaves the outline at full strength.
     /// </remarks>
-    private WpfBrush _tileFillBrush     = MakeTileBrush(0x1A, 0x16, 0x32, 1.0);
-    private WpfBrush _tileBorderBrush   = MakeTileBrush(0x2A, 0x25, 0x48, 1.0);
-    private WpfBrush _tileBarTrackBrush = MakeTileBrush(0x2A, 0x2A, 0x3A, 1.0);
+    private WpfBrush _tileFillBrush     = MakeTileBrush(0x1D, 0x1D, 0x25, 1.0);
+    private WpfBrush _tileBorderBrush   = MakeTileBrush(0x2B, 0x2B, 0x35, 1.0);
+    private WpfBrush _tileBarTrackBrush = MakeTileBrush(0x30, 0x30, 0x3A, 1.0);
 
     public WpfBrush TileFillBrush     => _tileFillBrush;
     public WpfBrush TileBorderBrush   => _tileBorderBrush;
@@ -363,9 +363,9 @@ public class OverlayViewModel : BaseViewModel
         OnPropertyChanged(nameof(NormalBorderBrush));
         OnPropertyChanged(nameof(CompactBorderBrush));
 
-        _tileFillBrush     = MakeTileBrush(0x1A, 0x16, 0x32, _backgroundOpacity);
-        _tileBorderBrush   = MakeTileBrush(0x2A, 0x25, 0x48, _backgroundOpacity);
-        _tileBarTrackBrush = MakeTileBrush(0x2A, 0x2A, 0x3A, _backgroundOpacity);
+        _tileFillBrush     = MakeTileBrush(0x1D, 0x1D, 0x25, _backgroundOpacity);
+        _tileBorderBrush   = MakeTileBrush(0x2B, 0x2B, 0x35, _backgroundOpacity);
+        _tileBarTrackBrush = MakeTileBrush(0x30, 0x30, 0x3A, _backgroundOpacity);
         OnPropertyChanged(nameof(TileFillBrush));
         OnPropertyChanged(nameof(TileBorderBrush));
         OnPropertyChanged(nameof(TileBarTrackBrush));

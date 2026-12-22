@@ -105,8 +105,8 @@
                 <views:EdgePanel.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="0.5,1"
                                          Opacity="{Binding NormalPanelOpacity}">
-                        <GradientStop Color="#17122C" Offset="0"/>
-                        <GradientStop Color="#0C0A18" Offset="1"/>
+                        <GradientStop Color="#17171E" Offset="0"/>
+                        <GradientStop Color="#0E0E13" Offset="1"/>
                     </LinearGradientBrush>
                 </views:EdgePanel.Background>
                 <!-- 288 to 334 wide with the margins, as before. -->
@@ -124,9 +124,9 @@
                                 </Ellipse.Effect>
                             </Ellipse>
                             <TextBlock Text="PULSE" FontSize="12" FontWeight="ExtraBold"
-                                       Foreground="#C4B5FD" VerticalAlignment="Center"/>
+                                       Foreground="#ECECF1" VerticalAlignment="Center"/>
                             <TextBlock Text="MONITOR" FontSize="9.5" FontWeight="SemiBold"
-                                       Foreground="#A9A4CE" VerticalAlignment="Center"
+                                       Foreground="#A1A1AD" VerticalAlignment="Center"
                                        Margin="6,1,0,0"/>
                         </StackPanel>
                         <TextBlock Text="⠿" FontSize="13" Foreground="#A78BFA"
@@ -141,8 +141,8 @@
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,0"
                                                  Opacity="{Binding NormalPanelOpacity}">
-                                <GradientStop Color="#A855F7" Offset="0"/>
-                                <GradientStop Color="#3A2D5C" Offset="0.55"/>
+                                <GradientStop Color="#8B5CF6" Offset="0"/>
+                                <GradientStop Color="#2E2E38" Offset="0.55"/>
                                 <GradientStop Color="Transparent" Offset="1"/>
                             </LinearGradientBrush>
                         </Border.Background>
@@ -172,7 +172,7 @@
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
                                             <TextBlock Text="{Binding DisplayLabel}"
                                                        FontSize="10" FontWeight="SemiBold"
-                                                       Foreground="#928EB4" VerticalAlignment="Center"/>
+                                                       Foreground="#A1A1AD" VerticalAlignment="Center"/>
                                             <views:PowerGlyph Power="{Binding Power}" Level="{Binding Value}" LevelBrush="{Binding ValueBrush}"
                                                               Height="10" Margin="6,0,0,0" VerticalAlignment="Center"
                                                               Visibility="{Binding ShowsPower, Converter={StaticResource BoolToVis}}"/>
@@ -193,7 +193,7 @@
                                                                       Color="{Binding ValueColor}"/>
                                                 </TextBlock.Effect>
                                             </TextBlock>
-                                            <TextBlock FontSize="11" Foreground="#8E8AB0"
+                                            <TextBlock FontSize="11" Foreground="#8E8E9A"
                                                        FontWeight="Medium"
                                                        VerticalAlignment="Bottom" Margin="4,0,0,3">
                                                 <Run Text="{Binding DisplayUnit, Mode=OneWay}"/>
@@ -230,8 +230,8 @@
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,0"
                                                      Opacity="{Binding NormalPanelOpacity}">
                                     <GradientStop Color="Transparent" Offset="0"/>
-                                    <GradientStop Color="#2A2548" Offset="0.5"/>
-                                    <GradientStop Color="#7C3AED" Offset="1"/>
+                                    <GradientStop Color="#2E2E38" Offset="0.5"/>
+                                    <GradientStop Color="#2E2E38" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                         </Border>
@@ -256,7 +256,7 @@
             <views:EdgePanel x:Name="CompactPanel" CornerRadius="12" FlareRadius="8" Visibility="Collapsed"
                     BorderBrush="{Binding CompactBorderBrush}">
                 <views:EdgePanel.Background>
-                    <SolidColorBrush Color="#0C0A18" Opacity="{Binding CompactPanelOpacity}"/>
+                    <SolidColorBrush Color="#0E0E13" Opacity="{Binding CompactPanelOpacity}"/>
                 </views:EdgePanel.Background>
                 <StackPanel Margin="14,10,14,9" MinWidth="144">
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,7">
@@ -270,7 +270,7 @@
                             </Ellipse.Effect>
                         </Ellipse>
                         <TextBlock Text="PULSE" FontSize="9" FontWeight="ExtraBold"
-                                   Foreground="#A9A4CE" VerticalAlignment="Center"/>
+                                   Foreground="#A1A1AD" VerticalAlignment="Center"/>
                     </StackPanel>
 
                     <ItemsControl ItemsSource="{Binding ActiveTiles}">
@@ -285,7 +285,7 @@
                                     <DockPanel Grid.Column="0" LastChildFill="False">
                                         <TextBlock Text="{Binding DisplayLabel}"
                                                    FontSize="11" FontWeight="Medium"
-                                                   Foreground="#9692B8"
+                                                   Foreground="#A1A1AD"
                                                    TextTrimming="CharacterEllipsis"
                                                    VerticalAlignment="Center"/>
                                         <views:PowerGlyph Power="{Binding Power}" Level="{Binding Value}" LevelBrush="{Binding ValueBrush}"
@@ -305,7 +305,7 @@
                                                     Visibility="{Binding ShowsCoreBars, Converter={StaticResource BoolToVis}}"/>
                                     <TextBlock Grid.Column="2"
                                                Text="{Binding DisplayUnit}"
-                                               FontSize="10" Foreground="#8E8AB0"
+                                               FontSize="10" Foreground="#8E8E9A"
                                                FontWeight="Medium"
                                                VerticalAlignment="Bottom" Margin="4,0,0,1"/>
                                 </Grid>
@@ -321,7 +321,7 @@
             <views:EdgePanel x:Name="BarPanel" CornerRadius="12" FlareRadius="8" Visibility="Collapsed"
                     BorderBrush="{Binding CompactBorderBrush}">
                 <views:EdgePanel.Background>
-                    <SolidColorBrush Color="#0C0A18" Opacity="{Binding CompactPanelOpacity}"/>
+                    <SolidColorBrush Color="#0E0E13" Opacity="{Binding CompactPanelOpacity}"/>
                 </views:EdgePanel.Background>
                 <!-- Readings only, no status dot, as in games. -->
                 <StackPanel Orientation="Horizontal" Margin="14,8,14,8">
@@ -332,11 +332,11 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:TileViewModel}">
                                 <StackPanel Orientation="Horizontal">
-                                    <Border x:Name="Divider" Width="1" Height="11" Margin="11,0" Background="#2A2548"
+                                    <Border x:Name="Divider" Width="1" Height="11" Margin="11,0" Background="#2E2E38"
                                             VerticalAlignment="Center"
                                             Opacity="{Binding DataContext.CompactPanelOpacity, RelativeSource={RelativeSource AncestorType=Window}}"/>
                                     <TextBlock Text="{Binding DisplayLabel}" FontSize="11" FontWeight="Medium"
-                                               Foreground="#9692B8" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                               Foreground="#A1A1AD" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                     <views:PowerGlyph Power="{Binding Power}" Level="{Binding Value}" LevelBrush="{Binding ValueBrush}"
                                                       Height="10" Margin="0,0,6,0" VerticalAlignment="Center"
                                                       Visibility="{Binding ShowsPower, Converter={StaticResource BoolToVis}}"/>
@@ -347,7 +347,7 @@
                                     </views:SteadyWidth>
                                     <views:CoreBars Loads="{Binding CoreLoads}" BarWidth="3" Height="12" VerticalAlignment="Center"
                                                     Visibility="{Binding ShowsCoreBars, Converter={StaticResource BoolToVis}}"/>
-                                    <TextBlock Text="{Binding DisplayUnit}" FontSize="10" Foreground="#8E8AB0" FontWeight="Medium"
+                                    <TextBlock Text="{Binding DisplayUnit}" FontSize="10" Foreground="#8E8E9A" FontWeight="Medium"
                                                VerticalAlignment="Bottom" Margin="3,0,0,1"/>
                                 </StackPanel>
                                 <DataTemplate.Triggers>

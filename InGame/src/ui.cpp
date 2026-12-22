@@ -23,9 +23,9 @@ constexpr ImU32 Rgb(uint32_t rgb, float alpha = 1.0f) {
     return IM_COL32((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF, (int)(alpha * 255.0f + 0.5f));
 }
 // The compact HUD's colours (OverlayWindow.xaml's CompactPanel and OverlayViewModel.cs).
-constexpr uint32_t kAccent = 0x8B5CF6, kPanel = 0x0C0A18, kDivider = 0x2A2548;
-constexpr uint32_t kLabel = 0x9692B8, kUnit = 0x8E8AB0;
-constexpr uint32_t kNeutral = 0xF4F2FC, kNormal = 0x3DDC97, kWarn = 0xFFB454, kDanger = 0xFF5C6C;
+constexpr uint32_t kOutline = 0xA1A1AD, kPanel = 0x0E0E13, kDivider = 0x2E2E38;
+constexpr uint32_t kLabel = 0xA1A1AD, kUnit = 0x8E8E9A;
+constexpr uint32_t kNeutral = 0xF4F4F7, kNormal = 0x3DDC97, kWarn = 0xFFB454, kDanger = 0xFF5C6C;
 
 uint32_t StateColor(uint8_t state) {
     switch (state) { case Normal: return kNormal; case Warn: return kWarn; case Danger: return kDanger; default: return kNeutral; }
@@ -68,7 +68,7 @@ void DrawCoreBars(ImDrawList* d, const Row& r, const Style& st, float x, float t
         float filled = std::max(1.0f * s, std::round(h * load / 100.0f));
         uint32_t color = load >= 90 ? kDanger : load >= 70 ? kWarn : kNormal;
         float left = x + i * (w + gap);
-        d->AddRectFilled(ImVec2(left, top), ImVec2(left + w, top + h), st.Bg(0x2A2A3A, 0.33f));
+        d->AddRectFilled(ImVec2(left, top), ImVec2(left + w, top + h), st.Bg(0x30303A, 0.33f));
         d->AddRectFilled(ImVec2(left, top + h - filled), ImVec2(left + w, top + h), st.Col(color));
     }
 }
@@ -182,7 +182,7 @@ void Panel(ImDrawList* d, ImVec2 p, ImVec2 q, const Style& st, const Edges& e) {
     d->AddConcavePolyFilled(pts.data(), (int)pts.size(), st.Bg(kPanel));
 
     // The outline, in runs: a run ends where the outline would go along the screen's edge.
-    const ImU32 line = st.Bg(kAccent, 0.18f);
+    const ImU32 line = st.Bg(kOutline, 0.18f);
     std::vector<ImVec2> run;
     size_t n = pts.size(), start = 0;
     for (size_t i = 0; i < n; ++i) if (!drawn[i]) { start = i; break; }   // begin after a gap, if there is one
