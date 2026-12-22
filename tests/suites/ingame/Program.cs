@@ -584,7 +584,8 @@ class Program
 
         // A block left by the Pulse before is taken over only when an administrator made it. One
         // made here belongs to whoever runs this: an administrator on GitHub, nobody special elsewhere.
-        using (var block = System.IO.MemoryMappedFiles.MemoryMappedFile.CreateNew(null, 4096))
+        // Named, as Pulse's is: Windows records no owner for one without a name.
+        using (var block = System.IO.MemoryMappedFiles.MemoryMappedFile.CreateNew($@"Local\PulseTest-{Guid.NewGuid()}", 4096))
         using (var me = System.Security.Principal.WindowsIdentity.GetCurrent())
         {
             var made = (bool)T("Pulse.Services.InGame.InGameBlockWriter").GetMethod("MadeByAnAdministrator", Any)!.Invoke(null, new object[] { block.SafeMemoryMappedFileHandle.DangerousGetHandle() })!;
