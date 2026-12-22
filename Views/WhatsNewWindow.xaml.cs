@@ -267,7 +267,7 @@ public partial class WhatsNewWindow : Window
             {
                 Text = Lang.T("No release notes were provided for this version."),
                 FontSize = 12,
-                Foreground = new SolidColorBrush(WpfColor.FromRgb(0xA9, 0xA4, 0xCE)),
+                Foreground = new SolidColorBrush(WpfColor.FromRgb(0xA1, 0xA1, 0xAD)),
                 TextWrapping = TextWrapping.Wrap,
             });
             return;
@@ -285,7 +285,7 @@ public partial class WhatsNewWindow : Window
                     NotesPanel.Children.Add(new Border
                     {
                         Height     = 1,
-                        Background = new SolidColorBrush(WpfColor.FromRgb(0x2A, 0x25, 0x48)),
+                        Background = new SolidColorBrush(WpfColor.FromRgb(0x2A, 0x2A, 0x34)),
                         Margin     = new Thickness(0, 8, 0, 10),
                     });
                     break;
@@ -307,7 +307,7 @@ public partial class WhatsNewWindow : Window
                         Text         = block.Text,
                         FontSize     = 14,
                         FontWeight   = FontWeights.Bold,
-                        Foreground   = new SolidColorBrush(WpfColor.FromRgb(0xED, 0xE9, 0xFC)),
+                        Foreground   = new SolidColorBrush(WpfColor.FromRgb(0xEC, 0xEC, 0xF1)),
                         Margin       = new Thickness(0, 8, 0, 4),
                         TextWrapping = TextWrapping.Wrap,
                     });
@@ -318,8 +318,8 @@ public partial class WhatsNewWindow : Window
                     // support, and a checksum is unreadable in a proportional font.
                     NotesPanel.Children.Add(new Border
                     {
-                        Background   = new SolidColorBrush(WpfColor.FromRgb(0x14, 0x12, 0x28)),
-                        BorderBrush  = new SolidColorBrush(WpfColor.FromRgb(0x2A, 0x25, 0x48)),
+                        Background   = new SolidColorBrush(WpfColor.FromRgb(0x18, 0x18, 0x1F)),
+                        BorderBrush  = new SolidColorBrush(WpfColor.FromRgb(0x2A, 0x2A, 0x34)),
                         BorderThickness = new Thickness(1),
                         CornerRadius = new CornerRadius(6),
                         Padding      = new Thickness(10, 8, 10, 8),
@@ -329,7 +329,7 @@ public partial class WhatsNewWindow : Window
                             Text         = block.Text,
                             FontFamily   = new System.Windows.Media.FontFamily("Consolas"),
                             FontSize     = 10.5,
-                            Foreground   = new SolidColorBrush(WpfColor.FromRgb(0xA6, 0xA2, 0xC6)),
+                            Foreground   = new SolidColorBrush(WpfColor.FromRgb(0xA1, 0xA1, 0xAD)),
                             TextWrapping = TextWrapping.Wrap,
                         },
                     });
@@ -345,7 +345,7 @@ public partial class WhatsNewWindow : Window
                     {
                         Text       = "•",
                         FontSize   = 12,
-                        Foreground = new SolidColorBrush(WpfColor.FromRgb(0xA9, 0xA4, 0xCE)),
+                        Foreground = new SolidColorBrush(WpfColor.FromRgb(0xA1, 0xA1, 0xAD)),
                         Margin     = new Thickness(2, 0, 9, 0),
                     };
                     Grid.SetColumn(dot, 0);
@@ -377,7 +377,7 @@ public partial class WhatsNewWindow : Window
         {
             FontSize     = 11.5,
             FontWeight   = FontWeights.Medium,
-            Foreground   = new SolidColorBrush(WpfColor.FromRgb(0xA6, 0xA2, 0xC6)),
+            Foreground   = new SolidColorBrush(WpfColor.FromRgb(0xA1, 0xA1, 0xAD)),
             TextWrapping = TextWrapping.Wrap,
             LineHeight   = 17,
         };
@@ -389,7 +389,7 @@ public partial class WhatsNewWindow : Window
                 block.Inlines.Add(new Run(span.Text)
                 {
                     FontWeight = FontWeights.Bold,
-                    Foreground = new SolidColorBrush(WpfColor.FromRgb(0xE5, 0xE2, 0xF4)),
+                    Foreground = new SolidColorBrush(WpfColor.FromRgb(0xEC, 0xEC, 0xF1)),
                 });
             }
             else if (span.Code)
